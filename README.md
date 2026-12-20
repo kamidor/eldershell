@@ -1814,7 +1814,13 @@ one, and provisioning with the release build was not tried. Names and order of t
 3. If the app crashes repeatedly, the crash-loop escape takes effect on the third crash within 2 minutes (see
    above).
 
+## Security
+
+How to report a security problem privately is described in `SECURITY.md`.
+
 ## License
+
+Copyright (C) 2026 kamidor
 
 ElderShell is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
 License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
