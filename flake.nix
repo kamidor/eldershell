@@ -52,6 +52,8 @@
           # For the pre-commit hook (scripts/hooks/pre-commit), which checks staged Kotlin files without Gradle. Its
           # version should match `ktlint` in gradle/libs.versions.toml; the hook warns if it does not.
           pkgs.ktlint
+          # GitHub's command line, for publishing a release (docs/updates.md, "Publishing a release").
+          pkgs.gh
         ];
 
         JAVA_HOME = jdk.home;

@@ -98,6 +98,8 @@ Without the transitional release, a move needs a visit to every phone.
    two releases with the same versionCode are both ignored.
 3. Optional: attach `eldershell-<versionCode>.apk.sha256` containing the SHA-256 in hex (the output of `sha256sum`
    is fine).
+   Steps 2 and 3 on the command line, with GitHub's `gh` from the Nix shell (once: `gh auth login`):
+   `gh release create v0.3.0 eldershell-7.apk eldershell-7.apk.sha256 --title "ElderShell 0.3.0" --notes "..."`.
 4. Mark it as pre-release to reach only phones with "Also early versions"; otherwise phones on "Tested versions
    only" install it after their waiting time (at the next installation time after that).
 
