@@ -2,11 +2,13 @@
 
 A simple Android home screen for older adults, made to keep everyday phone use easy and accidental changes unlikely.
 
-ElderShell replaces the home screen of an Android phone used by an elderly, non-technical person. It shows their
-starred contacts as large tiles and, by default, asks before calling. It is also for the person who looks after
-the phone from far away: settings that are easy to change by accident (airplane mode, Wi-Fi, language and others)
-stay as they were set, the ringtone stays loud enough, and the app can update itself and, if wanted, report its
-status.
+ElderShell replaces the home screen of an Android phone used by an older adult. It shows their starred contacts as
+large tiles and, by default, asks before calling.
+
+It is also for the person who looks after the phone from far away: settings that are easy to change by accident
+(airplane mode, Wi-Fi, language and others) stay as they were set, the ringtone stays loud enough, and the app can
+update itself and, if wanted, report its status.
+
 ElderShell is the phone's home screen and, optionally, its Device Owner, a special administrator role that makes
 those restrictions possible. It is not a kiosk launcher: whoever knows how can still reach the system settings.
 
@@ -35,10 +37,8 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
 - **Admin area behind a PIN:** hold the clock for 3 seconds. It shows the device status and the settings.
 - **Per-device settings:** one app for several phones; each phone's settings can be exported to a file and
   imported on another phone.
-- **Self-update from GitHub Releases (Device Owner only):** at night, while charging, by default only on an
-  unmetered network. A new version is on trial for 48 hours; a version that crashes three times during the trial
-  is marked faulty and never installed again. There is no downgrade: a faulty version stays until a newer one
-  replaces it.
+- **Automatic updates (Device Owner only):** installs signed updates from GitHub Releases at night while
+  charging, and does not install a version again that proved faulty.
 - **Status reports over Telegram:** optional and off by default.
 - **English and German:** the app follows the phone language.
 
@@ -58,8 +58,9 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
 ## Status
 
 - Built for a **Xiaomi Redmi Note 13 4G** (HyperOS, Android 15). On that phone the debug build runs as Device Owner
-  and home screen, with the volume guard running and the restrictions applied. The return to the home screen after a call was tried
-  by hand. The release build, the self-update and export and import of the settings are not yet verified there.
+  and home screen, with the volume guard running and the restrictions applied. The return to the home screen after
+  a call was tried by hand. The release build, the self-update and export and import of the settings are not yet
+  verified there.
 - On the Android 15 emulator: setting the Device Owner, the restrictions, the volume guard, reboot, updates
   (including the self-update from a local test server), the removal of the Device Owner and the provisioning
   script. An acceptance script checks the Device Owner features there; there are also JVM unit tests and
@@ -104,7 +105,7 @@ Project rules, commands and the review process are in [CONTRIBUTING.md](CONTRIBU
 
 ## Security
 
-How to report a security problem privately is described in `SECURITY.md`.
+How to report a security problem privately is described in [SECURITY.md](SECURITY.md).
 
 ## License
 
@@ -112,6 +113,6 @@ Copyright (C) 2026 kamidor
 
 ElderShell is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
 License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
-version (SPDX: `GPL-3.0-or-later`). The full text of version 3 is in `LICENSE`. It is distributed in the hope that
-it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE. See the licence for details.
+version (SPDX: `GPL-3.0-or-later`). The full text of version 3 is in [LICENSE](LICENSE). It is distributed in the
+hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the licence for details.
