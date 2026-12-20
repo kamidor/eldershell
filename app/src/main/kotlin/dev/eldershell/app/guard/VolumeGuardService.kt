@@ -359,7 +359,7 @@ class VolumeGuardService : Service() {
             GuardAction.LiftDnd -> {
                 // Both calls are tried, whichever fails. At targetSdk 35+ the ringer is what lifts user DND on stock
                 // Android 15 (spike D); setInterruptionFilter is the documented path up to targetSdk 34 and ignored
-                // for user DND at 35+. On HyperOS neither lifted a DND set to priority (see README).
+                // for user DND at 35+. On HyperOS neither lifted a DND set to priority (see docs/device-owner.md).
                 var ringerError: Throwable? = null
                 try {
                     am.ringerMode = AudioManager.RINGER_MODE_NORMAL

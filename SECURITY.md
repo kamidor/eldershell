@@ -19,7 +19,7 @@ attachment, Android system logs above all, before you send it.
 
 This is a personal project maintained in spare time. Reports are read as time permits; there is no guaranteed
 reply, no response time and no bug bounty. A fix, if there is one, is published as a normal release. Phones with
-self-update switched on can install it by themselves once the conditions described under "Updates" in `README.md`
+self-update switched on can install it by themselves once the conditions described under "Updates" in `docs/updates.md`
 are met.
 
 ## Supported versions
@@ -36,7 +36,7 @@ Of particular interest:
   installed app's;
 - a leak of the Telegram bot token or chat ID;
 - a way to make the app crash from outside it. On a Device Owner phone repeated crashes within a short time lift
-  the restrictions on purpose (see "Crash-loop escape" in `README.md`).
+  the restrictions on purpose (see "Crash-loop escape" in `docs/device-owner.md`).
 
 Outside the scope: what the admin PIN, authorised adb access or the release signing key allow as intended, and the
-limits `README.md` documents under "Known gaps" and in the sections on each feature.
+limits `docs/` documents under "Known gaps" (`docs/testing.md`) and in the sections on each feature.

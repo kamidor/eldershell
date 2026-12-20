@@ -33,7 +33,7 @@ readonly PERMISSIONS=(
   android.permission.READ_CONTACTS android.permission.CALL_PHONE
   android.permission.POST_NOTIFICATIONS android.permission.READ_PHONE_STATE android.permission.READ_CALL_LOG
 )
-# AVD that must never get a Device Owner (README, "Emulators").
+# AVD that must never get a Device Owner (docs/testing.md, "Emulators").
 readonly PROTECTED_AVD="oma35"
 # Test contact for check 11 (its number also calls in check 11d); the tag in raw_contacts.sync1 finds it again for the cleanup.
 readonly CONTACT_TAG="eldershell-acceptance"
@@ -821,7 +821,7 @@ avd_name() {
   prop=$(dev getprop ro.boot.qemu.avd_name) || prop=""
   prop=${prop%%$'\n'*}
   if [[ $console == "$PROTECTED_AVD" || $prop == "$PROTECTED_AVD" ]]; then
-    die "$SERIAL is the AVD $PROTECTED_AVD. A Device Owner must never be set there (README)."
+    die "$SERIAL is the AVD $PROTECTED_AVD. A Device Owner must never be set there (docs/testing.md)."
   fi
   local name
   for name in "$console" "$prop"; do
@@ -1609,7 +1609,7 @@ check_settings() {
   fi
 }
 
-# Check 11e: the device values (README, "Device values"). The five system settings as "<namespace> <key>", in the
+# Check 11e: the device values (docs/administration.md, "Device values"). The five system settings as "<namespace> <key>", in the
 # order of DEVICE_VALUES_BEFORE. Their values as found before the first check are put back by the cleanup once the
 # Device Owner is gone (with --keep they stay as the app set them).
 readonly DEVICE_VALUE_KEYS=(

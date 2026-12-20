@@ -1,8 +1,9 @@
 # Setting up a phone with ElderShell
 
 A step-by-step guide for the person who looks after the phone. You do not need to be a developer, but you should be
-comfortable installing software on a computer and typing commands into a terminal. The technical reference is
-[README.md](../README.md); this guide links to it instead of repeating it.
+comfortable installing software on a computer and typing commands into a terminal. The technical reference is in the
+other files of this folder (listed in [README.md](../README.md#documentation)); this guide links to it instead of
+repeating it.
 
 How sure each step is:
 
@@ -11,8 +12,8 @@ How sure each step is:
   on the emulator, a release APK signed with a throwaway key went through steps 5 and 6, the update fallback of
   section 7 and the removal of section 8.
 - **Tested on the emulator**: done on the Android 15 emulator, not on a real phone.
-- **Not yet tested**: from the README, from experience or from manufacturer documentation, never tried on a real
-  phone. Expect differences.
+- **Not yet tested**: from the technical reference, from experience or from manufacturer documentation, never tried on a
+  real phone. Expect differences.
 
 Menus differ between phone models and software versions. Each menu path below is only a hint; the reliable way is
 the search field at the top of the Settings app, with the search term given in quotes.
@@ -33,11 +34,12 @@ clock is a PIN-protected admin area for you. On the phone the app is called "Hom
 - Setting it up needs a **factory reset**: everything on the phone is erased.
 - The notice from the README applies in full:
 
-> **No warranty. Not for emergencies.** This software comes without any warranty (see "License"). Emergency calls
-> go through the phone's own Phone app; ElderShell must not be relied on to make or allow them. For an emergency
-> number the app only hands the number to the system's Phone app (dialer), where the call must be started by hand.
-> Emergency numbers were never dialled in testing, and must not be dialled to test the app. Test every device
-> yourself with ordinary incoming and outgoing calls before you give it to someone.
+> **No warranty. Not for emergencies.** This software comes without any warranty (see "License" in
+> [README.md](../README.md#license)). Emergency calls go through the phone's own Phone app; ElderShell must not be
+> relied on to make or allow them. For an emergency number the app only hands the number to the system's Phone app
+> (dialer), where the call must be started by hand. Emergency numbers were never dialled in testing, and must not be
+> dialled to test the app. Test every device yourself with ordinary incoming and outgoing calls before you give it to
+> someone.
 
 ## 2. What you need
 
@@ -52,19 +54,20 @@ clock is a PIN-protected admin area for you. On the phone the app is called "Hom
   the top folder of that copy.
 - **The APK** (the app file) for the phone. For a phone you give to someone, use a **signed release APK** that
   updates itself:
-  - Building it needs your own signing key and your admin PIN, set as described in the README sections
-    [Release signing](../README.md#release-signing) and [Setting the admin PIN](../README.md#setting-the-admin-pin).
+  - Building it needs your own signing key and your admin PIN, set as described in the sections
+    [Release signing](updates.md#release-signing) and [Setting the admin PIN](administration.md#setting-the-admin-pin).
   - It also needs the **update repository**: the GitHub repository whose releases the phone installs by itself
-    (README, [Updates](../README.md#updates)). Add it to the same `~/.gradle/gradle.properties` as the signing
+    ([Updates](updates.md#updates)). Add it to the same `~/.gradle/gradle.properties` as the signing
     settings, as `owner/name` the way GitHub shows it, without `https://github.com/` and without `.git`:
 
     ```
     eldershell.updateRepository=<owner>/<name>
     ```
 
-    The repository must be **public** (private ones are not supported), and every update is published there as a
-    GitHub release with the APK attached as `eldershell-<versionCode>.apk`, as "Publishing a release" in the README
-    describes. The repository is built into the APK; the phone looks for updates nowhere else.
+    The repository must be **public** (private ones are not supported), and every update is published there as a GitHub
+    release with the APK attached as `eldershell-<versionCode>.apk`, as "Publishing a release" in
+    [updates.md](updates.md#updates) describes. The repository is built into the APK; the phone looks for updates
+    nowhere else.
   - Then run `nix develop -c ./gradlew assembleRelease`; the signed APK is
     `app/build/outputs/apk/release/app-release.apk`. Without the update repository the build stops with a message
     about `eldershell.updateRepository`: set it, as above.
@@ -157,7 +160,7 @@ nix develop -c scripts/provision.sh app/build/outputs/apk/release/app-release.ap
 If the APK is somewhere else, give its path instead, in quotes if it contains spaces, for example
 `nix develop -c scripts/provision.sh "/home/me/ElderShell APKs/app-release.apk"`. If more than one phone or emulator is connected, add the serial
 from `adb devices` at the end. What the script does
-and refuses is described in [Setup (provisioning)](../README.md#setup-provisioning). Lines starting with `+` show the
+and refuses is described in [Setup (provisioning)](development.md#setup-provisioning). Lines starting with `+` show the
 commands it runs. In order, you should see:
 
 1. `APK: ... (dev.eldershell.app, testOnly: no, debuggable: no)` and then
@@ -191,7 +194,7 @@ was built (debug builds: `1234`). The screen "Admin" opens; at the top, the card
 "Device Owner" with "yes". *If not:* the card names each deviation; a missing permission or notification access shows
 up there. After three wrong PINs the pad pauses for 30 seconds.
 
-Leaving the admin area locks it again. Details: [Home page and admin area](../README.md#home-page-and-admin-area).
+Leaving the admin area locks it again. Details: [Home page and admin area](administration.md#home-page-and-admin-area).
 
 ### Step 7: Add the Google account
 
@@ -200,7 +203,7 @@ The Wi-Fi joined in step 2 still works. Open Settings from the admin area (Apps 
 
 *Not yet tested on a real phone:* adding a Google account after the Device Owner is set. ElderShell does not block
 accounts, so it is expected to work. *If not:* note the exact message; there is no known fix yet (see
-[What is tested and what is not](../README.md#what-is-tested-and-what-is-not)).
+[What is tested and what is not](testing.md#what-is-tested-and-what-is-not)).
 
 ### Step 8: Install and set up Signal
 
@@ -220,11 +223,11 @@ ElderShell itself (its "Volume guard running" notification keeps the guard alive
 
 ### Step 9: Contacts and favourites
 
-Contacts are kept in the phone's Contacts app (admin area > Apps > "Open Contacts app") or in the Google account.
-A contact with a **star** and a phone number becomes a large tile on the home page; all others are under "All
-contacts". Star them in the order you want the tiles: a newly starred contact always goes to the end. Changing the
-order later is described in [Home page and admin area](../README.md#home-page-and-admin-area). Contacts stored on the
-SIM card are hidden (setting "Hide SIM contacts").
+Contacts are kept in the phone's Contacts app (admin area > Apps > "Open Contacts app") or in the Google account. A
+contact with a **star** and a phone number becomes a large tile on the home page; all others are under "All contacts".
+Star them in the order you want the tiles: a newly starred contact always goes to the end. Changing the order later is
+described in [Home page and admin area](administration.md#home-page-and-admin-area). Contacts stored on the SIM card are
+hidden (setting "Hide SIM contacts").
 
 *You should see:* the tiles after returning to the home screen. *If not:* check that the contact has a phone number
 and a star, and that "Read contacts" is granted (admin area > Diagnostics).
@@ -233,13 +236,13 @@ and a star, and that "Read contacts" is granted (admin area > Diagnostics).
 
 Admin area > Configuration > "Change PIN": the current PIN, then the new one (4 to 8 digits, not `1234` or `0000`)
 twice. *You should see:* "PIN changed. The built-in PIN keeps working as a fallback PIN." The build PIN always stays
-valid, so a changed PIN is never stronger than it; see [Setting the admin PIN](../README.md#setting-the-admin-pin).
+valid, so a changed PIN is never stronger than it; see [Setting the admin PIN](administration.md#setting-the-admin-pin).
 Do not write the build PIN on or near the phone.
 
 ### Step 11: Check the per-device settings
 
 These are set per phone in the admin area; the table with ranges and defaults is in
-[Per-device settings](../README.md#per-device-settings). Worth a look:
+[Per-device settings](administration.md#per-device-settings). Worth a look:
 
 - Volume: minimum ringtone and notification volume (default 70 %), "Protect call volume", "Call volume when a call
   starts" and "Minimum call volume".
@@ -253,7 +256,7 @@ These are set per phone in the admin area; the table with ranges and defaults is
   dialable with SOS off. In a release APK the Emergency SOS row shows "unknown · set to off by the app; this app
   version cannot read it back": that is expected, and "Device status" still says "Everything as configured". Check
   on the phone, by looking only, that its own Emergency SOS switch (search "Emergency SOS") now shows off; never press the power button five times to test it.
-  Details: [Device values](../README.md#device-values).
+  Details: [Device values](administration.md#device-values).
 - Updates (only in a build with an update repository): "Which versions", the waiting time, the installation time and
   "Only over Wi-Fi" (default on; in a build without an update repository it is in the "Reports" section instead, and
   it is on the screen only once). With it on, the app looks for and downloads updates, and sends the reports via
@@ -283,12 +286,12 @@ still see what is typed. If that matters, enter the token on a phone without a t
 The chat ID is found with a web address that contains the bot token: open it on your own computer in a private window
 (or with `curl`), never on the phone.
 The reports follow "Only over Wi-Fi" like the updates. The steps, what is sent and what the status row means are in
-[Reports over Telegram](../README.md#reports-over-telegram).
+[Reports over Telegram](reports.md#reports-over-telegram).
 
 ### Step 12: Screen lock
 
-Choose the screen lock the person can manage. The README notes a small risk with no lock screen at all ("None") that
-a swipe lock avoids; see [Home screen after a call](../README.md#home-screen-after-a-call).
+Choose the screen lock the person can manage. The technical reference notes a small risk with no lock screen at all
+("None") that a swipe lock avoids; see [Home screen after a call](device-owner.md#home-screen-after-a-call).
 
 ### Step 13: Export the settings as a backup
 
@@ -297,7 +300,7 @@ survives a reset of the phone (a cloud drive, or copy the file to the computer a
 PIN again. *You should see:* "Settings exported." The file holds only the per-device settings: no PIN, no contacts, no
 list of extra apps, no tile order, no Telegram bot token or chat ID (only whether the reports are switched on; on
 another phone they must be entered again, step 11a). "Import settings" reads it back on this or another phone. Details:
-[Export and import](../README.md#export-and-import).
+[Export and import](administration.md#export-and-import).
 
 ### Step 14: Final checklist
 
@@ -328,8 +331,9 @@ Search terms are for English menus; other languages use their own words.
 
 **At steps 2 and 3, before any other account is added:**
 
-1. Sign in to a **Mi account** and keep the **SIM card** inserted. The README says the switch below needs both
-   (from reports; on the tested phone both were present, so not checked without them).
+1. Sign in to a **Mi account** and keep the **SIM card** inserted. The Xiaomi steps in
+   [development.md](development.md#xiaomi-manual-steps-mostly-not-tested) say the switch below needs both (from reports;
+   on the tested phone both were present, so not checked without them).
 2. In the developer options, turn on **"USB debugging"**, **"USB debugging (Security settings)"** and **"Install via
    USB"**. *Tested on a Redmi Note 13 4G with HyperOS.* Without the security switch the phone refuses the Device
    Owner commands with a `SecurityException` (seen with adb by hand; the script stops at its `dpm list-owners`
@@ -338,11 +342,12 @@ Search terms are for English menus; other languages use their own words.
    "Dual apps" if set up. *Tested:* after signing out, the phone accepted the Device Owner (with a debug APK; a
    release APK was not yet provisioned on it).
 
-**Before step 5 (not yet tested):** the README lists turning off "MIUI optimization" in the developer options as
-optional; whether it matters was not tested. If you turn it off, do it now, before step 5 (the phone restarts),
-and do not switch it again afterwards: according to reports, switching it resets app permissions and special app
-access, which would undo the notification access and the two device-value permissions that step 5 gives. If it
-was switched after step 5 anyway, run the step 5 command again.
+**Before step 5 (not yet tested):** the Xiaomi steps in
+[development.md](development.md#xiaomi-manual-steps-mostly-not-tested) list turning off "MIUI optimization" in the
+developer options as optional; whether it matters was not tested. If you turn it off, do it now, before step 5 (the
+phone restarts), and do not switch it again afterwards: according to reports, switching it resets app permissions and
+special app access, which would undo the notification access and the two device-value permissions that step 5 gives. If
+it was switched after step 5 anyway, run the step 5 command again.
 
 **At step 5:** every installation over USB shows a Xiaomi window on the phone with a countdown of about 10 seconds.
 Tap "Install" within that time; otherwise the installation fails with `INSTALL_FAILED_USER_RESTRICTED`. *Tested.*
@@ -384,8 +389,8 @@ Samsung's documentation.
 
 A release APK built with the update repository (section 2) updates itself: you publish a new release in that
 repository (signed with the **same key**, with a higher version code, see
-[Raising the version](../README.md#raising-the-version) and "Publishing a release" under
-[Updates](../README.md#updates)), and the phone installs it by itself, at night, while charging, by default only
+[Raising the version](updates.md#raising-the-version) and "Publishing a release" under
+[Updates](updates.md#updates)), and the phone installs it by itself, at night, while charging, by default only
 over Wi-Fi and only after the waiting time (step 11). "Update now" in the admin area installs it at once. Nothing
 needs the computer. *Not yet tested on a real phone or against the real GitHub* (only on the emulator with a local
 test server).
@@ -433,14 +438,14 @@ fallback.
 users, language) for 30 minutes, for
 example to set up a new Wi-Fi. It ends by itself after the time, on a restart, or when you turn the switch off; the
 restrictions may come back a few minutes late. The fixed home screen and the volume guard stay. See
-[Maintenance mode](../README.md#maintenance-mode).
+[Maintenance mode](device-owner.md#maintenance-mode).
 
 **Crash-loop escape:** if the app crashes three times within two minutes, it lifts the settings restrictions and the
 fixed home screen by itself, so the phone stays usable (it may then ask which home app to use, or show the phone's
 own one). Open "Home screen" again; its admin area then shows "Crash escape: after repeated crashes, ..." and the
 button **"Turn restrictions back on"**, which ends it (and a running maintenance mode with it; the "Maintenance mode"
 switch is greyed out meanwhile and cannot end it). Only do that once the crashes have stopped (look under
-Diagnostics > "Events"). Tested on the emulator only; see [Crash-loop escape](../README.md#crash-loop-escape).
+Diagnostics > "Events"). Tested on the emulator only; see [Crash-loop escape](device-owner.md#crash-loop-escape).
 
 **Giving the phone back to normal:** admin area > Device and restrictions > **"Remove Device Owner"**, enter the PIN
 again ("Enter PIN again"), confirm with "Remove now". *You should see:* "Device Owner was removed." All restrictions,
@@ -461,7 +466,7 @@ if needed. Two other results are possible:
   finds no Device Owner (for example after the phone restarts). Nothing more to do; do not try to remove it again.
 
 To turn the restrictions
-back on afterwards you need a new provisioning (section 4). See [Getting out again](../README.md#getting-out-again).
+back on afterwards you need a new provisioning (section 4). See [Getting out again](device-owner.md#getting-out-again).
 
 When you need the computer: with a release APK, never for removing the Device Owner; it only works in the admin area.
 Only a debug APK can also be removed with the computer. You need the computer for a new provisioning, and for an
@@ -479,7 +484,7 @@ Messages from `scripts/provision.sh`, and what to do:
 - `The APK is debuggable but not testOnly`: a debug build made for a test; it is never accepted. Use the signed
   release APK.
 - `The signature check with apksigner failed`: the release APK is unsigned. Set up signing
-  ([Release signing](../README.md#release-signing)) and build again.
+  ([Release signing](updates.md#release-signing)) and build again.
 - `No device attached.`: check the cable and USB debugging (step 4).
 - `More than one device attached.`: add the serial from `adb devices` at the end of the command.
 - `Device ... is not ready (state: unauthorized)`: accept "Allow USB debugging?" on the phone (step 4).
@@ -511,7 +516,7 @@ Messages from `scripts/provision.sh`, and what to do:
   which needs a phone without accounts (step 2). Nothing on the phone was changed.
 - `Installation refused: the APK is older (lower version code) than the app already on the phone`
   (`INSTALL_FAILED_VERSION_DOWNGRADE`): for example an old APK used for a new provisioning. Use the newest APK
-  ([Raising the version](../README.md#raising-the-version)). Nothing on the phone was changed.
+  ([Raising the version](updates.md#raising-the-version)). Nothing on the phone was changed.
 - `Device Owner is already set; the device is only partly set up`: a later step failed. Fix the cause (for example
   plug the cable in again) and run the same command again: it finishes the remaining steps (no account check, no
   `YES` this time; on Xiaomi confirm the install window again). Only if that is not possible, run the `adb`
@@ -524,5 +529,5 @@ On the phone:
 - **"Allow access" button on the home page:** a permission is missing. With a Device Owner the app grants them itself;
   check Diagnostics in the admin area.
 - **Mobile data can still be switched in the quick settings:** a known gap, see
-  [Known gaps](../README.md#known-gaps).
-- **Forgotten changed PIN:** the build PIN still works ([Setting the admin PIN](../README.md#setting-the-admin-pin)).
+  [Known gaps](testing.md#known-gaps).
+- **Forgotten changed PIN:** the build PIN still works ([Setting the admin PIN](administration.md#setting-the-admin-pin)).

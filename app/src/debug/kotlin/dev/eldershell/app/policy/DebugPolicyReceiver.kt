@@ -69,8 +69,8 @@ import java.time.ZoneId
  * `admin_status` prints what the admin screen derives from its snapshot: `admin_row: <id> <Indicator>` per policy
  * row and `admin_device_value: <id> <Indicator>` per device value, then `admin_status: drift=<n> [<area>:<key>, ...]`
  * (the status card's deviations). `device_values` prints `device_value: <id> <STATE> actual=<text,...>
- * problem=<PROBLEM|none> written=<bool>` per device value as the admin area reads it (README, "Device values"), then
- * `device_values: done`.
+ * problem=<PROBLEM|none> written=<bool>` per device value as the admin area reads it (docs/administration.md, "Device
+ * values"), then `device_values: done`.
  *
  * Every action runs on a background thread of its own (the broadcast is finished afterwards), and nothing it throws
  * reaches the crash handler.

@@ -40,11 +40,11 @@ object Config {
     const val ONLY_UNMETERED_NETWORK = true
 
     /**
-     * Device values (README, "Device values"): system settings the app keeps at their wanted value with the grants
-     * `scripts/provision.sh` gives. Defaults of per-device settings: true means managed (the app sets the value and
-     * sets it again when it changes), false leaves the phone's value alone. Kept: the emergency SOS gesture (five
-     * presses of the power button) off, so no emergency call starts by accident (emergency numbers stay dialable);
-     * the power button ends a call; the screen does not rotate.
+     * Device values (docs/administration.md, "Device values"): system settings the app keeps at their wanted value with
+     * the grants `scripts/provision.sh` gives. Defaults of per-device settings: true means managed (the app sets the
+     * value and sets it again when it changes), false leaves the phone's value alone. Kept: the emergency SOS gesture
+     * (five presses of the power button) off, so no emergency call starts by accident (emergency numbers stay
+     * dialable); the power button ends a call; the screen does not rotate.
      */
     const val KEEP_EMERGENCY_GESTURE_OFF = true
     const val KEEP_POWER_BUTTON_ENDS_CALL = true
@@ -100,7 +100,7 @@ object Config {
      */
     const val SHOW_CONTACT_PHOTOS = false
 
-    /** Entries the event archive keeps (README, "Event log"); the log itself keeps the newest 50. */
+    /** Entries the event archive keeps (docs/administration.md, "Event log"); the log itself keeps the newest 50. */
     const val EVENT_ARCHIVE_CAPACITY = 2000
 
     /** New log entries after which they are taken into the archive at the latest (besides every app start). */
@@ -260,7 +260,7 @@ object Config {
     /** Automatic reports: at most this many worker threads (they end when idle). */
     const val REPORT_WORKER_THREADS = 3
 
-    /** Self-update (README, "Updates"): no install within this long after a boot (automatic installs only). */
+    /** Self-update (docs/updates.md, "Updates"): no install within this long after a boot (automatic installs only). */
     const val UPDATE_BOOT_DELAY_MINUTES = 10
 
     /** Self-update channel of a new phone ("stable": releases only, after the delay); a per-device setting. */

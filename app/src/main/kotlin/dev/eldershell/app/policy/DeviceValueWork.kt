@@ -11,9 +11,9 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * The device values (README, "Device values") on a background thread of their own: [PolicyApplier]'s enforce (the
- * guard tick and `HomeActivity.onCreate` on the main thread included) only [request]s a pass, never waits for one
- * and never holds the policy lock during its Binder calls (see [DeviceValueRunner]).
+ * The device values (docs/administration.md, "Device values") on a background thread of their own: [PolicyApplier]'s
+ * enforce (the guard tick and `HomeActivity.onCreate` on the main thread included) only [request]s a pass, never waits
+ * for one and never holds the policy lock during its Binder calls (see [DeviceValueRunner]).
  */
 object DeviceValueWork {
     private const val TAG = "ElderShellPolicy"

@@ -36,7 +36,7 @@ sealed interface GuardAction {
 
     /**
      * `setRingerMode(NORMAL)` plus `setInterruptionFilter(ALL)`, each tried on its own; at targetSdk 35+ only the
-     * former lifts user DND, and on HyperOS neither did (see README).
+     * former lifts user DND, and on HyperOS neither did (see docs/device-owner.md).
      */
     data object LiftDnd : GuardAction {
         override val id = "dnd"

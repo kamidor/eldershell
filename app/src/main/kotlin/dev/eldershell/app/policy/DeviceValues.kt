@@ -17,8 +17,9 @@ enum class SettingsTable { SECURE, SYSTEM }
 enum class DeviceValueGrant { WRITE_SECURE_SETTINGS, WRITE_SETTINGS }
 
 /**
- * The system settings the app keeps (README, "Device values"). [effectVisible] false: the key is a hidden one that a
- * vendor ROM may ignore, and the app cannot see whether the phone acts on it; the admin area says "set", never "works".
+ * The system settings the app keeps (docs/administration.md, "Device values"). [effectVisible] false: the key is a
+ * hidden one that a vendor ROM may ignore, and the app cannot see whether the phone acts on it; the admin area says
+ * "set", never "works".
  */
 enum class DeviceValue(val id: String, val grant: DeviceValueGrant, val effectVisible: Boolean) {
     EMERGENCY_GESTURE("emergency_gesture", DeviceValueGrant.WRITE_SECURE_SETTINGS, effectVisible = false),
@@ -184,9 +185,9 @@ data class DeviceValueStatus(
 )
 
 /**
- * Keeps the managed device values at their wanted text (README, "Device values"). Hold one instance per process: it
- * remembers what failed. The caller decides when it may write ([DeviceValueRunner]: as Device Owner, outside
- * maintenance and the crash-loop escape, with known settings; [pause] otherwise); this class decides what:
+ * Keeps the managed device values at their wanted text (docs/administration.md, "Device values"). Hold one instance per
+ * process: it remembers what failed. The caller decides when it may write ([DeviceValueRunner]: as Device Owner,
+ * outside maintenance and the crash-loop escape, with known settings; [pause] otherwise); this class decides what:
  *
  * - a value that is not managed is neither read nor written;
  * - without its grant nothing is written (the status says "permission missing"; no event);

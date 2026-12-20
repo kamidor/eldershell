@@ -1,8 +1,8 @@
 # Project rules for ElderShell
 
 ElderShell is the home screen (launcher) and Device Owner of an Android phone used by an elderly, non-technical
-person. Kotlin, Jetpack Compose, one Gradle module `app`, package `dev.eldershell.app`. Start with `README.md`: it
-describes what the app does, why, and how it is tested.
+person. Kotlin, Jetpack Compose, one Gradle module `app`, package `dev.eldershell.app`. Start with `README.md` and
+`docs/`: they describe what the app does, why, and how it is tested.
 
 The app runs on a phone that the person who looks after it cannot easily reach. Be conservative: small, tested
 changes. A failure must degrade to "feature off", never to a crash: three crashes within two minutes trigger the
@@ -24,7 +24,7 @@ nix develop -c bash scripts/acceptance.sh --serial emulator-5556 --apk app/build
 nix develop -c ./gradlew checkScripts                   # bash -n and shellcheck on scripts/*.sh and scripts/hooks/*
 ```
 
-- `./gradlew check` must pass for every change (README, "Code checks"). It runs Android Lint (debug and release,
+- `./gradlew check` must pass for every change (docs/development.md, "Code checks"). It runs Android Lint (debug and release,
   every finding an error), ktlint (rules in `.editorconfig`), the Kotlin compiler with warnings as errors, shellcheck
   and the JVM unit tests, but no device test. Fix findings instead of suppressing them; a check is switched off only
   in `app/lint.xml` or `.editorconfig` with a written reason, a single suppression (`@Suppress`, `@SuppressLint`,
@@ -45,8 +45,8 @@ nix develop -c ./gradlew checkScripts                   # bash -n and shellcheck
 
 ## Language
 
-- Code, comments, commit messages, `README.md` and this file: English. Comments describe the code as it is, not
-  its history.
+- Code, comments, commit messages, `README.md`, `docs/` and this file: English. Comments describe the code as it is,
+  not its history.
 - UI strings live in `strings.xml` only: English is the default (`app/src/main/res/values/`), German the translation
   (`values-de/`). Both files always have the same keys.
 - Behind the scenes (code, logs, the event log's detail messages, debug hooks, technical docs) use the technical term
@@ -71,7 +71,7 @@ nix develop -c ./gradlew checkScripts                   # bash -n and shellcheck
 - Never place, answer or end a real call, and never dial a number with adb or a script, on any device. On the
   emulator, calls are only simulated through the emulator console (`adb -s emulator-5556 emu gsm call <number>`,
   `gsm accept`, `gsm cancel`). Emergency numbers are never dialled, not even on the emulator.
-- Emulator roles (see README, "Emulators"):
+- Emulator roles (see docs/testing.md, "Emulators"):
   - `oma35` on port 5554 (`emulator-5554`): UI and instrumented tests. It must never become Device Owner.
   - `spike35` on port 5556 (`emulator-5556`): Device Owner and acceptance tests. Remove the Device Owner afterwards.
 - Start an emulator only headless and on its fixed port, and only if enough memory is free (both together need

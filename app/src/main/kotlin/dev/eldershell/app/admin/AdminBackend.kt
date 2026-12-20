@@ -112,7 +112,9 @@ data class AdminSnapshot(
     val networkState: NetworkState = NetworkState.UNMETERED,
     /** The last automatic end of the crash-loop escape; null if there was none. */
     val escapeAutoEnd: EscapeAutoEndRecord? = null,
-    /** The device values (README, "Device values"), one per value in display order; empty if unreadable. */
+    /**
+     * The device values (docs/administration.md, "Device values"), one per value in display order; empty if unreadable.
+     */
     val deviceValues: List<DeviceValueStatus> = emptyList(),
     /** The owner check failed: neither "Device Owner" nor "no Device Owner" is known. */
     val deviceOwnerUnknown: Boolean = false,

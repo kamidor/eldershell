@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Installs the app on one phone and makes it Device Owner (or, with --no-device-owner, only installs and starts it).
 # As Device Owner it also gives the app notification access and the two grants for the device values
-# (WRITE_SECURE_SETTINGS, the WRITE_SETTINGS app-op); the app then sets those system settings itself (README, "Device
-# values"). The script itself changes nothing else on the phone: no factory reset, no account removal, no settings.
+# (WRITE_SECURE_SETTINGS, the WRITE_SETTINGS app-op); the app then sets those system settings itself
+# (docs/administration.md, "Device values"). The script itself changes nothing else on the phone: no factory reset, no account removal, no settings.
 set -euo pipefail
 
 readonly DEFAULT_PACKAGE="dev.eldershell.app"
@@ -128,13 +128,13 @@ install_apk() {
     INSTALL_FAILED_UPDATE_INCOMPATIBLE)
       die "Installation refused: the APK is signed with a different key than the app already on the phone
 (INSTALL_FAILED_UPDATE_INCOMPATIBLE). Android only installs an update signed with the same key. Build the APK again
-with the original key (README, \"Release signing\"). Without that key the app can only be replaced by removing the
+with the original key (docs/updates.md, \"Release signing\"). Without that key the app can only be replaced by removing the
 Device Owner in the admin area, uninstalling the app and provisioning again (no accounts on the phone).
 Nothing was changed on the device.$said"
       ;;
     INSTALL_FAILED_VERSION_DOWNGRADE)
       die "Installation refused: the APK is older (lower version code) than the app already on the phone
-(INSTALL_FAILED_VERSION_DOWNGRADE). Use the newest APK, or build one with a higher version code (README, \"Raising
+(INSTALL_FAILED_VERSION_DOWNGRADE). Use the newest APK, or build one with a higher version code (docs/updates.md, \"Raising
 the version\"). Nothing was changed on the device.$said"
       ;;
     ?*)
@@ -304,7 +304,7 @@ inspect_apk() {
   sigout=$("$apksigner" verify "$APK" 2>&1) ||
     die "The signature check with apksigner failed. Output:
 $sigout
-(An unsigned release APK must first be signed with your own key, see README.)"
+(An unsigned release APK must first be signed with your own key, see docs/updates.md.)"
 }
 
 choose_device() {
@@ -465,7 +465,7 @@ write_settings_allowed() {
   grep -Eq '^WRITE_SETTINGS: allow'
 }
 
-# The two grants for the device values (README, "Device values"): WRITE_SECURE_SETTINGS (emergency SOS gesture,
+# The two grants for the device values (docs/administration.md, "Device values"): WRITE_SECURE_SETTINGS (emergency SOS gesture,
 # power button in a call) and the WRITE_SETTINGS app-op (auto-rotate, font size). A Device Owner cannot give them to
 # itself. Each is verified afterwards. Never fatal: without a grant the app only shows "permission missing" for the
 # values that need it; the setup must not stop half-way for it. A reinstall (debug -> release) drops them: the
@@ -599,12 +599,12 @@ Manual follow-up (cannot be automated):
   - Check on the phone: the app is the home screen, the restrictions are listed in the admin area
     (hold the clock for 3 seconds, enter the PIN).
   - Xiaomi/HyperOS: allow autostart for the app and set its battery setting to "No restrictions",
-    otherwise the system may stop the volume guard. See README.
+    otherwise the system may stop the volume guard. See docs/setup-guide.md.
   - The notice "This device belongs to your organization" is always shown with a Device Owner.
   - Admin area, "Device values": power button and auto-rotate "OK"; Emergency SOS "OK", or "unknown" with
     "set by the app" in a release build (it cannot read that key back); font size "not managed" unless one is
     chosen; "permission missing" for a value without its grant. Whether the phone acts on the keys is checked by
-    hand (README, "Device values"): Emergency SOS by looking at its switch in
+    hand (docs/administration.md, "Device values"): Emergency SOS by looking at its switch in
     the phone's settings only (never press the power button five times), the power button with a test call.
 EOF
 }
@@ -619,7 +619,7 @@ Without a Device Owner no restrictions are active. Needed by hand:
   3. Allow contacts, phone and call log with the "Allow access" button in the app (or in its app
      permissions), and notifications in the app's settings (Settings > Apps > Home screen >
      Notifications): the button does not ask for notifications.
-  4. Xiaomi/HyperOS: allow autostart, battery on "No restrictions". See README.
+  4. Xiaomi/HyperOS: allow autostart, battery on "No restrictions". See docs/setup-guide.md.
 EOF
 }
 

@@ -15,12 +15,12 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- The updater only (README, "Updates"): GitHub Releases of the build-time repository, over HTTPS. -->
+    <!-- The updater only (docs/updates.md, "Updates"): GitHub Releases of the build-time repository, over HTTPS. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The update job waits for a network (JobInfo.setRequiredNetworkType). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!--
-        Device values (README, "Device values"): the emergency SOS gesture and the power button in a call live in
+        Device values (docs/administration.md, "Device values"): the emergency SOS gesture and the power button in a call live in
         Settings.Secure. A Device Owner cannot grant this permission to itself; scripts/provision.sh grants it once
         with "adb shell pm grant", which is only possible for a permission the manifest requests. Lint flags it as a
         permission for system apps only (ProtectedPermissions); here it is granted through adb on purpose.
@@ -78,7 +78,7 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <!-- The update repository this build was made for (empty: none). An installed version refuses an update
-             built for another one (README, "Updates"). -->
+             built for another one (docs/updates.md, "Updates"). -->
         <meta-data
             android:name="dev.eldershell.updateRepository"
             android:value="${updateRepository}" />

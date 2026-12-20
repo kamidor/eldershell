@@ -101,7 +101,9 @@ interface ReportTarget {
     /** Stable technical id, for logs and settings; never rename. */
     val id: String
 
-    /** Sends over the network itself. A target that does needs its own decision (README, network connections). */
+    /**
+     * Sends over the network itself. A target that does needs its own decision (docs/updates.md, "Only over Wi-Fi").
+     */
     val needsNetwork: Boolean
 
     /**

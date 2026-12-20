@@ -34,7 +34,8 @@ val releasePinProblem: String? = when {
     else -> null
 }
 
-// Raise both for every release (see README, "Raising the version"). versionCode must grow, or Android refuses the update.
+// Raise both for every release (see docs/updates.md, "Raising the version"). versionCode must grow, or Android refuses
+// the update.
 val appVersionCode = 2
 val appVersionName = "0.2.0"
 
@@ -44,8 +45,8 @@ if (debugTestOnly != "true" && debugTestOnly != "false") {
     throw GradleException("eldershell.debugTestOnly must be true or false.")
 }
 
-// The GitHub repository (owner/name) whose releases the self-update reads (README, "Updates"). Build-time only: no
-// per-device setting and no settings import can change it. Empty (the default) builds an app without updates.
+// The GitHub repository (owner/name) whose releases the self-update reads (docs/updates.md, "Updates"). Build-time
+// only: no per-device setting and no settings import can change it. Empty (the default) builds an app without updates.
 val updateRepository: String = providers.gradleProperty("eldershell.updateRepository").orNull ?: ""
 
 // owner/name as the GitHub API names it: not ".", "..", or a clone URL's "name.git" (the API answers 404 for it).
@@ -61,7 +62,7 @@ if (noUpdates != "true" && noUpdates != "false") {
     throw GradleException("eldershell.noUpdates must be true or false.")
 }
 // A deliberate move to another repository: a transitional release (built for the old repository) names the new one,
-// so the phones accept a release built for it (README, "Moving the update repository").
+// so the phones accept a release built for it (docs/updates.md, "Moving the update repository").
 val updateRepositorySuccessor: String = providers.gradleProperty("eldershell.updateRepositorySuccessor").orNull ?: ""
 if (updateRepositorySuccessor.isNotEmpty() &&
     (
@@ -236,7 +237,7 @@ tasks.configureEach {
                 throw GradleException(
                     "A release without eldershell.updateRepository never updates itself again on the phones it " +
                         "reaches. Set -Peldershell.updateRepository=<owner>/<name>, or -Peldershell.noUpdates=true " +
-                        "to build one without updates on purpose (README, \"Updates\").",
+                        "to build one without updates on purpose (docs/updates.md, \"Updates\").",
                 )
             }
             if (overridden) {
@@ -244,7 +245,7 @@ tasks.configureEach {
             }
             if (problem != null) {
                 throw GradleException(
-                    "$problem. Release builds need their own PIN (README, \"Setting the admin PIN\").",
+                    "$problem. Release builds need their own PIN (docs/administration.md, \"Setting the admin PIN\").",
                 )
             }
         }

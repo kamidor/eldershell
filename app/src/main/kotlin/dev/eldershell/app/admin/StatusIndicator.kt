@@ -158,12 +158,12 @@ fun policyIndicator(
 }
 
 /**
- * One device value (README, "Device values"). Precedence: not managed, owner check failed ([ownerUnknown]: unknown,
- * whatever was written before), no Device Owner (nothing is written then), the
- * grant missing (a setup step, not a fault: no drift), set, then paused in maintenance (the caretaker may change it by
- * hand; also a key that cannot be read, which is written again afterwards), a key that cannot be read (a release
- * build cannot read the SOS key): drift once its write failed, otherwise no drift (the row says what was written),
- * then a value that differs: drift, also during a crash escape (a fault, as for the restrictions).
+ * One device value (docs/administration.md, "Device values"). Precedence: not managed, owner check failed
+ * ([ownerUnknown]: unknown, whatever was written before), no Device Owner (nothing is written then), the grant missing
+ * (a setup step, not a fault: no drift), set, then paused in maintenance (the caretaker may change it by hand; also a
+ * key that cannot be read, which is written again afterwards), a key that cannot be read (a release build cannot read
+ * the SOS key): drift once its write failed, otherwise no drift (the row says what was written), then a value that
+ * differs: drift, also during a crash escape (a fault, as for the restrictions).
  */
 fun deviceValueIndicator(
     status: DeviceValueStatus,

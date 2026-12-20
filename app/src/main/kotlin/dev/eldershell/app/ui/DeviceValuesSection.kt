@@ -63,10 +63,10 @@ fun deviceValueLabel(value: DeviceValue): Int = when (value) {
 }
 
 /**
- * The "Device values" section (README, "Device values"): per value its wanted and actual state and the choice whether
- * the app keeps it. [onKeep] gets the value and the new choice (the caller asks first where that lowers protection);
- * [onEditFontScale] opens the font size choice. Every row says honestly what the app knows: "set" for a hidden key
- * is only the stored value, never that the phone acts on it.
+ * The "Device values" section (docs/administration.md, "Device values"): per value its wanted and actual state and the
+ * choice whether the app keeps it. [onKeep] gets the value and the new choice (the caller asks first where that lowers
+ * protection); [onEditFontScale] opens the font size choice. Every row says honestly what the app knows: "set" for a
+ * hidden key is only the stored value, never that the phone acts on it.
  */
 @Composable
 fun DeviceValuesSection(
