@@ -58,8 +58,8 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
 ## Status
 
 - Built for a **Xiaomi Redmi Note 13 4G** (HyperOS, Android 15). On that phone the debug build runs as Device Owner
-  and home screen, with the volume guard running and the restrictions applied. The release build, the self-update,
-  export and import of the settings and the return to the home screen after a call are not yet verified there.
+  and home screen, with the volume guard running and the restrictions applied. The return to the home screen after a call was tried
+  by hand. The release build, the self-update and export and import of the settings are not yet verified there.
 - On the Android 15 emulator: setting the Device Owner, the restrictions, the volume guard, reboot, updates
   (including the self-update from a local test server), the removal of the Device Owner and the provisioning
   script. An acceptance script checks the Device Owner features there; there are also JVM unit tests and
