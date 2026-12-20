@@ -45,7 +45,6 @@ object SystemGate {
                 val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
                 if (level < 0 || scale <= 0) null else level * 100 / scale
             },
-            charging = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)?.let { if (it < 0) null else it != 0 },
             minutesSinceBoot = now / 60_000,
             localMinuteOfDay = safe { LocalTime.now().let { it.hour * 60 + it.minute } },
             window = window,

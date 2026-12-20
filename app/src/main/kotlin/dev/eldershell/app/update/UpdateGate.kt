@@ -25,7 +25,6 @@ data class GateInputs(
     val callSeen: Boolean = true,
     val freeBytes: Long?,
     val batteryPercent: Int?,
-    val charging: Boolean?,
     val minutesSinceBoot: Long?,
     val localMinuteOfDay: Int?,
     val window: NightWindow,
@@ -39,9 +38,9 @@ data class GateInputs(
  * admin area). Always: Device Owner, no maintenance mode, the user unlocked since boot, no call
  * and none ended within [Config.UPDATE_CALL_QUIET_MINUTES], free space for three times the APK plus a reserve (two
  * times once the downloaded candidate takes its own share, [downloaded]), battery at
- * least [Config.UPDATE_BATTERY_MIN_PERCENT] (or [Config.UPDATE_BATTERY_MIN_UNPLUGGED_PERCENT] without charger).
- * Automatic installs also need: [Config.UPDATE_BOOT_DELAY_MINUTES] since boot, the night window, the charger and the
- * screen off. "Update now" ([manual]) skips only these last four: a person is holding the phone. While "Remove Device
+ * least [Config.UPDATE_BATTERY_MIN_PERCENT], charging or not.
+ * Automatic installs also need: [Config.UPDATE_BOOT_DELAY_MINUTES] since boot, the night window and the screen off.
+ * "Update now" ([manual]) skips only these last three: a person is holding the phone. While "Remove Device
  * Owner" is under way the app counts as no Device Owner. [staged]: the APK is staged in the install session, right
  * before the commit: the storage rule is left out (the staged copy took its own share), everything else holds.
  *
@@ -79,14 +78,11 @@ object UpdateGate {
         i.userUnlocked != true -> "locked"
         callProblem(i) != null -> callProblem(i)
         !staged && (i.freeBytes ?: -1) < (if (downloaded) 2 else 3) * apkSize + RESERVE_BYTES -> "storage_low"
-        i.batteryPercent == null || i.charging == null -> "battery_unknown"
-        i.batteryPercent <
-            if (i.charging) Config.UPDATE_BATTERY_MIN_PERCENT else Config.UPDATE_BATTERY_MIN_UNPLUGGED_PERCENT ->
-            "battery_low"
+        i.batteryPercent == null -> "battery_unknown"
+        i.batteryPercent < Config.UPDATE_BATTERY_MIN_PERCENT -> "battery_low"
         manual -> null
         (i.minutesSinceBoot ?: -1) < Config.UPDATE_BOOT_DELAY_MINUTES -> "boot_delay"
         i.localMinuteOfDay == null || !i.window.contains(i.localMinuteOfDay) -> "outside_window"
-        i.charging != true -> "not_charging"
         i.screenOn != false -> "screen_on"
         else -> null
     }

@@ -242,7 +242,6 @@ class ScheduledRunTest {
         minutesSinceCall = null,
         freeBytes = 1L shl 33,
         batteryPercent = 90,
-        charging = true,
         minutesSinceBoot = 600,
         localMinuteOfDay = 3 * 60,
         window = NightWindow(2, 5),

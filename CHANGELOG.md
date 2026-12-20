@@ -2,6 +2,10 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
+## Unreleased
+
+- Automatic updates no longer need the charger: they install at night with at least 30 % battery.
+
 ## 0.2.1 (3) - 2026-12-20
 
 - No change in the app. Published as a pre-release to test the self-update from 0.2.0.

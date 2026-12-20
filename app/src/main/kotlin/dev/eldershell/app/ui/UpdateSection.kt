@@ -343,6 +343,7 @@ fun blockReasonText(id: String): Int? = when (id) {
     "battery_low" -> R.string.update_block_battery_low
     "boot_delay" -> R.string.update_block_boot_delay
     "outside_window" -> R.string.update_block_outside_window
+    // Stored by versions that installed only while charging.
     "not_charging" -> R.string.update_block_not_charging
     "screen_on" -> R.string.update_block_screen_on
     "clock_untrusted" -> R.string.update_block_clock_untrusted

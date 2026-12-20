@@ -37,8 +37,8 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
 - **Admin area behind a PIN:** hold the clock for 3 seconds. It shows the device status and the settings.
 - **Per-device settings:** one app for several phones; each phone's settings can be exported to a file and
   imported on another phone.
-- **Automatic updates (Device Owner only):** installs signed updates from GitHub Releases at night while
-  charging, and does not install a version again that proved faulty.
+- **Automatic updates (Device Owner only):** installs signed updates from GitHub Releases at night, and does
+  not install a version again that proved faulty.
 - **Status reports over Telegram:** optional and off by default.
 - **English and German:** the app follows the phone language.
 

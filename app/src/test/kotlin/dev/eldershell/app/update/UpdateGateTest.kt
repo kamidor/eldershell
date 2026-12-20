@@ -19,7 +19,6 @@ class UpdateGateTest {
         minutesSinceCall = 60,
         freeBytes = 1L shl 33,
         batteryPercent = 80,
-        charging = true,
         minutesSinceBoot = 600,
         localMinuteOfDay = 3 * 60,
         window = NightWindow(2, 5),
@@ -117,7 +116,6 @@ class UpdateGateTest {
             open.copy(freeBytes = 3 * size + UpdateGate.RESERVE_BYTES - 1) to "storage_low",
             open.copy(freeBytes = null) to "storage_low",
             open.copy(batteryPercent = null) to "battery_unknown",
-            open.copy(charging = null) to "battery_unknown",
             open.copy(batteryPercent = Config.UPDATE_BATTERY_MIN_PERCENT - 1) to "battery_low",
         )
         for ((inputs, reason) in cases) {
@@ -134,7 +132,6 @@ class UpdateGateTest {
             open.copy(minutesSinceBoot = null) to "boot_delay",
             open.copy(localMinuteOfDay = 5 * 60) to "outside_window",
             open.copy(localMinuteOfDay = null) to "outside_window",
-            open.copy(charging = false) to "not_charging",
             open.copy(screenOn = true) to "screen_on",
             open.copy(screenOn = null) to "screen_on",
         )
@@ -145,10 +142,15 @@ class UpdateGateTest {
     }
 
     @Test
-    fun withoutChargerUpdateNowNeedsMoreBattery() {
-        val unplugged = open.copy(charging = false, batteryPercent = Config.UPDATE_BATTERY_MIN_UNPLUGGED_PERCENT - 1)
-        assertEquals("battery_low", manual(unplugged))
-        assertNull(manual(unplugged.copy(batteryPercent = Config.UPDATE_BATTERY_MIN_UNPLUGGED_PERCENT)))
+    fun oneBatteryThresholdForEveryInstallChargingOrNot() {
+        // Owner decision: the phones are not charged at night, so the charger is no condition; 30 % for every install.
+        assertEquals(30, Config.UPDATE_BATTERY_MIN_PERCENT)
+        val at30 = open.copy(batteryPercent = 30)
+        val at29 = open.copy(batteryPercent = 29)
+        assertNull(auto(at30))
+        assertNull(manual(at30))
+        assertEquals("battery_low", auto(at29))
+        assertEquals("battery_low", manual(at29))
     }
 
     @Test

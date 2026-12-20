@@ -276,9 +276,8 @@ object Config {
     /** No install during a call or within this long after one (also not with "Update now"). */
     const val UPDATE_CALL_QUIET_MINUTES = 5
 
-    /** Battery level an install needs while charging, and without charger ("Update now" only). */
+    /** Battery level every install needs, automatic or "Update now", charging or not. */
     const val UPDATE_BATTERY_MIN_PERCENT = 30
-    const val UPDATE_BATTERY_MIN_UNPLUGGED_PERCENT = 50
 
     /** The one app button on the home page. Its layout is fixed: never add further buttons there. */
     val HOME_APP_BUTTON = AppButton(R.string.app_signal, AppTarget.Package(SIGNAL_PACKAGE))

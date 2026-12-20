@@ -318,7 +318,7 @@ class Updater(
 
     /**
      * "Update now" for the release with [expectedCode] the admin confirmed: the conditions without time window,
-     * charging, screen and boot delay (never the call, maintenance and the others). A fresh check first if
+     * screen and boot delay (never the call, maintenance and the others). A fresh check first if
      * the last one is older than [MANUAL_CHECK_MAX_AGE_MILLIS] or from another boot. [meteredAllowed]: the admin
      * confirmed that this one run may use a metered network (see [network]); never stored.
      */

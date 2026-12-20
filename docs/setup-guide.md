@@ -318,7 +318,7 @@ Samsung's documentation.
 
 A release APK with an update repository (section 2) updates itself: publish a new release there, signed with the
 **same key** and with a higher version code ([Raising the version](updates.md#raising-the-version), "Publishing a
-release" in [Updates](updates.md#updates)). The phone installs it at night, while charging, by default only over
+release" in [Updates](updates.md#updates)). The phone installs it at night, by default only over
 Wi-Fi and after the waiting time (step 11); "Update now" in the admin area installs it at once. *Not yet tested on a
 real phone* (only on the emulator, also against the real GitHub).
 

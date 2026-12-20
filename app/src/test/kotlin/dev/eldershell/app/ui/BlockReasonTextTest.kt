@@ -30,7 +30,7 @@ class BlockReasonTextTest {
                 NetworkUse.WAITS_FOR_UNMETERED,
                 NetworkUse.NO_NETWORK,
             )
-        assertTrue("ids: $ids", ids.size >= 17 && "call_recent" in ids && "battery_low" in ids)
+        assertTrue("ids: $ids", ids.size >= 16 && "call_recent" in ids && "battery_low" in ids)
         for (id in ids) assertNotNull(id, blockReasonText(id))
     }
 }

@@ -448,8 +448,8 @@
         <item quantity="other">%d days</item>
     </plurals>
     <string name="admin_update_window">Installation time</string>
-    <string name="admin_update_window_value">%1$s to %2$s, while charging and not in use</string>
-    <string name="admin_update_window_hint">Updates are installed automatically only in this time at night, while the phone is charging and its screen is off.</string>
+    <string name="admin_update_window_value">%1$s to %2$s, when not in use</string>
+    <string name="admin_update_window_hint">Updates are installed automatically only in this time at night, while the screen is off.</string>
     <string name="admin_update_window_start">From</string>
     <string name="admin_update_window_end">To</string>
     <string name="admin_update_window_invalid">The time must lie between 20:00 and 08:00 and last 1 to 8 hours.</string>
@@ -485,7 +485,7 @@
     <string name="admin_update_check_now">Check for updates now</string>
     <string name="admin_update_now">Update now</string>
     <string name="admin_update_now_none">No newer version to install</string>
-    <string name="admin_update_now_hint">Installs %1$s now, also by day and without charger</string>
+    <string name="admin_update_now_hint">Installs %1$s now, also by day</string>
     <string name="admin_update_now_title">Install the update now?</string>
     <string name="admin_update_now_text">Version %1$s (%2$d) is installed now. The home screen closes and starts again by itself after a few seconds; do not use the phone meanwhile. During a call nothing is installed.</string>
     <string name="admin_update_now_confirm">Install</string>

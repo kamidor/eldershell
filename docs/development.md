@@ -166,8 +166,8 @@ Rules a change must follow:
 
 Periodic work: the guard checks every 30 seconds while it runs; an alarm ends a maintenance window; the update job
 runs hourly; a job checks hourly for the automatic end of the escape; the Telegram reports have a periodic job and a
-one-shot job for urgent runs. Charging, screen, Device Owner and the night window are checked when an update run
-starts, not by its job; calls, network, back-off and the alert limits likewise when a report run starts. Neither
+one-shot job for urgent runs. Battery, screen, Device Owner and the night window are checked during an update
+run, not by its job; calls, network, back-off and the alert limits likewise when a report run starts. Neither
 the update job nor the report jobs run before the first unlock. If the system refuses to schedule a report job, the
 app retries on its own. The escape's automatic end needs a newer version installed by
 the self-update (conditions: [Crash-loop escape](device-owner.md#crash-loop-escape)).

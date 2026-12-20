@@ -393,8 +393,8 @@
         <item quantity="other">%d Tage</item>
     </plurals>
     <string name="admin_update_window">Installationszeit</string>
-    <string name="admin_update_window_value">%1$s bis %2$s, beim Laden und wenn unbenutzt</string>
-    <string name="admin_update_window_hint">Updates werden nur in dieser Zeit in der Nacht von selbst installiert, während das Telefon lädt und der Bildschirm aus ist.</string>
+    <string name="admin_update_window_value">%1$s bis %2$s, wenn unbenutzt</string>
+    <string name="admin_update_window_hint">Updates werden nur in dieser Zeit in der Nacht von selbst installiert, während der Bildschirm aus ist.</string>
     <string name="admin_update_window_start">Von</string>
     <string name="admin_update_window_end">Bis</string>
     <string name="admin_update_window_invalid">Die Zeit muss zwischen 20:00 und 08:00 liegen und 1 bis 8 Stunden dauern.</string>
@@ -430,7 +430,7 @@
     <string name="admin_update_check_now">Jetzt nach Updates suchen</string>
     <string name="admin_update_now">Jetzt aktualisieren</string>
     <string name="admin_update_now_none">Keine neuere Version zum Installieren</string>
-    <string name="admin_update_now_hint">Installiert %1$s jetzt, auch tagsüber und ohne Ladegerät</string>
+    <string name="admin_update_now_hint">Installiert %1$s jetzt, auch tagsüber</string>
     <string name="admin_update_now_title">Update jetzt installieren?</string>
     <string name="admin_update_now_text">Version %1$s (%2$d) wird jetzt installiert. Der Startbildschirm schließt sich und startet nach einigen Sekunden von selbst wieder; das Telefon in der Zeit nicht benutzen. Während eines Anrufs wird nichts installiert.</string>
     <string name="admin_update_now_confirm">Installieren</string>

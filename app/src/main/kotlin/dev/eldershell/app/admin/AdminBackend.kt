@@ -232,7 +232,7 @@ interface AdminBackend {
     fun checkUpdates(meteredAllowed: Boolean): UpdateOutcome = UpdateOutcome(UpdateOutcome.Kind.OFF)
 
     /**
-     * Installs [versionCode], the version the confirmation named, now: without the night window, charging and screen
+     * Installs [versionCode], the version the confirmation named, now: without the night window and screen
      * conditions, never during or right after a call. On success the app is replaced and restarts. [meteredAllowed]:
      * the admin confirmed that this one run may use a metered network (mobile data) although "Only over Wi-Fi" is on.
      */

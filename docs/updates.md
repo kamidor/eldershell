@@ -48,15 +48,15 @@ one. Android checks the signature again when it installs.
 
 ### When it is installed
 
-Automatically only within the installation time at night (default 02:00 to 05:00, adjustable per phone), while
-charging, with the screen off, at least 10 minutes after the phone started, and with the phone's clock within 2 hours
+Automatically only within the installation time at night (default 02:00 to 05:00, adjustable per phone), with
+the screen off, at least 10 minutes after the phone started, and with the phone's clock within 2 hours
 of GitHub's. Always required, also for "Update now": the app is Device Owner, maintenance mode is not active, the
 phone was unlocked since it started, no call is going on or ended less than 5 minutes ago, the battery is at least
-30 % while charging (50 % without), and there is enough free storage. The conditions are checked again right before
+30 % (charging or not), and there is enough free storage. The conditions are checked again right before
 the install starts.
 
 The install is silent; the app restarts by itself and keeps Device Owner, restrictions, home screen and settings.
-"Update now" in the admin area installs the available version at once, also by day and without a charger, after a
+"Update now" in the admin area installs the available version at once, also by day, after a
 confirmation; it runs only while the admin stays in the admin area. Without Device Owner nothing is checked or
 downloaded and the admin area says "Updates paused"; updates go on once the app is Device Owner again.
 

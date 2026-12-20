@@ -154,7 +154,6 @@ class UpdateSystemTest {
         assertEquals(false, inputs.callActive)
         assertTrue((inputs.freeBytes ?: -1) > 0)
         assertTrue(inputs.batteryPercent in 0..100)
-        assertNotNull(inputs.charging)
         assertTrue((inputs.minutesSinceBoot ?: -1) >= 0)
         assertTrue(inputs.localMinuteOfDay in 0 until 24 * 60)
         assertEquals(NightWindow(2, 5), inputs.window)

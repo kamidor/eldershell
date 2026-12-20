@@ -1,6 +1,7 @@
 package dev.eldershell.app.update
 
 import android.content.pm.PackageInstaller
+import dev.eldershell.app.Config
 import dev.eldershell.app.admin.AdminSnapshot
 import dev.eldershell.app.admin.Indicator
 import dev.eldershell.app.admin.StatusArea
@@ -1042,7 +1043,7 @@ class UpdaterTest {
     /** Every condition met except what [free] says about the storage. */
     private fun okInputs(free: Long) = GateInputs(
         deviceOwner = true, escaped = false, maintenance = false, userUnlocked = true, callActive = false,
-        minutesSinceCall = 60, freeBytes = free, batteryPercent = 90, charging = true, minutesSinceBoot = 600,
+        minutesSinceCall = 60, freeBytes = free, batteryPercent = 90, minutesSinceBoot = 600,
         localMinuteOfDay = 3 * 60, window = NightWindow(2, 5), screenOn = false,
     )
 
@@ -2408,7 +2409,7 @@ class UpdaterTest {
             "maintenance" to { it.copy(maintenance = true) },
             "not_device_owner" to { it.copy(deviceOwner = false) },
             "outside_window" to { it.copy(localMinuteOfDay = 12 * 60) },
-            "not_charging" to { it.copy(charging = false) },
+            "battery_low" to { it.copy(batteryPercent = Config.UPDATE_BATTERY_MIN_PERCENT - 1) },
         )
         for ((reason, change) in changes) {
             store = FakeStore()
@@ -2446,10 +2447,10 @@ class UpdaterTest {
 
     @Test
     fun updateNowAsksOnlyItsOwnConditionsAfterTheSessionCopy() {
-        // A person holds the phone (screen on, by day, no charger), and the staged copy took the free space.
+        // A person holds the phone (screen on, by day), and the staged copy took the free space.
         serve(releaseJson(3).replace("\"size\":1000", "\"size\":${30 * mib}"))
         ops.commitInstalls = false
-        inputs = okInputs(140 * mib).copy(screenOn = true, localMinuteOfDay = 12 * 60, charging = false)
+        inputs = okInputs(140 * mib).copy(screenOn = true, localMinuteOfDay = 12 * 60)
         ops.onPrepare = { inputs = inputs!!.copy(freeBytes = 80 * mib) }
         assertEquals(UpdateOutcome(Kind.COMMITTED, "3"), updater().updateNow(3))
         // Maintenance switched on during the copy stops it as well.
