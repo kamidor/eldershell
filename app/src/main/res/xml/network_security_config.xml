@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app uses the network for two things: the updater (README, "Updates") and, when switched on and set up, the
+     reports to api.telegram.org (README, "Reports over Telegram"). HTTPS only, system certificate authorities only
+     (no user-installed ones). The debug build overrides this file to reach a local test server on 127.0.0.1. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

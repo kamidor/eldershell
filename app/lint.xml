@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Android Lint configuration (lint block in build.gradle.kts). Every finding fails ./gradlew check. A check is only
+    switched off here with its reason; a single false positive is suppressed where it occurs (tools:ignore or
+    @SuppressLint), also with its reason.
+-->
+<lint>
+    <!-- The app writes its preferences with commit() on purpose, synchronously: policy state and the debug crash
+         counter must be on disk before the process may die (crash-loop escape, reboot), and the
+         favourite order and managed apps are written in a lock with the read before. PolicyState, FavouriteOrder,
+         ManagedApps and most DebugHooks writes use the result; the crash counter in DebugHooks does not. -->
+    <issue id="ApplySharedPref" severity="ignore" />
+
+    <!-- Suggests androidx.core-ktx wrappers (edit {}, toUri, scale, createBitmap) for platform calls the code makes
+         directly. They behave the same; core-ktx is only a transitive dependency and is not added for this. -->
+    <issue id="UseKtx" severity="ignore" />
+
+    <!-- Newer versions of dependencies or of compileSdk/targetSdk are a decision of their own (the SDK comes from the
+         Nix flake; targetSdk stays 36), not a build failure whenever something upstream is released. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="OldTargetApi" severity="ignore" />
+
+    <!-- The lint checks bundled with androidx.lifecycle (UnsafeLifecycleWhenUsage, RepeatOnLifecycleWrongUsage) were
+         built against an older lint API and are skipped, which lint reports as an error. The app uses neither
+         whenStarted/whenResumed nor repeatOnLifecycle; an upgrade of lifecycle comes with the next dependency update. -->
+    <issue id="ObsoleteLintCustomCheck" severity="ignore" />
+
+    <!-- CALL_PHONE implies the telephony feature; lint wants it declared as optional for Chromebooks. The app is a
+         phone home screen, installed by hand on phones only; it is not offered on ChromeOS. -->
+    <issue id="PermissionImpliesUnsupportedChromeOsHardware" severity="ignore" />
+</lint>

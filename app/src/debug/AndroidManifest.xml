@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Debug-only adb hook for the policy. DUMP is held by the shell, not by ordinary apps. -->
+        <receiver
+            android:name=".policy.DebugPolicyReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <!-- Debug-only adb hook for the updater (local test server, update now). -->
+        <receiver
+            android:name=".update.DebugUpdateReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <!-- Debug-only adb hook for the automatic report (local Telegram test server, runs, state). -->
+        <receiver
+            android:name=".report.DebugReportReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+
+</manifest>

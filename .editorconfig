@@ -1,0 +1,28 @@
+# Rules for ktlint (./gradlew ktlintCheck, ktlintFormat) and editors.
+root = true
+
+[*.{kt,kts}]
+# The IntelliJ IDEA style matches kotlin.code.style=official in gradle.properties and the existing code.
+ktlint_code_style = intellij_idea
+indent_size = 4
+indent_style = space
+insert_final_newline = true
+# Comments and most code are wrapped at 120 columns.
+max_line_length = 120
+# Multi-line parameter and argument lists end with a trailing comma, as in the existing code.
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+# Composable functions are named like types (HomeScreen, ClockHeader).
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# Disabled rules. Each would rewrite deliberate compact code in many places without making it clearer:
+# - function-literal: puts the parameters and the body of every multi-line lambda on their own lines, also for
+#   short handlers such as `onClick = { if (!busy) onBack() }` once the surrounding call is wrapped.
+ktlint_standard_function-literal = disabled
+# - statement-wrapping and semicolon: split one-line blocks such as `{ checkThread(); stored = value }`, which the
+#   test fakes and small overrides use on purpose.
+ktlint_standard_statement-wrapping = disabled
+ktlint_standard_semicolon = disabled
+# - blank-line-between-when-conditions: adds a blank line between all branches of a `when` as soon as one branch
+#   spans several lines, which spreads the compact decision tables (for example in DebugPolicyReceiver) apart.
+ktlint_standard_blank-line-between-when-conditions = disabled

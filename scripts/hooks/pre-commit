@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Pre-commit hook: quick checks of the staged files only. Staged Kotlin files (*.kt, *.kts) go through ktlint, staged
+# shell scripts (*.sh and scripts/hooks/*) through bash -n and shellcheck. It checks the staged content, not the
+# working tree, and never changes a file. Lint, the unit tests and everything else run with
+# `nix develop -c ./gradlew check`.
+#
+# Activate once per clone:   git config core.hooksPath scripts/hooks
+# Skip in an emergency:      git commit --no-verify
+#
+# Needs ktlint and shellcheck on the PATH. Outside the Nix shell it runs itself again inside `nix develop`.
+set -euo pipefail
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+# Staged files that are added, copied, modified or renamed (deleted files need no check).
+kotlin_files=()
+shell_files=()
+while IFS= read -r -d '' file; do
+  case "$file" in
+    *.kt | *.kts) kotlin_files+=("$file") ;;
+    *.sh | scripts/hooks/*) shell_files+=("$file") ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [[ ${#kotlin_files[@]} -eq 0 && ${#shell_files[@]} -eq 0 ]]; then
+  exit 0
+fi
+
+missing=()
+if [[ ${#kotlin_files[@]} -gt 0 ]] && ! command -v ktlint > /dev/null; then missing+=(ktlint); fi
+if [[ ${#shell_files[@]} -gt 0 ]] && ! command -v shellcheck > /dev/null; then missing+=(shellcheck); fi
+if [[ ${#missing[@]} -gt 0 ]]; then
+  if [[ -z "${ELDERSHELL_HOOK_IN_NIX:-}" ]] && command -v nix > /dev/null; then
+    echo "pre-commit: ${missing[*]} not on the PATH, running the hook inside nix develop" >&2
+    ELDERSHELL_HOOK_IN_NIX=1 exec nix develop "$repo_root" -c "$0" "$@"
+  fi
+  echo "pre-commit: ${missing[*]} not found. Commit from inside \`nix develop\` (it provides both)," >&2
+  echo "pre-commit: or install them; \`git commit --no-verify\` skips this check." >&2
+  exit 1
+fi
+
+# The staged content goes to a temporary directory: partly staged files are checked as they will be committed,
+# and the working tree stays untouched.
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+printf '%s\0' "${kotlin_files[@]}" "${shell_files[@]}" .editorconfig gradle/libs.versions.toml |
+  git checkout-index --prefix="$staged/" -z --stdin
+
+failed=0
+
+if [[ ${#kotlin_files[@]} -gt 0 ]]; then
+  wanted=$(sed -n 's/^ktlint = "\(.*\)"$/\1/p' "$staged/gradle/libs.versions.toml")
+  have=$(ktlint --version 2> /dev/null | grep -o '[0-9][0-9.]*' | head -n 1 || true)
+  if [[ -n "$wanted" && "$have" != "$wanted" ]]; then
+    echo "pre-commit: warning: ktlint on the PATH is ${have:-unknown}, the build uses $wanted; results may differ" >&2
+  fi
+  echo "pre-commit: ktlint on ${#kotlin_files[@]} staged Kotlin file(s)" >&2
+  # Run from the copy, so that its .editorconfig applies and the paths in the report are the repository's.
+  if ! (cd "$staged" && ktlint --relative "${kotlin_files[@]}"); then
+    echo "pre-commit: ktlint found problems; \`nix develop -c ./gradlew ktlintFormat\` fixes most of them" >&2
+    failed=1
+  fi
+fi
+
+if [[ ${#shell_files[@]} -gt 0 ]]; then
+  echo "pre-commit: bash -n and shellcheck on ${#shell_files[@]} staged script(s)" >&2
+  for file in "${shell_files[@]}"; do
+    if ! bash -n "$staged/$file"; then
+      echo "pre-commit: syntax error in $file" >&2
+      failed=1
+    fi
+  done
+  if ! (cd "$staged" && shellcheck "${shell_files[@]}"); then
+    failed=1
+  fi
+fi
+
+if [[ $failed -ne 0 ]]; then
+  echo "pre-commit: commit refused; fix the problems above and stage the files again" >&2
+  exit 1
+fi

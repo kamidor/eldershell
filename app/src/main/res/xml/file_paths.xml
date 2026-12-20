@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The FileProvider of "Share events" exposes only the report directory in the cache (report/ShareSheetTarget.kt). -->
+<paths>
+    <cache-path
+        name="reports"
+        path="reports/" />
+</paths>

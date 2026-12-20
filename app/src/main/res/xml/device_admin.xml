@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An empty policy list is enough for every Device Owner call the app makes (observed in the spike). -->
+<device-admin>
+    <uses-policies />
+</device-admin>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Missed-call markers. Without it the markers are off. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Home screen after a call: whether Telecom still has a call. Granted by the Device Owner. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- The updater only (README, "Updates"): GitHub Releases of the build-time repository, over HTTPS. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The update job waits for a network (JobInfo.setRequiredNetworkType). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!--
+        Device values (README, "Device values"): the emergency SOS gesture and the power button in a call live in
+        Settings.Secure. A Device Owner cannot grant this permission to itself; scripts/provision.sh grants it once
+        with "adb shell pm grant", which is only possible for a permission the manifest requests. Lint flags it as a
+        permission for system apps only (ProtectedPermissions); here it is granted through adb on purpose.
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Device values in Settings.System (auto-rotate, font size): the app-op, allowed by scripts/provision.sh. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!--
+        Setting and lifting must see every package: enforce blocks uninstall, force stop and clear data of any package
+        a per-device setting adds (uninstall_blocked.add, launcher activity or not), the uninstall-block sweep (also in
+        the release) scans all installed packages for blocks this admin set, also on packages no longer in Config or
+        the settings, and the one-way clean-up of an earlier version's hidden apps must see a hidden package to show it
+        again. No <queries> list can be complete; without visibility such a package reads as "not installed": it is not
+        blocked, or it stays restricted. This app is sideloaded as Device Owner, not published on Play, so Play's
+        policy for this permission does not apply.
+    -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <!-- Kept although QUERY_ALL_PACKAGES covers them: they document what the app needs to see at least. -->
+    <queries>
+        <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="com.android.vending" />
+        <!-- All launchable apps (Manage apps). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_GALLERY" />
+        </intent>
+        <!-- Other launchers: without this the HOME check could resolve to this app while another one is default. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".ElderShellApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:testOnly="${testOnly}"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <!-- The update repository this build was made for (empty: none). An installed version refuses an update
+             built for another one (README, "Updates"). -->
+        <meta-data
+            android:name="dev.eldershell.updateRepository"
+            android:value="${updateRepository}" />
+
+        <!-- Portrait on purpose: the screens for the elderly user are laid out for it, and turning the phone must not
+             rearrange them (LockedOrientationActivity, DiscouragedApi). -->
+        <activity
+            android:name=".HomeActivity"
+            android:clearTaskOnLaunch="true"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:stateNotNeeded="true"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Lets the user choose this app as the home screen. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".policy.AdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <!-- Enforces at once when the app becomes Device Owner (AdminReceiver). -->
+                <action android:name="android.app.action.DEVICE_OWNER_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".guard.BootReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Ends a maintenance window on time (PolicyApplier schedules it). Only the app's own PendingIntent sends it. -->
+        <receiver
+            android:name=".policy.MaintenanceAlarmReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <!-- systemExempted while Device Owner, specialUse otherwise (chosen at runtime).
+             ForegroundServicePermission: lint also asks for an exact-alarm permission for systemExempted, but a Device
+             Owner may use the type without one (acceptance check 1a starts the guard as systemExempted); without
+             Device Owner the service uses specialUse. -->
+        <service
+            android:name=".guard.VolumeGuardService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse|systemExempted"
+            tools:ignore="ForegroundServicePermission">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps ring and notification volume audible for an elderly user" />
+        </service>
+
+        <!-- Result of an own update session (update.SessionInstaller). Only the own PendingIntent sends it. -->
+        <receiver
+            android:name=".update.UpdateStatusReceiver"
+            android:exported="false" />
+
+        <!-- Periodic update run (update.UpdateScheduler); only the system binds it. -->
+        <service
+            android:name=".update.UpdateJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Automatic report runs (report.ReportWork: jobs 3703 and 3704); only the system binds it. -->
+        <service
+            android:name=".report.ReportJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Signal marker: only whether Signal has notifications. Access is granted by scripts/provision.sh. -->
+        <service
+            android:name=".markers.SignalNotificationListener"
+            android:exported="true"
+            android:label="@string/listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- "Share events": the report file for the app picked in the share sheet; read access per share only. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.report"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+</manifest>

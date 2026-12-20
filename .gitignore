@@ -1,0 +1,24 @@
+# Nix
+/result
+/.direnv/
+
+# Gradle and Android build output
+.gradle/
+build/
+/local.properties
+*.apk
+*.aab
+
+# Signing material must never be committed
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+
+# Editors
+.idea/
+*.iml
+
+# Kotlin
+.kotlin/

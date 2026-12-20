@@ -1,0 +1,114 @@
+package dev.eldershell.app.markers
+
+import android.app.Notification
+import android.content.ComponentName
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import android.util.Log
+import dev.eldershell.app.Config
+import dev.eldershell.app.DebugHooks
+import dev.eldershell.app.settings.settingsForCaller
+
+/**
+ * Tracks only whether [Config.SIGNAL_PACKAGE] has active message notifications and publishes that to
+ * [AppNotificationMarker]. Reads package, flags and group key of the notifications, never their content, and
+ * stores nothing. Notification access cannot be self-granted; `scripts/provision.sh` grants it.
+ */
+class SignalNotificationListener : NotificationListenerService() {
+    override fun onListenerConnected() {
+        source.connect(this)
+        update()
+    }
+
+    override fun onListenerDisconnected() {
+        source.disconnect(this)
+        try {
+            requestRebind(component(this))
+        } catch (e: Exception) {
+            Log.w(TAG, "requestRebind failed", e)
+        }
+    }
+
+    override fun onDestroy() {
+        source.disconnect(this)
+        super.onDestroy()
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        if (sbn?.packageName == markerPackage(this)) update()
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        if (sbn?.packageName == markerPackage(this)) update()
+    }
+
+    /**
+     * Recomputed from the active notifications every time, so a missed event cannot leave a stale marker. Runs only
+     * on the main thread (the listener's callbacks, and [refresh] posts there), so an older reading is never published
+     * after a newer one and no callback waits for another thread's Binder call; published through [source], so a
+     * reading taken before a disconnect is never published after it.
+     */
+    private fun update() {
+        // Off while the settings are not loaded yet (the main thread does not load them; refreshed once they are, see
+        // ElderShellApp); the home screen also checks the setting.
+        val on = settingsForCaller(this)?.showSignalMarker ?: false
+        if (!on) {
+            source.publish(this, false)
+            return
+        }
+        val pkg = markerPackage(this)
+        val facts = try {
+            activeNotifications.orEmpty().filter { it.packageName == pkg }.map(::factsOf)
+        } catch (e: Exception) {
+            // E.g. SecurityException right after access was revoked: no marker rather than a stale one.
+            // Only the class: the message could quote notification content.
+            Log.w(TAG, "activeNotifications failed (${e.javaClass.simpleName})")
+            emptyList()
+        }
+        source.publish(this, messageNotificationCount(facts, pkg) > 0)
+    }
+
+    companion object {
+        private const val TAG = "ElderShellMarker"
+
+        /** The connected instance; only its readings reach [AppNotificationMarker]. */
+        private val source = ConnectedSource<SignalNotificationListener>(AppNotificationMarker::set)
+
+        fun component(context: Context) = ComponentName(context, SignalNotificationListener::class.java)
+
+        /** The configured package; debug builds can point it at another package (see `DebugPolicyReceiver`). */
+        fun markerPackage(context: Context): String = DebugHooks.markerPackage(context) ?: Config.SIGNAL_PACKAGE
+
+        /**
+         * Re-reads the active notifications if the listener is connected (after the settings were loaded or changed, or
+         * a debug override changed). Any thread: the reading runs on the main thread shortly after. Never throws.
+         */
+        fun refresh() {
+            try {
+                Handler(Looper.getMainLooper()).post {
+                    try {
+                        source.current()?.update()
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "refresh failed (${t.javaClass.simpleName})")
+                    }
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "refresh not scheduled (${t.javaClass.simpleName})")
+            }
+        }
+
+        fun factsOf(sbn: StatusBarNotification): NotificationFacts {
+            val flags = sbn.notification?.flags ?: 0
+            return NotificationFacts(
+                packageName = sbn.packageName,
+                ongoing = sbn.isOngoing,
+                foregroundService = flags and Notification.FLAG_FOREGROUND_SERVICE != 0,
+                groupSummary = flags and Notification.FLAG_GROUP_SUMMARY != 0,
+                groupKey = sbn.groupKey,
+            )
+        }
+    }
+}

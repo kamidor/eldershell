@@ -1,0 +1,626 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- tools:ignore="PluralsCandidate" marks texts lint takes for plurals although the words after the number do not
+         change with it (in English and German), or the number is always above 1. -->
+    <!-- Language of dates, weekdays and times next to these texts (BCP 47 tag), so they never mix with the device
+         language. -->
+    <string name="locale_tag">en</string>
+    <string name="app_name">Home screen</string>
+    <string name="home_no_favourites">No favourites. All numbers are under “All contacts”.</string>
+    <string name="home_permission_hint">Contacts and calls need a permission.</string>
+    <string name="home_permission_button">Allow access</string>
+    <string name="all_contacts">All contacts</string>
+    <string name="all_contacts_empty">No contacts with a phone number.</string>
+    <string name="dial_number">Dial a number</string>
+    <string name="back">Back</string>
+    <string name="call">Call</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="apps">Apps</string>
+    <!-- Brand name. -->
+    <string name="app_signal" translatable="false">Signal</string>
+    <string name="app_camera">Camera</string>
+    <string name="app_gallery">Gallery</string>
+
+    <!-- Markers: missed calls and new Signal messages -->
+    <!-- %1$d counts contacts with a missed call, not calls; always 1 or more. -->
+    <string name="all_contacts_missed" tools:ignore="PluralsCandidate">All contacts · %1$d missed</string>
+    <string name="missed_call_once">Missed call</string>
+    <string name="missed_call_several" tools:ignore="PluralsCandidate">%1$d missed calls</string>
+    <string name="missed_call_yesterday">yesterday</string>
+    <!-- "Signal" is a brand name. -->
+    <string name="app_signal_new">Signal · new</string>
+    <string name="listener_label">Signal marker</string>
+    <string name="charge_hint">Please charge</string>
+
+    <!-- PIN and admin area -->
+    <string name="pin_title">PIN</string>
+    <string name="pin_ok">OK</string>
+    <string name="pin_wrong">Wrong PIN. Attempts left: %1$d</string>
+    <plurals name="pin_locked">
+        <item quantity="one">Too many attempts. Please wait %1$d second.</item>
+        <item quantity="other">Too many attempts. Please wait %1$d seconds.</item>
+    </plurals>
+    <string name="admin_title">Admin</string>
+    <string name="admin_wait">Please wait …</string>
+    <string name="admin_section_device">Device and restrictions</string>
+    <string name="admin_section_apps">Apps</string>
+    <!-- Section heading; admin_area_volume is the category in the status card. -->
+    <string name="admin_section_volume">Volume</string>
+    <string name="admin_section_config">Configuration</string>
+    <string name="admin_section_diagnostics">Diagnostics</string>
+
+    <!-- Status indicators: always shown as text next to the coloured icon -->
+    <string name="status_ok">OK</string>
+    <string name="status_drift">Deviation</string>
+    <string name="status_paused_maintenance">paused (maintenance mode)</string>
+    <string name="status_paused_call">paused (call)</string>
+    <string name="status_not_applicable">not applicable</string>
+    <string name="status_not_managed">not managed</string>
+    <string name="admin_policy_not_managed">lifted on this phone on purpose</string>
+    <!-- Accessibility label of the switch at the end of a restriction row; %1$s is the restriction's label. -->
+    <string name="admin_policy_managed_switch">Managed by this app: %1$s</string>
+    <!-- %1$s is the restriction's label, e.g. "Airplane mode blocked". -->
+    <string name="admin_unmanage_confirm">“%1$s”: this app will lift this restriction on this phone and leave it lifted. It will no longer be checked. Continue?</string>
+    <string name="admin_unmanage_factory_reset">Without it, anyone can erase the phone with a factory reset, and this app is gone too.</string>
+    <string name="admin_unmanage_safe_boot">Without it, the phone can be started in safe mode, where this app does not run.</string>
+    <string name="admin_unmanage_calls">Without it, the phone can be cut off from the mobile network and then cannot ring.</string>
+    <string name="admin_policy_app_missing">App not installed</string>
+    <string name="status_failed">Error</string>
+    <string name="status_no_owner">no Device Owner</string>
+    <string name="status_unknown">unknown</string>
+    <!-- %1$s and %2$s are state words from admin_policy_on/off/unreadable,
+         admin_perm_granted/missing, admin_guard_running/stopped or status_unknown. Use them predicatively, without
+         gender. -->
+    <string name="admin_desired_actual">Expected: %1$s, actual: %2$s</string>
+
+    <!-- Device management -->
+    <string name="admin_device_owner">Device Owner</string>
+    <string name="admin_device_owner_yes">yes</string>
+    <string name="admin_device_owner_unknown">could not be checked: the restrictions below are unknown</string>
+    <string name="admin_no_owner">the restrictions below are not enforced</string>
+    <plurals name="admin_drift_count">
+        <item quantity="one">%1$d deviation</item>
+        <item quantity="other">%1$d deviations</item>
+    </plurals>
+    <string name="admin_drift_none">Everything as configured</string>
+    <string name="admin_status_title">Device status</string>
+    <string name="admin_status_item" translatable="false">%1$s (%2$s)</string>
+    <string name="admin_status_no_owner">No Device Owner: the restrictions are not enforced.</string>
+    <string name="admin_status_maintenance" tools:ignore="PluralsCandidate">Maintenance mode runs for %1$d more min.; the settings restrictions are lifted until then.</string>
+    <string name="admin_area_policy">restriction</string>
+    <string name="admin_area_permission">permission</string>
+    <!-- Category in brackets in the status card; admin_section_volume is the section heading. -->
+    <string name="admin_area_volume">volume</string>
+    <!-- Category in brackets in the status card: the per-device settings file. -->
+    <string name="admin_area_settings">settings</string>
+    <string name="admin_settings_unreadable">Settings of this phone unreadable, restrictions are left as they are</string>
+    <string name="admin_policy_group">Restrictions</string>
+    <string name="admin_policy_group_count" tools:ignore="PluralsCandidate">%1$d of %2$d active</string>
+    <string name="admin_expanded">expanded</string>
+    <string name="admin_collapsed">collapsed</string>
+    <string name="admin_policy_on">active</string>
+    <string name="admin_policy_off">not active</string>
+    <string name="admin_policy_unreadable">unreadable</string>
+    <string name="admin_escape_banner">Crash escape: after repeated crashes, the fixed home screen and most restrictions were lifted so the phone stays usable. Updates to a newer version still install. The restrictions stay off until “Turn restrictions back on”, or until a newer version installed by the update has run 48 hours without a crash: then they come back by themselves.</string>
+    <string name="admin_escape_auto_ended">The crash escape ended by itself on %1$s: version %3$d (installed by the update, 48 hours without a crash) replaced the crashing version %2$d, and the restrictions are on again.</string>
+    <string name="admin_escape_button">Turn restrictions back on</string>
+    <string name="admin_maintenance">Maintenance mode</string>
+    <string name="admin_maintenance_escaped">Not available during the crash escape: the settings restrictions are off already. “Turn restrictions back on” ends both.</string>
+    <string name="admin_maintenance_on">On, %1$d min. left. The settings restrictions (airplane mode, Wi-Fi etc.) are lifted.</string>
+    <plurals name="admin_maintenance_off">
+        <item quantity="one">Off. Turning it on lifts the settings restrictions (airplane mode, Wi-Fi etc.) for %1$d minute.</item>
+        <item quantity="other">Off. Turning it on lifts the settings restrictions (airplane mode, Wi-Fi etc.) for %1$d minutes.</item>
+    </plurals>
+
+    <!-- Apps -->
+    <string name="admin_manage_apps">Manage apps</string>
+    <!-- Counts only the apps turned on under "Manage apps", not the fixed buttons (camera, gallery). -->
+    <plurals name="admin_manage_apps_count">
+        <item quantity="one">%1$d extra app on the Apps page</item>
+        <item quantity="other">%1$d extra apps on the Apps page</item>
+    </plurals>
+    <string name="admin_open_play_store">Open Play Store</string>
+    <string name="admin_open_settings">Open Settings</string>
+    <string name="admin_open_phone">Open Phone app</string>
+    <string name="admin_open_contacts">Open Contacts app</string>
+    <string name="admin_open_listener_settings">Open notification access</string>
+    <string name="admin_open_failed">This app could not be opened.</string>
+    <!-- %1$d: number of apps turned on in this list. -->
+    <string name="manage_apps_summary">Apps turned on also appear on the Apps page, new ones at the end. Turned on: %1$d.</string>
+    <string name="manage_apps_loading">Looking for apps …</string>
+    <string name="manage_apps_empty">No apps found.</string>
+    <string name="manage_apps_load_failed">The list of apps could not be read. Please try again later.</string>
+    <string name="manage_apps_change_failed">The change could not be saved.</string>
+    <string name="manage_apps_search">Search name or package name</string>
+    <string name="manage_apps_search_clear">Clear search</string>
+    <string name="manage_apps_no_match">No app matches “%1$s”.</string>
+    <string name="manage_apps_not_installed">not installed</string>
+    <string name="manage_apps_only_enabled">Only turned on</string>
+    <string name="manage_apps_none_enabled">No app is turned on.</string>
+    <string name="manage_apps_no_enabled_match">No turned-on app matches “%1$s”.</string>
+
+    <!-- Volume -->
+    <string name="admin_guard">Volume guard</string>
+    <string name="admin_guard_running">running</string>
+    <string name="admin_guard_stopped">not running</string>
+    <string name="admin_guard_paused">A call is ringing or in progress. Ringtone and notifications are corrected only afterwards.</string>
+    <string name="admin_volume_ring">Ringtone</string>
+    <string name="admin_volume_notification">Notifications</string>
+    <string name="admin_volume_call">Call volume</string>
+    <!-- %1$d: target at call start, %2$d: floor during the call, %3$d: maximum step, %4$d: current step. -->
+    <string name="admin_volume_call_value" tools:ignore="PluralsCandidate">Expected: at least %1$d of %3$d when a call starts, then never below %2$d. Actual: %4$d of %3$d (current audio output)</string>
+    <string name="admin_volume_call_off">off</string>
+    <string name="admin_volume_call_gave_up">Corrections do not hold, given up for this call. Actual: %1$d of %2$d</string>
+    <string name="admin_volume_call_last">Last call volume correction</string>
+    <string name="admin_volume_call_failed">Failed call volume correction</string>
+    <string name="admin_volume_call_start">Call start</string>
+    <string name="admin_volume_call_floor">Minimum during the call</string>
+    <string name="admin_volume_call_unstable">was lowered again and again, given up</string>
+    <!-- %1$d: minimum step, %2$d and %4$d: maximum step, %3$d: current step. -->
+    <string name="admin_volume_value">Expected: at least %1$d of %2$d, actual: %3$d of %4$d</string>
+    <string name="admin_guard_last">Last correction</string>
+    <string name="admin_guard_last_none">none yet</string>
+    <!-- %1$s: what was corrected, %2$d: minutes ago. -->
+    <string name="admin_guard_last_ago">%1$s, %2$d min. ago</string>
+    <string name="admin_guard_failed">Failed correction</string>
+    <string name="admin_guard_failed_none">none</string>
+    <string name="admin_guard_action_ringer">Silent mode</string>
+    <string name="admin_guard_action_dnd">“Do Not Disturb”</string>
+    <string name="admin_guard_setup">Volume guard: start failed</string>
+    <string name="admin_guard_unavailable">Status unreadable</string>
+    <string name="admin_guard_restart">Restart volume guard</string>
+
+    <!-- Changing the admin PIN -->
+    <string name="admin_pin_change">Change PIN</string>
+    <string name="admin_pin_change_hint">4 to 8 digits. The built-in PIN keeps working as a fallback PIN.</string>
+    <string name="admin_pin_current">Current PIN</string>
+    <string name="admin_pin_new">New PIN</string>
+    <string name="admin_pin_new_hint">4 to 8 digits</string>
+    <string name="admin_pin_repeat">Repeat new PIN</string>
+    <string name="admin_pin_rule_length">The new PIN must have 4 to 8 digits.</string>
+    <string name="admin_pin_rule_trivial">1234 and 0000 are too easy to guess. Please choose another PIN.</string>
+    <string name="admin_pin_rule_mismatch">The two entries were different. Please enter the new PIN again.</string>
+    <string name="admin_pin_changed">PIN changed. The built-in PIN keeps working as a fallback PIN.</string>
+    <string name="admin_pin_not_stored">The new PIN could not be saved. The previous PIN still applies.</string>
+
+    <!-- Configuration (compile-time constants) -->
+    <string name="admin_config_fixed_title">Fixed values</string>
+    <string name="admin_config_hint">Built in. Changing them needs a new app version; only the protected apps can also be changed by importing settings.</string>
+    <string name="admin_config_min_ring">Minimum ringtone volume</string>
+    <string name="admin_config_min_notification">Minimum notification volume</string>
+    <!-- Space before the percent sign as the language writes it (none in English). -->
+    <string name="admin_config_percent">%1$d%%</string>
+    <string name="admin_config_call_volume">Protect call volume</string>
+    <string name="admin_config_call_volume_target">Call volume when a call starts</string>
+    <string name="admin_config_call_volume_floor">Minimum call volume</string>
+    <string name="admin_config_confirm_call">Ask before calling</string>
+    <string name="admin_config_hide_sim">Hide SIM contacts</string>
+    <string name="admin_config_return_home">Home screen after a call</string>
+    <string name="admin_config_maintenance">Maintenance mode duration</string>
+    <plurals name="admin_config_minutes">
+        <item quantity="one">%1$d\u00A0minute</item>
+        <item quantity="other">%1$d\u00A0minutes</item>
+    </plurals>
+    <string name="admin_config_uninstall_blocked">Uninstall, force stop and clear data blocked (in addition to this app)</string>
+    <string name="admin_config_home_button">App button on the home page</string>
+    <string name="admin_config_app_buttons">Fixed buttons on the Apps page</string>
+    <string name="admin_config_missed_calls">Mark missed calls</string>
+    <string name="admin_config_missed_call_hours">Missed call marker ends after</string>
+    <plurals name="admin_config_hours">
+        <item quantity="one">%1$d\u00A0hour</item>
+        <item quantity="other">%1$d\u00A0hours</item>
+    </plurals>
+    <string name="admin_config_signal_marker">Mark the Signal button for new messages</string>
+    <string name="admin_config_low_battery">“Please charge” hint below</string>
+    <string name="admin_config_telegram_reports">Send reports via Telegram</string>
+    <string name="admin_config_contact_photos">Photos on the contact tiles</string>
+    <string name="admin_config_none">none</string>
+    <string name="admin_config_on">on</string>
+    <string name="admin_config_off">off</string>
+    <!-- Per-device settings in the admin area. %1$s is a value such as "70%" or "on". -->
+    <string name="admin_setting_changed">changed (default %1$s)</string>
+    <string name="admin_setting_default">Default: %1$s</string>
+    <string name="admin_setting_reset">Reset to default</string>
+    <string name="admin_setting_save">Save</string>
+    <string name="admin_setting_floor_hint">The volume guard raises the volume back to at least this level.</string>
+    <string name="admin_setting_confirm_title">Please confirm</string>
+    <string name="admin_setting_confirm_do">Change</string>
+    <!-- %1$s is the limit (50%), %2$s the chosen value, both formatted like admin_config_percent. -->
+    <string name="admin_setting_low_volume_confirm">Below %1$s the phone may be hard to hear when it rings. Set %2$s anyway?</string>
+    <string name="admin_setting_confirm_call_off">A call will then start as soon as a contact is tapped, without asking first. Switch off anyway?</string>
+    <string name="admin_setting_call_volume_off">Then the call volume is neither raised when a call starts nor held at its minimum during a call, and it may stay too quiet. Switch off anyway?</string>
+    <!-- %1$s is the limit (50%), %2$s the chosen value, both formatted like admin_config_percent. -->
+    <string name="admin_setting_low_call_volume_confirm">Below %1$s the other person may be hard to hear during a call. Set %2$s anyway?</string>
+    <string name="admin_setting_hide_sim_off">Contacts stored on the SIM card are then shown too. Carriers often put service and premium-rate numbers there. Show them anyway?</string>
+    <string name="admin_setting_call_target_hint">When a call starts, the call volume is raised to at least this level. Never below the minimum call volume.</string>
+    <string name="admin_setting_call_floor_hint">During a call the volume guard raises the call volume back to at least this level.</string>
+    <string name="admin_setting_low_battery_hint">Below this battery level, while the phone is not charging, the home screen shows “Please charge”.</string>
+    <string name="admin_setting_failed">The setting could not be saved. Nothing was changed.</string>
+    <string name="admin_end_not_saved">The end could not be saved. Nothing was changed; please try again.</string>
+    <string name="admin_start_not_saved">Maintenance mode could not be started. Nothing was changed; please try again.</string>
+    <string name="admin_export_settings">Export settings</string>
+    <string name="admin_export_settings_hint">Saves the settings of this phone as a file, without PIN, Telegram bot token and chat ID, and contacts.</string>
+    <string name="admin_import_settings">Import settings</string>
+    <string name="admin_import_settings_hint">Reads a settings file and shows every change before it is applied.</string>
+    <string name="admin_settings_text">Settings as text</string>
+    <string name="admin_settings_text_hint">Only the values that differ from the defaults, the same text as the export file.</string>
+    <string name="admin_picker_failed">No app for choosing a file was found.</string>
+    <string name="admin_export_done">Settings exported.</string>
+    <string name="admin_export_failed">The settings could not be written to the file.</string>
+    <string name="admin_import_unreadable">Not imported: the file could not be read.</string>
+    <string name="admin_import_refused_too_large">Not imported: the file is too large for a settings file.</string>
+    <string name="admin_import_refused_not_text">Not imported: the file is not a text file.</string>
+    <string name="admin_import_refused_not_settings">Not imported: this is not an ElderShell settings file.</string>
+    <!-- %1$s: line number. -->
+    <string name="admin_import_refused_malformed">Not imported: line %1$s is not of the form key=value.</string>
+    <!-- %1$s: the technical key. -->
+    <string name="admin_import_refused_duplicate">Not imported: %1$s appears twice in the file.</string>
+    <string name="admin_import_refused_no_version">Not imported: the file has no schema version.</string>
+    <!-- %1$s: schema version of the file, %2$d: the highest one this app reads. -->
+    <string name="admin_import_refused_newer">Not imported: the file comes from a newer app version (schema %1$s, this app reads up to %2$d). Please update the app first.</string>
+    <string name="admin_import_title">Import settings?</string>
+    <string name="admin_import_intro">These values change. Values that are not in the file go back to their default.</string>
+    <string name="admin_import_nothing">Nothing would change: the file has the same settings as this phone.</string>
+    <string name="admin_import_risky">These changes lower the protection of this phone:</string>
+    <string name="admin_import_other">Other changes:</string>
+    <!-- %1$s: setting, %2$s: current value, %3$s: value after the import. -->
+    <string name="admin_import_change">%1$s: %2$s → %3$s</string>
+    <string name="admin_import_adjusted">Adjusted, because the value in the file was not usable (in the file → used):</string>
+    <string name="admin_import_unknown">Not used by this app version and not applied:</string>
+    <string name="admin_import_do">Import</string>
+    <string name="admin_import_done">Settings imported.</string>
+    <string name="admin_export_partial">Settings exported. This phone also holds settings of a newer app version; they are not in the file.</string>
+    <string name="admin_export_unreadable">Not exported: the settings of this phone cannot be read at the moment.</string>
+    <string name="admin_settings_text_unreadable">The settings of this phone cannot be read at the moment, so there is no text to show.</string>
+    <string name="admin_import_blocked_unreadable">Not possible right now: the settings of this phone cannot be read, so it is unknown what an import would change. Please try again later.</string>
+    <string name="admin_import_changed_meanwhile">The settings of this phone changed meanwhile. Nothing was imported; the list now shows the changes against the current settings. Please check again.</string>
+    <string name="admin_import_unmanaged_lifted">Not managed means: this app lifts this restriction on this phone and leaves it lifted.</string>
+    <string name="admin_import_uninstall_add">Further apps protected from uninstall, force stop and clear data</string>
+    <string name="admin_import_uninstall_remove">Default apps no longer protected from uninstall, force stop and clear data</string>
+    <string name="admin_import_managed">managed</string>
+
+    <!-- Diagnostics -->
+    <string name="admin_perm_contacts">Read contacts</string>
+    <string name="admin_perm_call">Call directly</string>
+    <string name="admin_perm_notifications">Show notifications</string>
+    <string name="admin_perm_call_log">Read call log (missed calls)</string>
+    <string name="admin_perm_phone_state">Read call state (home screen after a call)</string>
+    <string name="admin_perm_dnd">“Do Not Disturb” access</string>
+    <string name="admin_perm_listener">Notification access (Signal marker)</string>
+    <string name="admin_perm_granted">granted</string>
+    <string name="admin_perm_missing">missing</string>
+    <string name="admin_diag_unavailable">Diagnostic data unreadable</string>
+    <string name="admin_diag_settings">Settings of this phone</string>
+    <string name="admin_diag_return_home">Home screen after a call</string>
+    <string name="admin_diag_return_home_active">Works: after a call the home screen comes back</string>
+    <string name="admin_diag_return_home_off">Switched off in the settings</string>
+    <string name="admin_diag_return_home_no_owner">Off: only works as Device Owner</string>
+    <string name="admin_diag_return_home_no_guard">Off: the volume guard is not running</string>
+    <string name="admin_diag_return_home_no_listener">Off: call ends cannot be detected on this phone</string>
+    <string name="admin_diag_return_home_no_phone_state">Off: permission to read the call state is missing</string>
+    <string name="admin_diag_return_home_unknown">Could not be read</string>
+    <string name="admin_diag_return_home_deferred">Deferred to the next unlock (call ended %1$d min ago)</string>
+    <string name="admin_diag_return_home_no_defer">Not made up for at the next unlock: screen events are not received</string>
+    <string name="admin_diag_return_home_last">Last call: %1$s</string>
+    <string name="admin_diag_return_home_outcome_shown">home screen shown</string>
+    <string name="admin_diag_return_home_outcome_shown_at_unlock">home screen shown at the next unlock</string>
+    <string name="admin_diag_return_home_outcome_waiting">home screen waits for the next unlock</string>
+    <string name="admin_diag_return_home_outcome_failed">home screen could not be shown</string>
+    <string name="admin_diag_return_home_outcome_too_late">end of the call noticed too late, nothing done</string>
+    <string name="admin_diag_return_home_outcome_expired">not shown, the phone was unlocked too long after the call</string>
+    <string name="admin_diag_return_home_outcome_already_home">not needed, the home screen was already showing</string>
+    <string name="admin_diag_return_home_outcome_phone_used">not needed, the phone was in use</string>
+    <string name="admin_diag_return_home_outcome_admin_open">not shown, the admin area was open</string>
+    <string name="admin_diag_return_home_outcome_another_call">not shown, another call followed</string>
+    <string name="admin_diag_return_home_outcome_locked">not shown, the phone was locked</string>
+    <string name="admin_diag_return_home_outcome_emergency_callback">not shown, the phone waited for an emergency call-back</string>
+    <string name="admin_diag_return_home_outcome_not_possible">not shown, not possible then (switched off, maintenance mode or no Device Owner)</string>
+    <string name="admin_diag_return_home_outcome_not_shown">not shown</string>
+    <string name="admin_diag_settings_stored">saved (schema %1$d)</string>
+    <string name="admin_diag_settings_defaults">defaults, nothing changed</string>
+    <!-- %1$s: the technical keys of the unusable values, comma-separated. -->
+    <string name="admin_diag_settings_problems">some values unusable, default used: %1$s</string>
+    <string name="admin_diag_settings_unreadable">unreadable</string>
+    <string name="admin_diag_version">App version</string>
+    <string name="admin_diag_version_value">%1$s (code %2$d)</string>
+    <string name="admin_diag_build">Build type</string>
+    <string name="admin_diag_debug" translatable="false">debug</string>
+    <string name="admin_diag_release" translatable="false">release</string>
+    <string name="admin_diag_test_only" translatable="false">testOnly</string>
+    <string name="admin_diag_android" translatable="false">Android</string>
+    <string name="admin_diag_android_value" translatable="false">Android %1$s (SDK %2$d)</string>
+    <string name="admin_diag_commit" translatable="false">Commit</string>
+
+    <!-- Local event log -->
+    <string name="admin_events">Events</string>
+    <!-- %1$d: number of events, %2$s: date and time of the newest. -->
+    <plurals name="admin_events_count">
+        <item quantity="one">%1$d event, latest %2$s</item>
+        <item quantity="other">%1$d events, latest %2$s</item>
+    </plurals>
+    <string name="admin_events_none">No events</string>
+    <string name="admin_events_unavailable">Events unreadable</string>
+    <string name="admin_events_empty">No events stored.</string>
+    <string name="admin_events_clear">Clear all events</string>
+    <string name="admin_events_clear_confirm">Delete all stored events?</string>
+    <string name="admin_events_clear_do">Delete</string>
+    <string name="admin_events_clear_failed">The events could not be deleted. They are still stored.</string>
+    <string name="admin_events_clear_partly">Only part of the events could be deleted: the archive still holds them. Delete again to finish.</string>
+    <string name="admin_events_share">Share events</string>
+    <string name="admin_events_share_failed">The events could not be shared.</string>
+    <!-- %1$s: date and time, %2$s: boot counter of the phone (or "?"), %3$s: time since the phone was switched on (h:mm:ss). -->
+    <string name="admin_events_meta">%1$s · phone start no. %2$s, %3$s after switching on</string>
+    <!-- %1$d: how often (2 or more), %2$s: date and time of the first. -->
+    <string name="admin_events_repeats" tools:ignore="PluralsCandidate">%1$d times, first %2$s</string>
+    <string name="event_crash">Crash</string>
+    <string name="event_escape_started">Crash escape triggered (repeated crashes)</string>
+    <string name="event_escape_ended">Crash escape ended</string>
+    <string name="event_escape_auto_ended">Crash escape ended by itself (newer version without crashes)</string>
+    <string name="event_guard_correction_failed">Volume guard: correction failed</string>
+    <string name="event_guard_setup_failed">Volume guard: start failed</string>
+    <string name="event_enforce_failed">Restriction not set</string>
+    <string name="event_enforce_recovered">Restriction set again</string>
+    <string name="event_maintenance_started">Maintenance mode turned on</string>
+    <string name="event_maintenance_ended">Maintenance mode turned off</string>
+    <string name="event_maintenance_expired">Maintenance mode expired</string>
+    <string name="event_release_attempt">Device Owner: removal started</string>
+    <string name="event_release_result">Device Owner: result of the removal</string>
+    <string name="event_app_updated">App updated</string>
+    <string name="event_boot">Phone started</string>
+    <string name="event_pin_changed">PIN changed</string>
+    <string name="event_call_volume_failed">Call volume not held</string>
+    <string name="event_settings_unreadable">Settings of this phone unreadable</string>
+    <string name="event_settings_read_again">Settings of this phone readable again</string>
+    <string name="event_settings_changed">Setting changed</string>
+    <string name="event_returned_home">Home screen shown after a call</string>
+    <string name="event_return_home_failed">Home screen after a call: not shown</string>
+    <string name="event_update_checked">Update check</string>
+    <string name="event_update_download_started">Update: download started</string>
+    <string name="event_update_verify_failed">Update: check of the download failed</string>
+    <string name="event_update_install_started">Update: installation started</string>
+    <string name="event_update_not_started">Update: installation not started</string>
+    <string name="event_update_installed">Update installed</string>
+    <string name="event_update_failed">Update failed</string>
+    <string name="event_update_bad_version">Update marked as faulty</string>
+
+    <!-- Device Owner release -->
+    <string name="admin_release">Remove Device Owner</string>
+    <string name="admin_release_pin_title">Enter PIN again</string>
+    <string name="admin_release_confirm">Really remove Device Owner? All restrictions will be removed. They can only be turned back on by setting the app up as Device Owner again. The device values (Emergency SOS, power button, auto-rotate, font size) stay as the app set them and are no longer kept afterwards.</string>
+    <string name="admin_release_do">Remove now</string>
+    <string name="admin_release_done">Device Owner was removed.</string>
+    <string name="admin_release_failed">Not removed. These items could not be lifted or completed:</string>
+    <string name="admin_release_done_with_failures">Device Owner was removed, but the following did not succeed:</string>
+    <string name="admin_release_already_gone">Not needed: the app was no longer Device Owner.</string>
+    <string name="admin_release_failed_nodetail">Not removed.</string>
+
+    <!-- Device Owner policy items (status list in the admin area) -->
+    <!-- Policy labels are states: they appear in the restriction list, in the status card with "(restriction)" and as items
+         under admin_release_failed. -->
+    <string name="policy_airplane_mode">Airplane mode blocked</string>
+    <string name="policy_mobile_networks">Mobile network settings blocked</string>
+    <string name="policy_wifi">Wi-Fi settings blocked</string>
+    <string name="policy_wifi_state">Turning Wi-Fi on and off blocked</string>
+    <string name="policy_factory_reset">Factory reset blocked</string>
+    <string name="policy_safe_boot">Safe mode blocked</string>
+    <string name="policy_add_user">Adding users blocked</string>
+    <string name="policy_locale">Changing the language blocked</string>
+    <string name="policy_home">Set as the fixed home screen</string>
+    <string name="policy_uninstall_self">Uninstall blocked: this app</string>
+    <string name="policy_uninstall_signal">Uninstall blocked: Signal</string>
+    <string name="policy_uninstall_other">Uninstall blocked: other app</string>
+    <string name="policy_user_control_self">Force stop and clear data blocked: this app</string>
+    <string name="policy_user_control_signal">Force stop and clear data blocked: Signal</string>
+    <string name="policy_user_control_other">Force stop and clear data blocked: other app</string>
+    <string name="policy_permission_contacts">Permission granted: read contacts</string>
+    <string name="policy_permission_call">Permission granted: call directly</string>
+    <string name="policy_permission_notifications">Permission granted: show notifications</string>
+    <string name="policy_permission_call_log">Permission granted: read call log</string>
+    <string name="policy_permission_phone_state">Permission granted: read call state</string>
+    <string name="policy_restriction_other">Other setting blocked</string>
+    <string name="policy_permission_other">Other permission granted</string>
+    <!-- Only in the debug hook's log; the admin area never shows this row. -->
+    <string name="policy_crash_escape" translatable="false">Crash-loop escape active</string>
+    <string name="policy_release_local_state">Reset internal status data</string>
+    <string name="policy_release_device_owner">Remove Device Owner</string>
+
+    <!-- Volume guard notification -->
+    <string name="guard_channel_name">Volume guard</string>
+    <string name="guard_notification_title">Volume guard running</string>
+    <!-- Updates (admin area). Behind the scenes the channels are stable / beta / off. -->
+    <string name="admin_section_updates">Updates</string>
+    <string name="admin_update_source">Update source</string>
+    <string name="admin_update_source_none">None in this build: updates are off</string>
+    <string name="admin_update_source_github">GitHub, %1$s</string>
+    <string name="admin_update_channel">Which versions</string>
+    <string name="admin_update_channel_stable">Tested versions only</string>
+    <string name="admin_update_channel_beta">Also early versions</string>
+    <string name="admin_update_channel_off">Off: no updates</string>
+    <string name="admin_update_channel_hint">Tested versions are installed only after they have been out for the waiting time. Early versions come at once and may contain errors.</string>
+    <string name="admin_update_beta_confirm">Early versions are installed as soon as they are published, without the waiting time. They may contain errors nobody has noticed yet. Allow early versions on this phone?</string>
+    <string name="admin_update_delay">Waiting time for tested versions</string>
+    <string name="admin_update_delay_hint">A version is installed only this many days after it was published.</string>
+    <string name="admin_update_delay_lower_confirm">With a shorter waiting time a faulty version reaches this phone sooner. Shorten the waiting time to %1$s?</string>
+    <string name="admin_update_delay_unused">%1$s (not used for early versions)</string>
+    <plurals name="admin_update_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="admin_update_window">Installation time</string>
+    <string name="admin_update_window_value">%1$s to %2$s, while charging and not in use</string>
+    <string name="admin_update_window_hint">Updates are installed automatically only in this time at night, while the phone is charging and its screen is off.</string>
+    <string name="admin_update_window_start">From</string>
+    <string name="admin_update_window_end">To</string>
+    <string name="admin_update_window_invalid">The time must lie between 20:00 and 08:00 and last 1 to 8 hours.</string>
+    <string name="admin_update_only_wifi">Only over Wi-Fi</string>
+    <string name="admin_update_only_wifi_hint">Updates and reports via Telegram use only a network Android does not count as metered (usually Wi-Fi), never mobile data. Android usually marks another phone\'s hotspot as metered; a mobile Wi-Fi router or a hotspot Android does not recognise counts as Wi-Fi unless it is marked as metered in Android\'s Wi-Fi settings.</string>
+    <string name="admin_update_only_wifi_hint_off">Updates and reports via Telegram also use mobile data and Wi-Fi marked as metered.</string>
+    <string name="admin_update_only_wifi_off_confirm">Updates and reports via Telegram then also use mobile data. On a phone without a data flat rate that can cost money: one update can be more than 30 MB, a report is small. Allow mobile data?</string>
+    <string name="admin_update_network">Network</string>
+    <string name="admin_update_waits_for_wifi">Waiting for Wi-Fi: the phone uses mobile data now, and updates use only Wi-Fi.</string>
+    <string name="admin_update_installed">Installed version</string>
+    <string name="admin_update_installed_value">%1$s (%2$d), commit %3$s</string>
+    <string name="admin_update_last_check">Last check</string>
+    <string name="admin_update_never">Never</string>
+    <string name="admin_update_check_ok">%1$s: OK</string>
+    <string name="admin_update_check_rate_limited">%1$s: GitHub limit reached, the next check waits</string>
+    <string name="admin_update_check_error">%1$s: failed, GitHub could not be reached or answered with an error (%2$s)</string>
+    <string name="admin_update_available">Available version</string>
+    <string name="admin_update_available_none">None: the last check found no newer version</string>
+    <string name="admin_update_available_value">%1$s (%2$d)</string>
+    <string name="admin_update_available_waiting">%1$s (%2$d), installable from %3$s</string>
+    <string name="admin_update_next">Next planned installation</string>
+    <string name="admin_update_next_none">None</string>
+    <string name="admin_update_next_window">Next night %1$s to %2$s</string>
+    <string name="admin_update_next_waited">%1$s. Last try waited: %2$s</string>
+    <string name="admin_update_last_result">Last update</string>
+    <string name="admin_update_result_installed">%1$s: version %2$s installed</string>
+    <string name="admin_update_result_failed">%1$s: version %2$s failed: %3$s</string>
+    <string name="admin_update_last_error">Last error</string>
+    <string name="admin_update_bad">Faulty version</string>
+    <string name="admin_update_bad_value">Version %1$s, the installed one, crashed repeatedly after its update and is marked as faulty: it is never installed again. It stays on the phone until a newer version replaces it: Android cannot go back to the previous version.</string>
+    <string name="admin_update_given_up">Given up after 3 failed attempts each, and skipped: %1$s. Other versions are still tried.</string>
+    <string name="admin_update_probation">Version %1$s is on trial until %2$s: if it crashes repeatedly, it is marked as faulty.</string>
+    <string name="admin_update_check_now">Check for updates now</string>
+    <string name="admin_update_now">Update now</string>
+    <string name="admin_update_now_none">No newer version to install</string>
+    <string name="admin_update_now_hint">Installs %1$s now, also by day and without charger</string>
+    <string name="admin_update_now_title">Install the update now?</string>
+    <string name="admin_update_now_text">Version %1$s (%2$d) is installed now. The home screen closes and starts again by itself after a few seconds; do not use the phone meanwhile. During a call nothing is installed.</string>
+    <string name="admin_update_now_confirm">Install</string>
+    <string name="admin_update_now_mobile_data">There is no unmetered Wi-Fi now: the update (%1$s) would be downloaded over mobile data or a Wi-Fi marked as metered. That can cost money.</string>
+    <string name="admin_update_now_mobile_data_no_size">There is no unmetered Wi-Fi now: the update would be downloaded over mobile data or a Wi-Fi marked as metered. That can cost money.</string>
+    <string name="admin_update_now_confirm_mobile_data">Install over mobile data</string>
+    <string name="update_block_no_network">no network</string>
+    <string name="admin_update_check_mobile_data_confirm">Check over mobile data</string>
+    <string name="admin_update_check_mobile_data_text">There is no unmetered Wi-Fi now. Checking loads only the small list of versions (a few kilobytes) over mobile data or a Wi-Fi marked as metered; nothing is downloaded or installed.</string>
+    <string name="admin_update_check_mobile_data_title">Check over mobile data?</string>
+    <string name="admin_update_waits_no_network">No network: updates wait for a connection.</string>
+    <string name="admin_update_waits_metered_wifi">Waiting: this Wi-Fi is marked as metered in Android, so updates wait. They go ahead once it is unmarked in Android\'s Wi-Fi settings (in maintenance mode) or “Only over Wi-Fi” is switched off.</string>
+    <string name="admin_update_outcome_nothing">No newer version found.</string>
+    <string name="admin_update_outcome_available">A newer version is available.</string>
+    <string name="admin_update_outcome_waiting">A newer version waits for its waiting time.</string>
+    <string name="admin_update_outcome_blocked">Not now: %1$s.</string>
+    <string name="admin_update_outcome_check_failed">The check failed: GitHub could not be reached or answered with an error (%1$s).</string>
+    <string name="admin_update_outcome_failed">The update failed: %1$s (%2$s).</string>
+    <string name="admin_update_outcome_refused">Not installed (%1$s).</string>
+    <string name="admin_update_outcome_off">Updates are off.</string>
+    <string name="admin_update_available_off">None: updates are off</string>
+    <string name="admin_update_available_not_checked">Unknown: no check yet for this version</string>
+    <string name="admin_update_available_check_failed">Unknown: the last check failed</string>
+    <string name="admin_update_available_skipped">None to install: every newer version is skipped (see below)</string>
+    <string name="admin_update_bad_earlier">Earlier faulty versions</string>
+    <string name="admin_update_bad_earlier_value">Crashed repeatedly after an update, marked faulty and never installed again: %1$s. No longer on the phone: version %2$s is installed now.</string>
+    <string name="admin_update_paused">Updates paused</string>
+    <string name="admin_update_needs_device_owner">The app is not Device Owner: nothing is checked, downloaded or installed until it is Device Owner again.</string>
+    <string name="admin_owner_not_checked">Could not be checked: it is unknown whether the app is Device Owner.</string>
+    <string name="admin_update_result_superseded">%1$s: version %2$s not installed by the update: version %3$s was installed another way</string>
+    <string name="admin_update_failure_detail">%1$s (%2$s)</string>
+    <string name="admin_update_failure_download">the download did not work</string>
+    <string name="admin_update_failure_verify">the downloaded version did not pass the checks</string>
+    <string name="admin_update_failure_install">Android did not install the update</string>
+    <string name="admin_update_failure_phone">an error on the phone</string>
+    <string name="admin_update_outcome_needs_check">Not installed: a new check is needed first. Tap “Check for updates now”, then try again.</string>
+    <string name="admin_update_outcome_changed">Not installed: the available version changed meanwhile. Look at the new one and confirm again.</string>
+    <string name="admin_update_outcome_given_up">Not installed: this version failed 3 times and is skipped.</string>
+    <string name="admin_update_outcome_too_soon">The last check was less than a minute ago: try again in a minute.</string>
+    <string name="admin_update_outcome_rate_limited">GitHub allows no check right now: try again after %1$s.</string>
+    <string name="admin_update_outcome_rate_limited_later">GitHub allows no check right now: try again later.</string>
+    <string name="admin_update_outcome_busy">An update is already running.</string>
+    <string name="admin_update_outcome_committed">Installing; the app restarts.</string>
+    <string name="update_block_not_device_owner">the app is not Device Owner</string>
+    <string name="update_block_crash_escape">the crash escape is active</string>
+    <string name="update_block_maintenance">maintenance mode is on</string>
+    <string name="update_block_locked">the phone was not unlocked after it was switched on</string>
+    <string name="update_block_call_active">a call is going on</string>
+    <string name="update_block_call_recent">a call ended less than 5 minutes ago</string>
+    <string name="update_block_call_unknown">the app started less than 5 minutes ago and watches calls only since then; try again in a few minutes</string>
+    <string name="update_block_storage_low">not enough free storage</string>
+    <string name="update_block_battery_unknown">the battery state cannot be read</string>
+    <string name="update_block_battery_low">the battery is too low</string>
+    <string name="update_block_boot_delay">the phone started less than 10 minutes ago</string>
+    <string name="update_block_outside_window">outside the installation time</string>
+    <string name="update_block_not_charging">not charging</string>
+    <string name="update_block_screen_on">the screen is on</string>
+    <string name="update_block_cancelled">the run was stopped before it finished</string>
+    <string name="update_block_clock_untrusted">the phone\'s clock is wrong</string>
+    <string name="update_block_no_wifi">no unmetered Wi-Fi, and updates use only Wi-Fi</string>
+    <string name="admin_section_device_values">Device values</string>
+    <string name="admin_device_values_hint">System settings the app keeps at their value, also when they are changed in the phone\'s settings. Not during maintenance mode: changes made then are set back afterwards. Removing the Device Owner leaves them as they are.</string>
+    <string name="admin_device_value_sos">Emergency SOS (press the power button 5 times)</string>
+    <string name="admin_device_value_power">Power button ends a call</string>
+    <string name="admin_device_value_rotate">Auto-rotate screen</string>
+    <string name="admin_device_value_font">Font size</string>
+    <string name="admin_device_value_font_choice">Font size the app keeps</string>
+    <string name="admin_device_value_keep">Keep this value</string>
+    <string name="admin_device_value_not_managed">the app leaves the phone\'s value alone</string>
+    <string name="admin_device_value_no_owner">only set as Device Owner</string>
+    <string name="admin_device_value_permission_missing">permission missing, nothing is set. Give it once from a computer: %1$s</string>
+    <string name="admin_device_value_unreadable">this app version cannot read the value back; it sets it to %1$s at the next check</string>
+    <string name="admin_device_value_unreadable_written">set to %1$s by the app; this app version cannot read it back</string>
+    <string name="admin_device_value_unreadable_failed">this app version cannot read the value back, and setting it failed: %1$s. Tried again after an hour.</string>
+    <string name="admin_device_value_unreadable_paused">this app version cannot read the value back; it is set to %1$s again when maintenance mode ends</string>
+    <string name="admin_device_value_unreadable_escaped">this app version cannot read the value back; it is not set during the crash escape</string>
+    <string name="admin_device_value_effect_unverified">set; whether this phone acts on it is not checked</string>
+    <string name="admin_device_value_write_failed">the phone refused the change</string>
+    <string name="admin_device_value_not_kept">the phone did not keep the value</string>
+    <string name="admin_device_value_keeps_changing">something keeps changing it: left alone for up to an hour</string>
+    <string name="admin_device_value_power_hangup">ends the call</string>
+    <string name="admin_device_value_power_screen_off">turns the screen off</string>
+    <string name="admin_device_value_not_set">not set (phone default)</string>
+    <string name="admin_device_value_rotate_turned">%1$s, screen turned</string>
+    <string name="admin_device_value_font_hint">The size of the text in every app, the home screen included. “Not managed” leaves the phone\'s own setting alone. A change closes the admin area (the screens are redrawn); then look at the home screen: everything must still fit.</string>
+    <string name="admin_device_value_sos_off_confirm">The app then no longer keeps Emergency SOS off. If it is on in the phone\'s settings, pressing the power button five times quickly can call the emergency services by accident. Emergency numbers can be dialled either way. Let go of it?</string>
+    <string name="admin_device_value_power_off_confirm">The app then no longer makes the power button end a call. Let go of it?</string>
+    <string name="admin_section_reports">Reports</string>
+    <string name="admin_telegram_hint">Sends your own Telegram chat a short sign of life about once a week, and the detailed report after important events or when the device status deviations change.</string>
+    <string name="admin_telegram_bot">Telegram bot</string>
+    <string name="admin_telegram_bot_configured">Bot token %1$s · Chat ID %2$s</string>
+    <string name="admin_telegram_bot_not_set_up">Not set up</string>
+    <string name="admin_telegram_bot_locked">Locked: readable after the phone is unlocked once</string>
+    <string name="admin_telegram_bot_unreadable">Could not be read</string>
+    <string name="admin_telegram_bot_malformed">Stored values are not valid: enter them again</string>
+    <string name="admin_telegram_change_failed">The bot token and chat ID could not be stored. Nothing changed.</string>
+    <string name="admin_telegram_remove_failed">The bot token and chat ID could not be removed. Open this dialog again and check.</string>
+    <string name="admin_telegram_privacy">Only the phone\'s status and event log are sent: no contacts, phone numbers or message texts. The Telegram chat is not end-to-end encrypted; Telegram can read it.</string>
+    <string name="admin_telegram_replace_hint">The stored values are not shown. Enter both again to replace them.</string>
+    <string name="admin_telegram_token">Bot token</string>
+    <string name="admin_telegram_chat">Chat ID</string>
+    <string name="admin_telegram_paste">Paste</string>
+    <string name="admin_telegram_token_invalid">Not a bot token: digits, a colon, then letters, digits, _ and -</string>
+    <string name="admin_telegram_chat_invalid">Not a chat ID: a number, a group\'s starts with -</string>
+    <string name="admin_telegram_remove">Remove bot token and chat ID</string>
+    <string name="admin_telegram_status">Telegram status</string>
+    <string name="admin_telegram_status_off">Switched off</string>
+    <string name="admin_telegram_status_not_set_up">Not set up: enter bot token and chat ID</string>
+    <string name="admin_telegram_status_setup_needed">Stopped until set up again: %1$s</string>
+    <string name="admin_telegram_status_rejected">Several messages in a row were rejected (%1$s)</string>
+    <string name="admin_telegram_status_failed">%1$s: sending failed (%2$s), tried again later</string>
+    <string name="admin_telegram_status_waiting">Waiting: %1$s</string>
+    <string name="admin_telegram_status_credentials_unreadable">Bot token and chat ID could not be read</string>
+    <string name="admin_telegram_status_unreadable">Status could not be read</string>
+    <string name="admin_telegram_status_ready">Ready</string>
+    <string name="admin_telegram_status_sent">Last sent %1$s</string>
+    <string name="admin_telegram_cause">%1$s (%2$s)</string>
+    <string name="admin_telegram_cause_token_invalid">Bot token invalid or revoked</string>
+    <string name="admin_telegram_cause_bot_blocked">Bot blocked or chat not started</string>
+    <string name="admin_telegram_cause_token_not_found">Bot token not found</string>
+    <string name="admin_telegram_cause_chat_not_found">Chat ID not found</string>
+    <string name="admin_telegram_cause_chat_migrated">The chat has a new chat ID</string>
+    <string name="admin_telegram_cause_not_configured">Bot token and chat ID missing</string>
+    <string name="admin_telegram_cause_malformed">Stored bot token or chat ID not valid</string>
+    <string name="admin_telegram_wait_no_wifi">an unmetered connection is needed (“Only over Wi-Fi” is on)</string>
+    <string name="admin_telegram_wait_no_network">no network</string>
+    <string name="admin_telegram_wait_locked">locked until the phone is unlocked</string>
+    <string name="admin_telegram_test">Send test message</string>
+    <string name="admin_telegram_test_hint">Sends a short message to the Telegram chat now, also while reports via Telegram are switched off.</string>
+    <string name="admin_telegram_test_sent">Test message sent.</string>
+    <string name="admin_telegram_test_not_now">Not sent now: %1$s</string>
+    <string name="admin_telegram_test_failed_setup">Not sent: %1$s</string>
+    <string name="admin_telegram_test_failed">Sending failed (%1$s).</string>
+    <string name="admin_telegram_test_failed_wait">Sending failed (%1$s). Telegram asks to wait %2$d s.</string>
+    <string name="admin_telegram_test_mobile_data_title">Send over mobile data?</string>
+    <string name="admin_telegram_test_mobile_data_text">There is no unmetered Wi-Fi now. The test message is only a few hundred bytes; this once it goes over mobile data or a Wi-Fi marked as metered.</string>
+    <string name="admin_telegram_test_mobile_data_confirm">Send over mobile data</string>
+</resources>
