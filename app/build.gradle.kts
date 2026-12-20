@@ -36,8 +36,8 @@ val releasePinProblem: String? = when {
 
 // Raise both for every release (see docs/updates.md, "Raising the version"). versionCode must grow, or Android refuses
 // the update.
-val appVersionCode = 2
-val appVersionName = "0.2.0"
+val appVersionCode = 3
+val appVersionName = "0.2.1"
 
 // Debug builds only: -Peldershell.debugTestOnly=false builds a debug APK that is not testOnly (see the debug build type).
 val debugTestOnly: String = providers.gradleProperty("eldershell.debugTestOnly").orNull ?: "true"
