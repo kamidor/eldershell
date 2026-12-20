@@ -619,7 +619,7 @@ fun CheckOverMobileDataDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 
 /**
  * The open editor of [edit], if any. Every change goes to [onChange] with the text of the question to ask if it makes
- * the phone less protected (early versions, a shorter waiting time); whether it asks is decided there.
+ * the phone less protected (beta, a shorter waiting time); whether it asks is decided there.
  */
 @Composable
 fun UpdateDialogs(

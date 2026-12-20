@@ -730,7 +730,7 @@ class SettingsCodecTest {
         assertFalse(asks(defaults.copy(minRingPercent = 40)) { it.copy(minRingPercent = defaults.minRingPercent) })
         assertFalse(asks { it.copy(callVolumeTargetPercent = 30) })
         assertFalse(asks { it.copy(lowBatteryPercent = 10) })
-        // Updates: early versions and a shorter delay ask; stable, off, a longer delay and the window do not.
+        // Updates: beta and a shorter delay ask; stable, off, a longer delay and the window do not.
         assertTrue(asks { it.copy(updateChannel = UpdateChannel.BETA) })
         assertFalse(asks { it.copy(updateChannel = UpdateChannel.OFF) })
         assertFalse(

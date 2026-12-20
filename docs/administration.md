@@ -64,8 +64,8 @@ in `Config.kt`.
 | Hide SIM contacts, home screen after a call | on | Configuration |
 | "Please charge" hint below | 10 to 50 %, default 20 % | Configuration |
 | Each settings restriction managed | managed | Device and restrictions |
-| Which versions (tested / also early / off) | tested versions (`stable`) | Updates |
-| Waiting time for tested versions | 1 to 30 days, default 7 | Updates |
+| Channel (Stable / Beta / Off) | Stable | Updates |
+| Waiting time (stable) | 1 to 30 days, default 7 | Updates |
 | Installation time | 1 to 8 hours within 20:00 to 08:00, default 02:00 to 05:00 | Updates |
 | Only over Wi-Fi (the app's own traffic waits for an unmetered network) | on | Updates |
 | Send reports via Telegram (bot token and chat ID are not settings) | off | Reports |

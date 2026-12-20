@@ -11,7 +11,7 @@ the [Telegram reports](reports.md#reports-over-telegram) (off by default) are th
 (`owner/name`, for example in `~/.gradle/gradle.properties` or with `-P`). Empty, the default, means updates are off
 and the updater never connects to anything. Packaging a release without a repository fails unless
 `-Peldershell.noUpdates=true` says this is intended: such a release would never look for an update again on the
-phones it reaches. On one phone, updates are switched off in the admin area: Updates -> "Which versions" -> "Off: no
+phones it reaches. On one phone, updates are switched off in the admin area: Updates -> "Channel" -> "Off: no
 updates". An imported settings file can change the update settings, never the repository. Private repositories are
 not supported.
 
@@ -36,9 +36,9 @@ its underlying network is judged by its own metered flag. Over a metered network
 
 ### Which version is installed
 
-"Tested versions only" (the `stable` channel, the default) takes releases not marked as pre-release, once they have
-been published for the waiting time (1 to 30 days per phone, default 7; a wrong phone clock cannot shorten it). "Also
-early versions" (`beta`) takes pre-releases too, at once. The highest versionCode above the installed one wins.
+"Stable" (the default) takes releases not marked as pre-release, once they have
+been published for the waiting time (1 to 30 days per phone, default 7; a wrong phone clock cannot shorten it).
+"Beta" takes pre-releases too, without the waiting time. The highest versionCode above the installed one wins.
 
 Before installing, the downloaded APK must be the same package with exactly the versionCode of its file name, newer
 than the installed version, and signed with exactly the same certificate (a changed or rotated key is refused). It
@@ -100,12 +100,12 @@ Without the transitional release, a move needs a visit to every phone.
    is fine).
    Steps 2 and 3 on the command line, with GitHub's `gh` from the Nix shell (once: `gh auth login`):
    `gh release create v0.3.0 eldershell-7.apk eldershell-7.apk.sha256 --title "ElderShell 0.3.0" --notes "..."`.
-4. Mark it as pre-release to reach only phones with "Also early versions"; otherwise phones on "Tested versions
-   only" install it after their waiting time (at the next installation time after that).
+4. Mark it as pre-release to reach only phones on "Beta"; otherwise phones on "Stable"
+   install it after their waiting time (at the next installation time after that).
 
 With the default waiting time a stable release reaches the phones 7 to 8 days after publication. A stable release
 that turns out faulty cannot be undone on phones that already installed it: publish it as pre-release first and test
-it on one phone with "Also early versions".
+it on one phone on "Beta".
 
 ### Testing the updater
 

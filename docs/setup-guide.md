@@ -212,7 +212,7 @@ that lower the protection ask first ("Please confirm"). Worth a look:
   release APK the Emergency SOS row shows "unknown · set to off by the app; this app version cannot read it back":
   that is expected. Check by looking only that the phone's own Emergency SOS switch (search "Emergency SOS") is off;
   **never press the power button five times to test it**.
-- Updates: "Which versions", the waiting time, the installation time and "Only over Wi-Fi" (default on). With it on,
+- Updates: "Channel", the waiting time, the installation time and "Only over Wi-Fi" (default on). With it on,
   updates and Telegram reports use only networks Android does not count as metered. A mobile Wi-Fi router may count
   as Wi-Fi: mark such a network as "Metered" in Android's Wi-Fi settings (needs maintenance mode). Leave the setting
   on without a data flat rate: one update can be more than 30 MB. Details: [Updates](updates.md#updates).

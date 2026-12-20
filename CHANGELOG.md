@@ -2,6 +2,10 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
+## Unreleased
+
+- The update setting is called "Channel", with the values Stable and Beta.
+
 ## 0.2.2 (4) - 2026-12-20
 
 - Automatic updates no longer need the charger: they install at night with at least 30 % battery.
