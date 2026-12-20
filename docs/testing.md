@@ -6,7 +6,8 @@ What is tested and what is not, the emulators, the acceptance test on the emulat
 
 **Android 15 emulator** (`google_apis`, not Xiaomi), tested: setting the Device Owner via adb, the restrictions,
 the volume guard, reboot, update via `adb install -r`, the self-update N -> N+1 from a local test server (and the
-refusal of a differently signed APK), removal of the Device Owner, the provisioning script.
+refusal of a differently signed APK) and once from the real GitHub Releases,
+removal of the Device Owner, the provisioning script.
 
 **Xiaomi Redmi Note 13 4G** (HyperOS, Android 15):
 
@@ -39,9 +40,8 @@ Not tested on a real phone, in particular:
   alive on HyperOS, and how the real Signal behaves. Signal is not installed on the emulator; the marker was checked
   with a test notification from the shell (see [Emulators](#emulators)).
 
-The self-update of a release-signed build from the real GitHub Releases (with a real network change or Wi-Fi loss
-during the download) is untested until the first real release: every self-update so far was a debug build from the
-local test server on the emulator.
+The self-update of a release-signed build from the real GitHub Releases ran once on the emulator (0.2.0 to 0.2.1); a
+real network change or Wi-Fi loss during the download is untested, and so is every self-update on a real phone.
 
 The Telegram reports were never tested against the real Bot API or on a real phone, only against local stand-ins.
 JVM tests cover the decision logic, the schedule, the texts, the Bot API answers, the transport and the credential

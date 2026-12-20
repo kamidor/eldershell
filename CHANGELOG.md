@@ -1,0 +1,18 @@
+# Changelog
+
+Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
+
+## 0.2.1 (3) - 2026-12-20
+
+- No change in the app. Published as a pre-release to test the self-update from 0.2.0.
+
+## 0.2.0 (2) - 2026-12-20
+
+First public version.
+
+- Home screen with large contact tiles, a confirmation before calling, a dial pad and an apps page.
+- Device Owner restrictions, maintenance mode and the crash-loop escape.
+- Volume guard for ringtone, notifications and calls.
+- Self-update from GitHub Releases with a trial period for each new version.
+- Optional status reports over Telegram.
+- Per-device settings with export and import.

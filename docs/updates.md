@@ -62,7 +62,7 @@ downloaded and the admin area says "Updates paused"; updates go on once the app 
 
 ### If something goes wrong
 
-Every step is in the event log, and the admin area's Updates section shows the installed and available version, the
+The steps are in the event log, and the admin area's Updates section shows the installed and available version, the
 last check, the next planned installation, and the last result and error in words.
 
 - **Giving a version up.** A version whose download, verification or installation fails 3 times for reasons of its
@@ -89,8 +89,8 @@ Without the transitional release, a move needs a visit to every phone.
 
 ### Publishing a release
 
-1. Raise `appVersionCode` (see [Raising the version](#raising-the-version)), commit, build and sign the release APK
-   with the same key as the installed app (see [Release signing](#release-signing)), with
+1. Raise `appVersionCode` (see [Raising the version](#raising-the-version)), add the version to `CHANGELOG.md`, commit,
+   build and sign the release APK with the same key as the installed app (see [Release signing](#release-signing)), with
    `-Peldershell.updateRepository=<owner>/<name>` (the name as GitHub shows it, without `.git`; the build refuses
    anything else).
 2. Create a GitHub release with any tag (for example `v0.3.0`; it is only shown). Attach the APK as exactly
@@ -120,9 +120,9 @@ adb reverse tcp:8765 tcp:8765
 The debug hooks are listed in `app/src/debug/kotlin/dev/eldershell/app/update/DebugUpdateReceiver.kt`. A test APK
 for N+1 is built with `-Peldershell.versionCode=<N+1> -Peldershell.debugTestOnly=false`.
 
-Not verified against the real GitHub: the exact redirect host of downloads, whether the release list reports the
-asset digest, and how conditional requests count against the rate limit. Not tested on HyperOS or One UI, whose
-battery management may delay the hourly job.
+Against the real GitHub, a release build on the emulator installed the next release by itself. Not verified there:
+how conditional requests count against the rate limit. Not tested on HyperOS or One UI, whose battery management may
+delay the hourly job.
 
 ## Raising the version
 

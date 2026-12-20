@@ -320,7 +320,7 @@ A release APK with an update repository (section 2) updates itself: publish a ne
 **same key** and with a higher version code ([Raising the version](updates.md#raising-the-version), "Publishing a
 release" in [Updates](updates.md#updates)). The phone installs it at night, while charging, by default only over
 Wi-Fi and after the waiting time (step 11); "Update now" in the admin area installs it at once. *Not yet tested on a
-real phone or against the real GitHub* (only on the emulator with a local test server).
+real phone* (only on the emulator, also against the real GitHub).
 
 **Fallback with the computer** (for example if the phone cannot install a release, or for an APK built with
 `-Peldershell.noUpdates=true`): build the new APK as above (same key, higher version code, same

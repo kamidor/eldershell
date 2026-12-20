@@ -65,8 +65,8 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
   (including the self-update from a local test server), the removal of the Device Owner and the provisioning
   script. An acceptance script checks the Device Owner features there; there are also JVM unit tests and
   instrumented tests.
-- The self-update from the real GitHub Releases and the Telegram reports against the real Bot API have not been
-  tested yet.
+- The self-update from the real GitHub Releases ran on the emulator, not yet on a phone. The Telegram reports have
+  not been tested against the real Bot API.
 - A second model, a **Samsung Galaxy A18**, is planned and not tested yet.
 
 The full list is in [What is tested and what is not](docs/testing.md#what-is-tested-and-what-is-not) and
