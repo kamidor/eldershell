@@ -40,8 +40,8 @@ Not tested on a real phone, in particular:
   alive on HyperOS, and how the real Signal behaves. Signal is not installed on the emulator; the marker was checked
   with a test notification from the shell (see [Emulators](#emulators)).
 
-The self-update of a release-signed build from the real GitHub Releases ran once on the emulator (0.2.0 to 0.2.1); a
-real network change or Wi-Fi loss during the download is untested, and so is every self-update on a real phone.
+That GitHub test used release-signed builds (0.2.0 to 0.2.1). A real network change or Wi-Fi loss during the
+download is untested, and so is every self-update on a real phone.
 
 The Telegram reports were never tested against the real Bot API or on a real phone, only against local stand-ins.
 JVM tests cover the decision logic, the schedule, the texts, the Bot API answers, the transport and the credential

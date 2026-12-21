@@ -63,7 +63,8 @@ called "Home screen" ("Startbildschirm" in German).
     replaced by removing the Device Owner and provisioning again (section 9).
   - The debug APK (`app-debug.apk`) is for emulators only; the setup script refuses it unless `--allow-test-only`
     is given. Switching a phone from debug to release later means removing the Device Owner, uninstalling the app
-    and provisioning again on a phone without accounts. Downloadable release APKs are not available yet.
+    and provisioning again on a phone without accounts. Do not install the APKs from this project's
+    GitHub Releases: without the maintainer's PIN you could not open the admin area or remove the Device Owner.
 - **Time**: roughly half a day for the first phone, more if the Nix shell (several gigabytes) must first be
   downloaded or the phone needs system updates.
 

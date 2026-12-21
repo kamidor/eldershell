@@ -2,8 +2,7 @@
 
 A simple Android home screen for older adults, made to keep everyday phone use easy and accidental changes unlikely.
 
-ElderShell replaces the home screen of an Android phone used by an older adult. It shows their starred contacts as
-large tiles and, by default, asks before calling.
+It shows starred contacts as large tiles and, by default, asks before calling.
 
 It is also for the person who looks after the phone from far away: settings that are easy to change by accident
 (airplane mode, Wi-Fi, language and others) stay as they were set, the ringtone stays loud enough, and the app can

@@ -99,8 +99,8 @@ Without the transitional release, a move needs a visit to every phone.
 3. Optional: attach `eldershell-<versionCode>.apk.sha256` containing the SHA-256 in hex (the output of `sha256sum`
    is fine).
    Steps 2 and 3 on the command line, with GitHub's `gh` from the Nix shell (once: `gh auth login`):
-   `gh release create v0.3.0 eldershell-7.apk eldershell-7.apk.sha256 --title "ElderShell 0.3.0" --notes "..."`.
-4. Mark it as pre-release to reach only phones on "Beta"; otherwise phones on "Stable"
+   `gh release create v0.3.0 eldershell-7.apk eldershell-7.apk.sha256 --notes "..."`.
+4. Mark it as pre-release (`--prerelease`) to reach only phones on "Beta"; otherwise phones on "Stable"
    install it after their waiting time (at the next installation time after that).
 
 With the default waiting time a stable release reaches the phones 7 to 8 days after publication. A stable release
