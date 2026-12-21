@@ -227,6 +227,9 @@ that lower the protection ask first ("Please confirm"). Worth a look:
   updates and Telegram reports use only networks Android does not count as metered. A mobile Wi-Fi router may count
   as Wi-Fi: mark such a network as "Metered" in Android's Wi-Fi settings (needs maintenance mode). Leave the setting
   on without a data flat rate: one update can be more than 30 MB. Details: [Updates](updates.md#updates).
+  Then tap "Check for updates now" once. *You should see:* under "Last check" a time and "OK". If it says "failed"
+  with `http_404`, `eldershell.updateRepository` does not name a public repository: better found now than when an
+  update is needed.
 
 ### Step 11a: Telegram reports (optional)
 
