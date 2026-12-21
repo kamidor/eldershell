@@ -103,6 +103,11 @@ Without the transitional release, a move needs a visit to every phone.
 4. Mark it as pre-release (`--prerelease`) to reach only phones on "Beta"; otherwise phones on "Stable"
    install it after their waiting time (at the next installation time after that).
 
+`scripts/release.sh` does the build of step 1 after the commit: it builds the APK, checks it (signed with the same
+key as an earlier release, version, size, not a debug build, not the default PIN, the update repository, built from
+the commit) and stores it with its checksum. It publishes nothing; it prints the commands for the tag and for steps 2
+to 4. `scripts/release.sh --help` lists the options.
+
 With the default waiting time a stable release reaches the phones 7 to 8 days after publication. A stable release
 that turns out faulty cannot be undone on phones that already installed it: publish it as pre-release first and test
 it on one phone on "Beta".
