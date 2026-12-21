@@ -2,7 +2,7 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
-## Unreleased
+## 0.2.5 (7) - 2026-12-21
 
 - The app button on the home page can open another app instead of Signal ("Configuration" > "App on the home page");
   the uninstall and force-stop blocks and the marker follow the chosen app. Signal stays the default.
