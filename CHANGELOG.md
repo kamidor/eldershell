@@ -2,7 +2,7 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
-## Unreleased
+## 0.2.4 (6) - 2026-12-21
 
 - The admin PIN prompt can be switched off per phone ("Configuration" > "Ask for PIN"); it is on by default.
 - "Remove Device Owner" moved to the end of the admin area, under "Danger zone".
