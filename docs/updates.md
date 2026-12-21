@@ -136,6 +136,12 @@ update with a higher code) and adjust `appVersionName` (e.g. `0.2.0` -> `0.3.0`)
 The commit hash is shown under Diagnostics -> "Commit"; `-dirty` means that uncommitted changes were included in the
 build, `unknown` that no git was available.
 
+The version name is only shown; the project's releases choose it like this:
+
+- last number (`0.2.4` -> `0.2.5`): fixes and small additions that change nothing on a phone already set up,
+- middle number (`0.2.5` -> `0.3.0`): a new function or a new schema version of the settings file,
+- `1.0.0`: once a phone runs in daily use with the person it is meant for.
+
 ## Release signing
 
 Without a key, release builds are unsigned and cannot be installed. The person who looks after the phone signs with
