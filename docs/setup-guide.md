@@ -6,7 +6,7 @@ typing commands into a terminal. Background is in the [other docs files](../READ
 How sure each step is:
 
 - **Tested on a Redmi Note 13 4G with HyperOS**: done on that phone (Android 15), with a debug APK and an earlier
-  version of the app (before the Apps page and the markers). A release APK has not been set up on a real phone yet;
+  version of the app (before the Apps page and the markers). A release APK (0.2.0) has been set up on that phone once;
   on the emulator, a release APK signed with a throwaway key went through steps 5 and 6, the update fallback of
   section 7 and the removal of section 8.
 - **Tested on the emulator**: done on the Android 15 emulator, not on a real phone.
@@ -331,13 +331,13 @@ A release APK with an update repository (section 2) updates itself. With the pro
 to do. With your own build: publish a new release there, signed with the **same key** and with a higher version
 code ([Raising the version](updates.md#raising-the-version), "Publishing a release" in
 [Updates](updates.md#updates)). The phone installs it at night, by default only over Wi-Fi and after the waiting
-time (step 11); "Update now" in the admin area installs it at once. *Not yet tested on a
-real phone* (only on the emulator, also against the real GitHub).
+time (step 11); "Update now" in the admin area installs it at once. *Tested on the Redmi once* (by itself
+at night, on the charger), otherwise on the emulator, also against the real GitHub.
 
 **Fallback with the computer** (for example if the phone cannot install a release, or for an APK built with
-`-Peldershell.noUpdates=true`): for the project's release, download a newer APK of it; for your own build, build
-the new APK as above (same key, higher version code, same `eldershell.updateRepository`). Then connect the phone
-as in step 4 and run the step 5 command with the new APK.
+`-Peldershell.noUpdates=true`): for the project's release, download a newer APK of it that is not marked
+"Pre-release"; for your own build, build the new APK as above (same key, higher version code, same
+`eldershell.updateRepository`). Then connect the phone as in step 4 and run the step 5 command with the new APK.
 
 *You should see:* `This app is already Device Owner: it is only updated and started.`, `Installing ...`, `Success`,
 `Device Owner is set.`, usually `Notification access is already allowed.`, the permission lines as in step 5, and
@@ -396,8 +396,8 @@ Messages from `scripts/provision.sh`, and what to do:
   `nix develop -c scripts/provision.sh ...`.
 - `Wrong APK: the package name is ...`: you picked another app's APK. Nothing was changed on the phone.
 - `The APK is a debug build` or `The APK is debuggable but not testOnly`: use the signed release APK.
-- `The signature check with apksigner failed`: the APK is unsigned; set up [Release
-  signing](updates.md#release-signing) and build again.
+- `The signature check with apksigner failed`: the APK is unsigned or damaged; download the project's APK
+  again, or for your own build set up [Release signing](updates.md#release-signing) and build again.
 - `No device attached.`, `Device ... is not ready (state: unauthorized)`: check the cable, USB debugging and the
   "Allow USB debugging?" prompt (step 4).
 - `More than one device attached.`: add the serial from `adb devices` at the end of the command.

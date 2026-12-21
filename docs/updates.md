@@ -120,9 +120,9 @@ adb reverse tcp:8765 tcp:8765
 The debug hooks are listed in `app/src/debug/kotlin/dev/eldershell/app/update/DebugUpdateReceiver.kt`. A test APK
 for N+1 is built with `-Peldershell.versionCode=<N+1> -Peldershell.debugTestOnly=false`.
 
-Against the real GitHub, a release build on the emulator installed the next release by itself. Not verified there:
-how conditional requests count against the rate limit. Not tested on HyperOS or One UI, whose battery management may
-delay the hourly job.
+Against the real GitHub, a release build installed the next release by itself on the emulator and once on the
+Redmi (HyperOS, on the charger). Not verified: how conditional requests count against the rate limit. Not tested on
+One UI, or on HyperOS without the charger: battery management may delay the hourly job.
 
 ## Raising the version
 

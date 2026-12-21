@@ -14,7 +14,10 @@ removal of the Device Owner, the provisioning script.
 - Tested: the debug build runs as Device Owner (a testOnly build, set once via adb) and as the home screen, with
   the volume guard running and the restrictions applied.
 - Tried by hand: the return to the home screen after an answered call (the home screen comes back).
-- Not yet verified: the release build, the self-update, export and import of the settings.
+- Tested: the signed release build (0.2.0) as Device Owner and home screen, with the volume guard running and the
+  restrictions applied; one self-update from the real GitHub Releases (0.2.0 to 0.2.2, "Beta", on the charger)
+  installed by itself at night.
+- Not yet verified: export and import of the settings.
 - A "Do Not Disturb" set to "Priority" was not lifted (see [Volume guard](device-owner.md#volume-guard)).
 - An install over adb brings up a prompt on the phone ("Install via USB") that must be tapped by hand, so
   unattended adb installs do not work there.
@@ -41,7 +44,7 @@ Not tested on a real phone, in particular:
   with a test notification from the shell (see [Emulators](#emulators)).
 
 That GitHub test used release-signed builds (0.2.0 to 0.2.1). A real network change or Wi-Fi loss during the
-download is untested, and so is every self-update on a real phone.
+download is untested, and so is a self-update on a real phone without the charger.
 
 The Telegram reports were never tested against the real Bot API or on a real phone, only against local stand-ins.
 JVM tests cover the decision logic, the schedule, the texts, the Bot API answers, the transport and the credential

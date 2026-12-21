@@ -73,14 +73,14 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
 
 - Built for a **Xiaomi Redmi Note 13 4G** (HyperOS, Android 15). On that phone the debug build runs as Device Owner
   and home screen, with the volume guard running and the restrictions applied. The return to the home screen after
-  a call was tried by hand. The release build, the self-update and export and import of the settings are not yet
-  verified there.
+  a call was tried by hand. The signed release build runs there as Device Owner too, and one self-update from the
+  real GitHub Releases installed by itself at night (0.2.0 to 0.2.2, on the charger). Export and import of the
+  settings are not yet verified there.
 - On the Android 15 emulator: setting the Device Owner, the restrictions, the volume guard, reboot, updates
   (including the self-update from a local test server), the removal of the Device Owner and the provisioning
   script. An acceptance script checks the Device Owner features there; there are also JVM unit tests and
   instrumented tests.
-- The self-update from the real GitHub Releases ran on the emulator, not yet on a phone. The Telegram reports have
-  not been tested against the real Bot API.
+- The Telegram reports have not been tested against the real Bot API.
 - A second model, a **Samsung Galaxy A18**, is planned and not tested yet.
 
 The full list is in [What is tested and what is not](docs/testing.md#what-is-tested-and-what-is-not) and
