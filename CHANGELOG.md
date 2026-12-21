@@ -2,7 +2,7 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
-## Unreleased
+## 0.2.3 (5) - 2026-12-21
 
 - The update setting is called "Channel", with the values Stable and Beta.
 - The project's release APKs can be used by everyone: from this version on their build PIN is public
