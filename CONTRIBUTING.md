@@ -89,5 +89,6 @@ nix develop -c ./gradlew checkScripts                   # bash -n and shellcheck
 - Commit messages, pull requests, comments and code carry no tool attribution: no co-author or session trailers
   for a tool, no "generated with" lines. A human co-author is credited as usual.
 - No secrets, keys, keystores, passwords, PINs, serial numbers, phone numbers or other personal data in the
-  repository. Signing material stays outside it (see `.gitignore`). Private notes belong in a file that is
-  excluded locally (`.git/info/exclude`) and never committed.
+  repository. The one exception is the public build PIN of the project's releases in `docs/`. Signing material
+  stays outside it (see `.gitignore`). Private notes belong in a file that is excluded locally
+  (`.git/info/exclude`) and never committed.

@@ -5,6 +5,8 @@ Versions are listed newest first. The number in brackets is the version code, wh
 ## Unreleased
 
 - The update setting is called "Channel", with the values Stable and Beta.
+- The project's release APKs can be used by everyone: from this version on their build PIN is public
+  (`docs/administration.md`, "The project's releases").
 
 ## 0.2.2 (4) - 2026-12-20
 

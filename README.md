@@ -16,11 +16,24 @@ those restrictions possible. It is not a kiosk launcher: whoever knows how can s
 ElderShell is a personal project at an early stage. It is built for one phone model and has been tried on that
 phone and on the Android 15 emulator (see [Status](#status)). To build it, see [Getting started](#getting-started).
 
+> [!WARNING]
 > **No warranty. Not for emergencies.** This software comes without any warranty (see "License"). Emergency calls
 > go through the phone's own Phone app; ElderShell must not be relied on to make or allow them. For an emergency
 > number the app only hands the number to the system's Phone app (dialer), where the call must be started by hand.
 > Emergency numbers were never dialled in testing, and must not be dialled to test the app. Test every device
 > yourself with ordinary incoming and outgoing calls before you give it to someone.
+
+> [!WARNING]
+> **Security and device administration.** ElderShell is made to prevent accidental changes to the phone's
+> settings. It does not protect against intentional manipulation or unauthorised administrative access. The admin
+> PIN is a convenience: in the project's releases the built-in PIN is public from version 0.2.3 on, so anyone
+> with the unlocked phone can open the admin area, change settings and lift the restrictions.
+>
+> As Device Owner, ElderShell has extensive control over the phone. Software defects, failed updates or unexpected
+> device behaviour may affect normal operation or make a factory reset necessary, with loss of data.
+>
+> Only install ElderShell on phones you own or are authorised to manage. Keep backups of important data and check
+> the app's behaviour on the intended phone before you hand it over.
 
 ## Features
 
@@ -33,11 +46,13 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
 - **Volume guard:** keeps the ringtone and notifications at a minimum volume and turns silent mode off.
 - **Restrictions:** blocks settings that are easy to change by accident, such as airplane mode, Wi-Fi and factory
   reset (Device Owner only). A maintenance mode lifts them for 30 minutes.
-- **Admin area behind a PIN:** hold the clock for 3 seconds. It shows the device status and the settings.
+- **Admin area behind a PIN:** hold the clock for 3 seconds. It shows the device status and the settings. The PIN
+  guards against accidental changes only (see the notice above).
 - **Per-device settings:** one app for several phones; each phone's settings can be exported to a file and
   imported on another phone.
 - **Automatic updates (Device Owner only):** installs signed updates from GitHub Releases at night, and does
-  not install a version again that proved faulty.
+  not install a version again that proved faulty. The phone then trusts whoever holds the app's signing key and
+  publishes in its release repository.
 - **Status reports over Telegram:** optional and off by default.
 - **English and German:** the app follows the phone language.
 
@@ -83,7 +98,8 @@ nix develop -c ./gradlew check           # unit tests, lint, ktlint and script c
 ```
 
 To set up a phone, follow [docs/setup-guide.md](docs/setup-guide.md). Device Owner setup starts with a factory
-reset. For a phone you give to someone, build a release APK with your own signing key and admin PIN.
+reset. For a phone you give to someone, use a release APK: your own build with your own signing key and admin PIN, or
+the project's release from version 0.2.3 on, whose built-in admin PIN is public (section 2 of the guide).
 
 ## Documentation
 

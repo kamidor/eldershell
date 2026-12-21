@@ -38,5 +38,6 @@ Of particular interest:
 - a way to make the app crash from outside it. On a Device Owner phone repeated crashes within a short time lift
   the restrictions on purpose (see "Crash-loop escape" in `docs/device-owner.md`).
 
-Outside the scope: what the admin PIN, authorised adb access or the release signing key allow as intended, and the
+Outside the scope: what the admin PIN, authorised adb access or the release signing key allow as intended, the
+public build PIN of the project's releases (`docs/administration.md`, "The project's releases"), and the
 limits `docs/` documents under "Known gaps" (`docs/testing.md`) and in the sections on each feature.

@@ -27,14 +27,16 @@ called "Home screen" ("Startbildschirm" in German).
 
 - Some settings can no longer be changed until you turn on maintenance mode or remove the Device Owner again.
 - Setting it up needs a **factory reset**: everything on the phone is erased.
-- The notice from the README applies in full:
+- The notices from the README apply in full, in short:
 
+> [!WARNING]
 > **No warranty. Not for emergencies.** This software comes without any warranty (see "License" in
 > [README.md](../README.md#license)). Emergency calls go through the phone's own Phone app; ElderShell must not be
 > relied on to make or allow them. For an emergency number the app only hands the number to the system's Phone app
 > (dialer), where the call must be started by hand. Emergency numbers were never dialled in testing, and must not be
 > dialled to test the app. Test every device yourself with ordinary incoming and outgoing calls before you give it to
-> someone.
+> someone. As Device Owner the app has far-reaching control over the phone: a defect or a failed update can make a
+> factory reset necessary, so back up what matters first.
 
 ## 2. What you need
 
@@ -43,7 +45,8 @@ called "Home screen" ("Startbildschirm" in German).
 - **A computer with x86_64 Linux and the Nix package manager** (with flakes enabled). The project's tools (`adb`, the
   build tools, the scripts) come from its Nix shell; macOS, Windows and ARM computers are not supported.
 - **A copy of the ElderShell source code** (from its git repository). Run every command below from its top folder.
-- **A signed release APK** (the app file) that updates itself:
+- **A signed release APK** (the app file) that updates itself: your own build (the next points), or the project's
+  release (the last point).
   - Set your own signing key and admin PIN as described in [Release signing](updates.md#release-signing) and
     [Setting the admin PIN](administration.md#setting-the-admin-pin).
   - In the same `~/.gradle/gradle.properties`, set the **update repository**, the GitHub repository whose releases
@@ -63,8 +66,14 @@ called "Home screen" ("Startbildschirm" in German).
     replaced by removing the Device Owner and provisioning again (section 9).
   - The debug APK (`app-debug.apk`) is for emulators only; the setup script refuses it unless `--allow-test-only`
     is given. Switching a phone from debug to release later means removing the Device Owner, uninstalling the app
-    and provisioning again on a phone without accounts. Do not install the APKs from this project's
-    GitHub Releases: without the maintainer's PIN you could not open the admin area or remove the Device Owner.
+    and provisioning again on a phone without accounts.
+  - **The project's release instead of your own build:** from version 0.2.3 on, download `eldershell-<number>.apk`
+    from the project's GitHub Releases. It is an early version; use it at your own risk
+    ([what is tested](../README.md#status)). Two things come with it. The phone installs by itself what the
+    project's maintainer publishes ([Updates](updates.md#updates); "Channel" > "Off" in the admin area stops that).
+    And its built-in admin PIN is public
+    ([The project's releases](administration.md#the-projects-releases)). For a secret PIN or your own updates,
+    build the app yourself.
 - **Time**: roughly half a day for the first phone, more if the Nix shell (several gigabytes) must first be
   downloaded or the phone needs system updates.
 
@@ -154,10 +163,11 @@ not set them (Xiaomi: turn on "USB debugging (Security settings)", section 5, an
 
 ### Step 6: Open the admin area
 
-Hold your finger on the **clock** for 3 seconds, type the PIN set when the APK was built (debug builds: `1234`) and
-tap "OK". *You should see:* the screen "Admin" with "Device status" saying "Everything as configured", and under
-"Device and restrictions" the line "Device Owner" with "yes". *If not:* the card names each deviation. After three
-wrong PINs the pad pauses for 30 seconds. Leaving the admin area locks it again. Details:
+Hold your finger on the **clock** for 3 seconds, type the PIN set when the APK was built (the project's releases from
+0.2.3 on: `82973515`, debug builds: `1234`) and tap "OK". *You should see:* the screen "Admin" with "Device status"
+saying "Everything as configured", and under "Device and restrictions" the line "Device Owner" with "yes". *If
+not:* the card names each deviation. After three wrong PINs the pad pauses for 30 seconds. Leaving the admin area
+locks it again. Details:
 [Home page and admin area](administration.md#home-page-and-admin-area).
 
 ### Step 7: Add the Google account
@@ -317,15 +327,17 @@ Samsung's documentation.
 
 ## 7. Updates
 
-A release APK with an update repository (section 2) updates itself: publish a new release there, signed with the
-**same key** and with a higher version code ([Raising the version](updates.md#raising-the-version), "Publishing a
-release" in [Updates](updates.md#updates)). The phone installs it at night, by default only over
-Wi-Fi and after the waiting time (step 11); "Update now" in the admin area installs it at once. *Not yet tested on a
+A release APK with an update repository (section 2) updates itself. With the project's release there is nothing
+to do. With your own build: publish a new release there, signed with the **same key** and with a higher version
+code ([Raising the version](updates.md#raising-the-version), "Publishing a release" in
+[Updates](updates.md#updates)). The phone installs it at night, by default only over Wi-Fi and after the waiting
+time (step 11); "Update now" in the admin area installs it at once. *Not yet tested on a
 real phone* (only on the emulator, also against the real GitHub).
 
 **Fallback with the computer** (for example if the phone cannot install a release, or for an APK built with
-`-Peldershell.noUpdates=true`): build the new APK as above (same key, higher version code, same
-`eldershell.updateRepository`), connect the phone as in step 4 and run the step 5 command with the new APK.
+`-Peldershell.noUpdates=true`): for the project's release, download a newer APK of it; for your own build, build
+the new APK as above (same key, higher version code, same `eldershell.updateRepository`). Then connect the phone
+as in step 4 and run the step 5 command with the new APK.
 
 *You should see:* `This app is already Device Owner: it is only updated and started.`, `Installing ...`, `Success`,
 `Device Owner is set.`, usually `Notification access is already allowed.`, the permission lines as in step 5, and

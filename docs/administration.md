@@ -109,7 +109,7 @@ again before it writes or reads the file.
 
 The PIN from the build is the initial PIN: 1 to 8 digits, because the PIN pad has only digits and 8 places. Any other
 value, a trailing space included, makes the build fail. Debug builds use `1234` if nothing is set; a release build
-fails if the PIN is not set or is `1234`. The real PIN belongs not in the repository but in
+fails if the PIN is not set or is `1234`. The PIN of your own build belongs not in the repository but in
 `~/.gradle/gradle.properties`:
 
 ```
@@ -124,7 +124,7 @@ stored, the previous PIN stays in force and the admin area says so. After 3 wron
 pause; the counter starts again when the app restarts.
 
 **Recovery:** the build PIN always stays valid, also after a change (the admin area calls it the built-in PIN).
-Whoever forgets the changed PIN gets in with the build PIN and sets a new one. Only whoever builds the app knows the
+Whoever forgets the changed PIN gets in with the build PIN and sets a new one. In your own build only you know the
 build PIN; it does not belong on the phone or on a note next to it. So a changed PIN never protects more than the
 build PIN: it helps when someone saw the PIN being typed. A short or easily guessed build PIN makes even a good
 changed PIN worthless. The changed PIN is kept when the Device Owner is removed and during the crash-loop escape; it
@@ -133,6 +133,15 @@ is deleted only with the app data or on uninstall.
 **Honest about security:** a PIN of 4 to 8 digits can be recovered from the hash in the APK or the app data by trying
 all possibilities in a short time. The hash only stops the PIN from being read off directly. It protects against
 accidental opening, not against someone who takes the APK apart.
+
+#### The project's releases
+
+The APKs in the project's GitHub Releases are built, from version 0.2.3 on, with the build PIN `82973515`. It is
+public on purpose: everyone can use these APKs, and nobody is locked out by a forgotten PIN. On a phone that runs
+them, the admin PIN keeps the person who uses the phone, or a visitor, from changing something by accident. It does
+not stop anyone who has read this page and holds the unlocked phone: that person can open the admin area, lift the
+restrictions and remove the Device Owner. If that is not enough, build the app yourself with a PIN only you know
+(above, and [Release signing](updates.md#release-signing)).
 
 ## Device values
 
