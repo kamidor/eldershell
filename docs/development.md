@@ -30,6 +30,9 @@ nix develop -c ./gradlew ktlintFormat         # fix the Kotlin formatting where 
   run);
 - `bash -n` and shellcheck on `scripts/*.sh` and `scripts/hooks/*` (Gradle task `checkScripts`).
 
+On GitHub the same command runs for every pull request and every push to `main` (`.github/workflows/check.yml`),
+there without Nix: the runner brings Java, the Android SDK and shellcheck.
+
 A pre-commit hook runs the quick part (ktlint, `bash -n`, shellcheck) on the staged content only and never changes a
 file. Activate it once per clone:
 

@@ -336,6 +336,8 @@ val updateFixtures = tasks.register<UpdateFixturesTask>("updateFixtures") {
     buildTools.set(sdk.map { it.dir("build-tools/${android.buildToolsVersion}").asFile.path })
     androidJar.set(sdk.map { it.file("platforms/android-${android.compileSdk}/android.jar").asFile.path })
     debugKeystore.set(provider { checkNotNull(android.signingConfigs.getByName("debug").storeFile).path })
+    // Creates the debug keystore where there is none yet (a fresh machine, the CI runner).
+    dependsOn("validateSigningDebug")
 }
 
 androidComponents {

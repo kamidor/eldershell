@@ -1,0 +1,31 @@
+# The same checks as `./gradlew check` on a developer machine (CONTRIBUTING.md, "Commands"): unit tests, Android Lint,
+# ktlint, compiler warnings as errors and shellcheck. No device test runs here. The runner brings the Android SDK and
+# shellcheck; Gradle fetches SDK parts that are missing.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - run: ./gradlew check --no-daemon
