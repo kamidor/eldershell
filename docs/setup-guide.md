@@ -334,8 +334,8 @@ A release APK with an update repository (section 2) updates itself. With the pro
 to do. With your own build: publish a new release there, signed with the **same key** and with a higher version
 code ([Raising the version](updates.md#raising-the-version), "Publishing a release" in
 [Updates](updates.md#updates)). The phone installs it at night, by default only over Wi-Fi and after the waiting
-time (step 11); "Update now" in the admin area installs it at once. *Tested on the Redmi once* (by itself
-at night, on the charger), otherwise on the emulator, also against the real GitHub.
+time (step 11); "Update now" in the admin area installs it at once. *Tested on the Redmi twice* (by
+itself), otherwise on the emulator, also against the real GitHub.
 
 **Fallback with the computer** (for example if the phone cannot install a release, or for an APK built with
 `-Peldershell.noUpdates=true`): for the project's release, download a newer APK of it that is not marked

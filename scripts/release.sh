@@ -90,6 +90,8 @@ COMMIT=$(git rev-parse --short HEAD)
 VERSION_CODE=$(sed -n 's/^val appVersionCode = \([0-9][0-9]*\)$/\1/p' app/build.gradle.kts)
 VERSION_NAME=$(sed -n 's/^val appVersionName = "\([0-9A-Za-z._-][0-9A-Za-z._-]*\)"$/\1/p' app/build.gradle.kts)
 [[ -n $VERSION_CODE && -n $VERSION_NAME ]] || die "appVersionCode or appVersionName not found in app/build.gradle.kts."
+# The updater reads eldershell-<versionCode>.apk only with one to nine digits and no leading zero (Releases.kt).
+[[ $VERSION_CODE =~ ^[1-9][0-9]{0,8}$ ]] || die "versionCode $VERSION_CODE: the updater reads 1 to 999999999 only."
 TAG="v$VERSION_NAME"
 APK_NAME="eldershell-$VERSION_CODE.apk"
 
@@ -116,7 +118,7 @@ readonly MAX_APK_BYTES=$((64 * 1024 * 1024))
 
 # Prints one line per problem of the APK $1; returns 1 if there is any.
 verify_apk() {
-  local apk=$1 problems=0 badging manifest certificate previous_certificate built_for size
+  local apk=$1 problems=0 badging manifest certificate previous_certificate previous_code built_for size
   problem() {
     echo "PROBLEM: $*"
     problems=$((problems + 1))
@@ -128,6 +130,12 @@ verify_apk() {
         problem "the signature of --previous does not verify: $PREVIOUS"
       elif [[ $certificate != "$previous_certificate" ]]; then
         problem "signed with another key than --previous: no phone would install this update"
+      fi
+      previous_code=$("$AAPT2" dump badging "$PREVIOUS" 2>/dev/null | sed -n "1s/.* versionCode='\([0-9]*\)' .*/\1/p")
+      if [[ ! $previous_code =~ ^[0-9]{1,9}$ ]]; then
+        problem "the versionCode of --previous cannot be read: $PREVIOUS"
+      elif ((10#$previous_code >= 10#$VERSION_CODE)); then
+        problem "--previous has versionCode $previous_code, not below $VERSION_CODE: it is no earlier release"
       fi
     fi
   else
