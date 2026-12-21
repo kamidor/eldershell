@@ -167,10 +167,9 @@ deep sleep.
 
 ## Getting out again
 
-1. Open the admin area (hold the clock for 3 seconds, PIN), in the section "Device and restrictions" tap "Remove
-   Device Owner", enter the PIN again and confirm. That lifts all restrictions, the fixed home screen and the
-   uninstall blocks; afterwards the app can be uninstalled like any other. If a step fails, the app names it; check the
-   Device Owner row before trying again.
+1. Open the admin area and tap "Remove Device Owner" under "Danger zone". Enter the PIN again if asked and
+   confirm. That lifts all restrictions, the fixed home screen and the uninstall blocks; afterwards the app can be
+   uninstalled like any other. If a step fails, the app names it; check the Device Owner row before trying again.
    - The per-device settings stay (export them first if the phone is reset).
    - The device values (Emergency SOS, power button, auto-rotate, font size) stay as the app set them: it does not
      know the earlier values; change them in the phone's settings if needed.

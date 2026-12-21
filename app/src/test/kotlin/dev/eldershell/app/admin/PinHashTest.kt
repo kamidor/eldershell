@@ -232,6 +232,65 @@ class StoredPinCredentialsTest {
     }
 
     @Test
+    fun thePinIsAskedByDefault_offAndOnAgainAreStored() {
+        assertTrue(credentials.pinAsked())
+        assertTrue(credentials.setPinAsked(false))
+        assertFalse(credentials.pinAsked())
+        assertEquals(StoredPinCredentials.ASK_OFF, store.values[StoredPinCredentials.ASK_KEY])
+        assertTrue(credentials.setPinAsked(true))
+        assertTrue(credentials.pinAsked())
+        assertFalse(store.values.containsKey(StoredPinCredentials.ASK_KEY))
+        // The PIN itself is untouched by the switch.
+        assertTrue(credentials.matches("2468"))
+    }
+
+    @Test
+    fun aMalformedOrUnreadablePromptEntryAsksForThePin() {
+        listOf("", "OFF", "0", "false", "on").forEach {
+            store.values[StoredPinCredentials.ASK_KEY] = it
+            assertTrue(it, credentials.pinAsked())
+        }
+        store.values[StoredPinCredentials.ASK_KEY] = 0L
+        assertTrue(credentials.pinAsked())
+        val broken = StoredPinCredentials(buildHash, ThrowingStore(), random, iterations = 10)
+        assertTrue(broken.pinAsked())
+        assertFalse(broken.setPinAsked(false))
+        assertTrue(broken.pinAsked())
+    }
+
+    @Test
+    fun aFailedPromptWriteChangesNothing() {
+        store.failWrites = true
+        assertFalse(credentials.setPinAsked(false))
+        assertTrue(credentials.pinAsked())
+        store.failWrites = false
+        assertTrue(credentials.setPinAsked(false))
+        store.failWrites = true
+        assertFalse(credentials.setPinAsked(true))
+        assertFalse(credentials.pinAsked())
+    }
+
+    @Test
+    fun aFailedPromptCommitIsUndone_inMemoryAndOnDisk() {
+        // Like Android's SharedPreferences: a failed commit still changes what this process reads.
+        val prefs = CommitFailingStore()
+        val pins = StoredPinCredentials(buildHash, prefs, random, iterations = 10)
+        prefs.failWrites = true
+        assertFalse(pins.setPinAsked(false))
+        assertTrue(pins.pinAsked())
+        assertFalse(prefs.values.containsKey(StoredPinCredentials.ASK_KEY))
+        prefs.failWrites = false
+        assertTrue(pins.setPinAsked(false))
+        prefs.failWrites = true
+        assertFalse(pins.setPinAsked(true))
+        assertFalse(pins.pinAsked())
+        // A later commit of another key writes the previous switch, never the failed one.
+        prefs.failWrites = false
+        assertTrue(prefs.putLong("guard_last_correction", 1L))
+        assertEquals(StoredPinCredentials.ASK_OFF, prefs.disk[StoredPinCredentials.ASK_KEY])
+    }
+
+    @Test
     fun changeRefusesPinsThatBreakTheRules() {
         listOf("1234", "0000", "123", "123456789", "12a4", "").forEach { assertFalse(it, credentials.change(it)) }
         assertTrue(store.values.isEmpty())

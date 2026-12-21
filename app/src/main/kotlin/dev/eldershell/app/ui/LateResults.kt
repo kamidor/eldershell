@@ -17,3 +17,14 @@ fun lateResultMayAct(started: Boolean, sessionAtStart: Int, sessionNow: Int): Bo
  */
 fun pinCheckMayOpenAdmin(current: Screen, started: Boolean, sessionAtStart: Int, sessionNow: Int): Boolean =
     current == Screen.Pin && lateResultMayAct(started, sessionAtStart, sessionNow)
+
+/**
+ * Whether a way into the admin area (the long press, a picked settings document, "Remove Device Owner") needs the
+ * PIN: unless the PIN prompt is switched off on this phone. [pinAsked] reads that switch; if it throws, the PIN is
+ * asked. Never throws.
+ */
+fun pinNeeded(pinAsked: () -> Boolean): Boolean = try {
+    pinAsked()
+} catch (t: Throwable) {
+    true
+}

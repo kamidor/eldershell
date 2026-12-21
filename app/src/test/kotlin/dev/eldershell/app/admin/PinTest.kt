@@ -2,6 +2,8 @@ package dev.eldershell.app.admin
 
 import dev.eldershell.app.admin.PinChecker.Result
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PinTest {
@@ -88,6 +90,30 @@ class PinTest {
             clock = { now },
         )
         assertEquals(PinChecker.ChangeResult.NotStored, failing.change("2580", "2580"))
+    }
+
+    @Test
+    fun thePromptIsOnByDefault_andTheCheckerSwitchesIt() {
+        assertTrue(pin.pinAsked())
+        assertTrue(pin.setPinAsked(false))
+        assertFalse(pin.pinAsked())
+        // The PIN and the throttle are untouched.
+        assertEquals(Result.Correct, pin.check("4711"))
+        assertTrue(pin.setPinAsked(true))
+        assertTrue(pin.pinAsked())
+    }
+
+    @Test
+    fun credentialsWithoutTheSwitchAlwaysAsk_andRefuseToStoreIt() {
+        val plain = PinChecker(
+            credentials = object : PinCredentials {
+                override fun matches(pin: String) = pin == "4711"
+                override fun change(pin: String) = false
+            },
+            clock = { now },
+        )
+        assertFalse(plain.setPinAsked(false))
+        assertTrue(plain.pinAsked())
     }
 
     @Test

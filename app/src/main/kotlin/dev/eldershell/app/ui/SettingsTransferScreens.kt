@@ -34,8 +34,8 @@ import dev.eldershell.app.update.UpdateChannel
 
 /**
  * Where an export or import through the system file picker stands. Starting the picker closes the admin area; the
- * picked document waits as [Pending] and is opened (written or read) only after the PIN was entered again (see
- * `AppRoot`). In memory only; leaving the PIN or the admin area, or the app, drops it.
+ * picked document waits as [Pending] and is opened (written or read) only after the PIN was entered again, or with
+ * the PIN prompt off (see `AppRoot`). In memory only; leaving the PIN or the admin area, or the app, drops it.
  */
 sealed interface SettingsTransferState {
     /** The picker returned a document; nothing is opened before the PIN. [request] tells two picks apart. */

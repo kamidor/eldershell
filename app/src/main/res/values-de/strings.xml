@@ -39,6 +39,7 @@
     <string name="admin_section_volume">Lautstärke</string>
     <string name="admin_section_config">Konfiguration</string>
     <string name="admin_section_diagnostics">Diagnose</string>
+    <string name="admin_section_release">Gefahrenzone</string>
 
     <string name="status_ok">OK</string>
     <string name="status_drift">Abweichung</string>
@@ -155,6 +156,10 @@
     <string name="admin_pin_rule_mismatch">Die beiden Eingaben waren verschieden. Bitte die neue PIN noch einmal eingeben.</string>
     <string name="admin_pin_changed">PIN geändert. Die fest eingebaute PIN gilt weiter als Ersatz-PIN.</string>
     <string name="admin_pin_not_stored">Die neue PIN konnte nicht gespeichert werden. Die bisherige PIN gilt weiter.</string>
+    <string name="admin_pin_prompt">PIN abfragen</string>
+    <string name="admin_pin_prompt_on">Wer die Uhr 3 Sekunden hält, muss die PIN eingeben, bevor dieser Bereich öffnet.</string>
+    <string name="admin_pin_prompt_off">Aus: Wer die Uhr 3 Sekunden hält, kommt ohne PIN in diesen Bereich. Wieder eingeschaltet gilt die zuletzt gesetzte PIN und wie immer die fest eingebaute PIN.</string>
+    <string name="admin_pin_prompt_off_confirm">Wer die Uhr 3 Sekunden hält, kommt dann ohne PIN in diesen Bereich. Trotzdem ausschalten?</string>
 
     <string name="admin_config_fixed_title">Feste Werte</string>
     <string name="admin_config_hint">Fest eingebaut. Ändern nur mit einer neuen App-Version; nur die geschützten Apps lassen sich auch per Import der Einstellungen ändern.</string>
@@ -335,6 +340,8 @@
     <string name="event_update_installed">Update installiert</string>
     <string name="event_update_failed">Update fehlgeschlagen</string>
     <string name="event_update_bad_version">Update als fehlerhaft markiert</string>
+    <string name="event_pin_prompt_off">PIN-Abfrage ausgeschaltet</string>
+    <string name="event_pin_prompt_on">PIN-Abfrage eingeschaltet</string>
 
     <string name="admin_release">Device Owner abgeben</string>
     <string name="admin_release_pin_title">PIN erneut eingeben</string>

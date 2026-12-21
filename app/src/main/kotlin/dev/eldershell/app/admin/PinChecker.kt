@@ -73,6 +73,16 @@ class PinChecker(
         return ChangeResult.Changed
     }
 
+    /** Whether the admin area asks for the PIN (true when unknown). Cheap: callable on the main thread. */
+    fun pinAsked(): Boolean = credentials.pinAsked()
+
+    /** Switches the PIN prompt; false if not stored (nothing changed). Blocks on storage: call it in [offload]. */
+    fun setPinAsked(asked: Boolean): Boolean {
+        if (!credentials.setPinAsked(asked)) return false
+        dev.eldershell.app.diag.Events.pinPromptChanged(asked)
+        return true
+    }
+
     /** 0 when entries are accepted. */
     @Synchronized
     fun lockedRemainingMillis(): Long {

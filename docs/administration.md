@@ -5,21 +5,22 @@ admin PIN, the device values the app keeps and the event log.
 
 ## Home page and admin area
 
-The admin area has no visible hint on the home page. To open it, hold the clock for 3 seconds, then enter the PIN.
-It looks like a normal Android settings page.
+The admin area has no visible hint on the home page. To open it, hold the clock for 3 seconds, then enter the PIN
+(unless the PIN prompt is switched off, see [Setting the admin PIN](#setting-the-admin-pin)). It looks like a
+normal Android settings page.
 
 At the top, the "Device status" card counts the deviations and names them, or reports "Everything as configured".
 It covers the restrictions, permissions, the volume guard and volumes, the device values, the settings file, a
 version the self-update marked faulty and, while Telegram reports are on, the Telegram status. Maintenance mode and a
-missing Device Owner appear as a notice, not as a deviation. Below the card are eight sections:
+missing Device Owner appear as a notice, not as a deviation. Below the card are these sections:
 
 - **Device and restrictions:** Device Owner yes/no, each restriction with expected and actual state and a "managed"
-  switch, "Maintenance mode" with the remaining time, and "Remove Device Owner" (asks for the PIN again).
+  switch and "Maintenance mode" with the remaining time.
 - **Apps:** "Manage apps" and shortcuts to the Play Store, Settings, the Phone and Contacts apps and the notification
   access list (for the Signal marker).
 - **Volume:** the volume guard's state, the minimum volumes, "Protect call volume", "Restart volume guard".
-- **Configuration:** "Change PIN", the switches listed under Per-device settings, the "Please charge" threshold, "Export
-  settings", "Import settings", and "Fixed values" that only a new app version changes.
+- **Configuration:** "Change PIN", "Ask for PIN", the switches listed under Per-device settings, the "Please charge"
+  threshold, "Export settings", "Import settings", and "Fixed values" that only a new app version changes.
 - **Device values:** the system settings the app keeps (see [Device values](#device-values)).
 - **Updates:** source, version, channel, waiting time, installation time, "Only over Wi-Fi", "Check for updates now"
   and "Update now" (see [Updates](updates.md#updates)). Without an update source, "Only over Wi-Fi" is in "Reports".
@@ -27,6 +28,7 @@ missing Device Owner appear as a notice, not as a deviation. Below the card are 
   [Reports over Telegram](reports.md#reports-over-telegram)).
 - **Diagnostics:** permissions, versions, the state of the settings, "Settings as text" and "Events" (see
   [Event log](#event-log)).
+- **Danger zone (Device Owner only):** "Remove Device Owner".
 
 A restriction that differs from its expected value is marked red as "Deviation"; in maintenance mode the lifted ones
 show as "paused". The apps protected from uninstall, force stop and clear data are under "Fixed values" without a
@@ -36,8 +38,9 @@ switch; an imported settings file can still change that list, although the scree
 switched on goes to the end of the Apps page at once. Selected apps that are no longer installed stay in the list so
 they can be removed.
 
-After leaving the area, or if the app goes to the background during a PIN check, the PIN is asked again. Contacts
-are edited in the system's Contacts app ("Open Contacts app"); the app reloads them when it is back in front.
+After leaving the area, or if the app goes to the background during a PIN check, the PIN is asked again (if the
+prompt is on). Contacts are edited in the system's Contacts app ("Open Contacts app"); the app reloads them when it
+is back in front.
 
 **Order of the favourite tiles:** tiles keep their place. A newly starred contact goes to the end, even if it would
 come earlier alphabetically. A contact that loses its star leaves; starred again, it goes to the end. A contact
@@ -103,7 +106,7 @@ protection first and in red. An import replaces the settings: a value that is no
 default. If the settings changed while the confirmation was open, nothing is imported.
 
 The file picker is another app, so opening it closes the admin area. When it returns a file, the app asks for the PIN
-again before it writes or reads the file.
+again before it writes or reads the file; with the PIN prompt off it opens the admin area and goes on.
 
 ### Setting the admin PIN
 
@@ -122,6 +125,11 @@ or once on the command line: `-Peldershell.adminPin=<your PIN>`. The APK contain
 digits; `1234` and `0000` are not allowed. It also applies before the first unlock after a reboot. If it cannot be
 stored, the previous PIN stays in force and the admin area says so. After 3 wrong attempts there is a 30-second
 pause; the counter starts again when the app restarts.
+
+**Switching the PIN prompt off:** "Configuration" > "Ask for PIN", after a confirmation. Then holding the clock opens
+the admin area without a PIN, and "Remove Device Owner" and a picked settings file need none either; "Change PIN" is
+unavailable. Switching it on again restores the last PIN. The switch belongs to the phone: an export does not
+carry it.
 
 **Recovery:** the build PIN always stays valid, also after a change (the admin area calls it the built-in PIN).
 Whoever forgets the changed PIN gets in with the build PIN and sets a new one. In your own build only you know the
@@ -190,10 +198,10 @@ grants is assumed from experience, not documented.
 ## Event log
 
 The app keeps the last 50 events: crashes, the crash-loop escape, maintenance mode, failures of the volume guard and
-of restrictions, app updates and the self-update's steps, phone starts, a changed admin PIN (never the PIN itself),
-every settings change with old -> new, and the removal of the Device Owner. To see them: admin area -> Diagnostics
--> "Events", newest first. Besides the log there is an archive of the last 2000 entries; "Clear all events" empties
-both.
+of restrictions, app updates and the self-update's steps, phone starts, a changed admin PIN (never the PIN itself)
+and its prompt switched on or off, every settings change with old -> new, and the removal of the Device Owner. To
+see them: admin area -> Diagnostics -> "Events", newest first. Besides the log there is an archive of the last 2000
+entries; "Clear all events" empties both.
 
 **Share events** sends a report file through Android's share sheet (mail, messenger): app version, whether the
 volume guard runs, battery level, the current deviations, the last phone start and the whole archive. Nothing is sent

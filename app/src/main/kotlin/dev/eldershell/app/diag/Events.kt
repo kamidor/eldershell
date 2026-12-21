@@ -150,6 +150,9 @@ object Events {
     /** Only that it happened: never the PIN or its hash. */
     fun pinChanged() = record(EventKind.PIN_CHANGED, "")
 
+    /** The admin PIN prompt was switched on ([asked]) or off. */
+    fun pinPromptChanged(asked: Boolean) = record(if (asked) EventKind.PIN_PROMPT_ON else EventKind.PIN_PROMPT_OFF, "")
+
     /** [what]: `call_start` / `call_floor` with `:<exception class>` if it threw, or `call:unstable` (gave up). */
     fun callVolumeFailed(what: String) = record(EventKind.CALL_VOLUME_FAILED, what)
 

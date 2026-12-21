@@ -47,7 +47,7 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
 - **Restrictions:** blocks settings that are easy to change by accident, such as airplane mode, Wi-Fi and factory
   reset (Device Owner only). A maintenance mode lifts them for 30 minutes.
 - **Admin area behind a PIN:** hold the clock for 3 seconds. It shows the device status and the settings. The PIN
-  guards against accidental changes only (see the notice above).
+  guards against accidental changes only (see the notice above); the prompt can be switched off per phone.
 - **Per-device settings:** one app for several phones; each phone's settings can be exported to a file and
   imported on another phone.
 - **Automatic updates (Device Owner only):** installs signed updates from GitHub Releases at night, and does

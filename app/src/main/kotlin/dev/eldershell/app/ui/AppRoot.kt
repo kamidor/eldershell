@@ -222,17 +222,31 @@ fun AppRoot(
         }
         // Starting the file picker of an export or import closes the admin area (see pickerLaunched). The picked
         // document waits unopened for the PIN: only a PIN entered for this very request starts the write or read, so
-        // the picker is no way around it. Leaving the PIN or the admin area drops the document or the outcome.
+        // the picker is no way around it. Leaving the PIN or the admin area drops the document or the outcome. With
+        // the PIN prompt switched off the pick itself unlocks its request: the admin area opens and starts it.
         var unlockedRequest by remember { mutableStateOf<Long?>(null) }
+        val lifecycleOwner = LocalLifecycleOwner.current
         LaunchedEffect(settingsTransfer) {
-            if (settingsTransfer is SettingsTransferState.Pending && screen != Screen.Pin) screen = Screen.Pin
+            val pending = settingsTransfer as? SettingsTransferState.Pending ?: return@LaunchedEffect
+            // Only in the foreground: a stopped app never opens the admin area.
+            val started = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            if (!started || pinNeeded(pinChecker::pinAsked)) {
+                if (screen != Screen.Pin) screen = Screen.Pin
+            } else {
+                unlockedRequest = pending.request
+                screen = Screen.Admin
+            }
         }
         // The admin area never sits over a pick its PIN was not entered for (e.g. a PIN check that started before the
-        // pick and ended after it): back to the PIN for this pick.
+        // pick and ended after it): back to the PIN for this pick, or with the prompt off, this pick is unlocked.
         LaunchedEffect(screen, settingsTransfer, unlockedRequest) {
             val pending = settingsTransfer as? SettingsTransferState.Pending
             if (screen == Screen.Admin && pending != null) {
-                if (pending.request == unlockedRequest) onTransferStart() else screen = Screen.Pin
+                when {
+                    pending.request == unlockedRequest -> onTransferStart()
+                    pinNeeded(pinChecker::pinAsked) -> screen = Screen.Pin
+                    else -> unlockedRequest = pending.request
+                }
             }
         }
         LaunchedEffect(screen) {
@@ -251,7 +265,6 @@ fun AppRoot(
         }
         // Admin and PIN never stay open when the app goes to the background (Home, Recents, settings opened from admin).
         // Neither does a call confirmation (incoming call, screen off): it would come back already armed.
-        val lifecycleOwner = LocalLifecycleOwner.current
         val transferDone by rememberUpdatedState(onTransferDone)
         // Counted up on every ON_STOP: a PIN check that started before it never opens the admin area (see
         // pinCheckMayOpenAdmin). A stopped activity does not recompose, so the PIN pad and its check outlive the
@@ -317,7 +330,10 @@ fun AppRoot(
                         onDialPad = { screen = Screen.DialPad },
                         onApps = { screen = Screen.Apps },
                         onLaunchApp = onLaunchApp,
-                        onAdminGesture = { screen = Screen.Pin },
+                        // Read at the press, so a switch changed in the admin area applies at once.
+                        onAdminGesture = {
+                            screen = if (pinNeeded(pinChecker::pinAsked)) Screen.Pin else Screen.Admin
+                        },
                         clockTick = clock.tick,
                         missedCallers = marks.keys,
                         missedContacts = marks.size,

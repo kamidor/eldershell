@@ -243,4 +243,6 @@ fun eventLabel(kind: EventKind): Int = when (kind) {
     EventKind.UPDATE_INSTALLED -> R.string.event_update_installed
     EventKind.UPDATE_FAILED -> R.string.event_update_failed
     EventKind.UPDATE_BAD_VERSION -> R.string.event_update_bad_version
+    EventKind.PIN_PROMPT_OFF -> R.string.event_pin_prompt_off
+    EventKind.PIN_PROMPT_ON -> R.string.event_pin_prompt_on
 }

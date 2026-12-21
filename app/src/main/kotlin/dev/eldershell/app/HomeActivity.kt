@@ -99,10 +99,11 @@ class HomeActivity : ComponentActivity() {
     // The owner-changed broadcast, while the activity is started.
     private var ownerReceiver: BroadcastReceiver? = null
 
-    // Export / import through the system file picker; the outcome is shown in the admin area after the PIN.
+    // Export / import through the system file picker; the outcome is shown in the admin area after the PIN (if asked).
     private var settingsTransfer by mutableStateOf<SettingsTransferState?>(null)
 
-    // The picked document waits there, unopened, until the PIN was entered again; in memory only.
+    // The picked document waits there, unopened, until the PIN was entered again (or the prompt is off); in memory
+    // only.
     private val transfers by lazy {
         val context = applicationContext
         SettingsTransferController<Uri>(

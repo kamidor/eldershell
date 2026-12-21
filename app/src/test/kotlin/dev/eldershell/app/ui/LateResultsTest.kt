@@ -29,4 +29,11 @@ class LateResultsTest {
             assertFalse(it.key, pinCheckMayOpenAdmin(it, started = true, sessionAtStart = 0, sessionNow = 0))
         }
     }
+
+    @Test
+    fun thePinIsNeededUnlessThePromptIsSwitchedOff_andWhenTheSwitchCannotBeRead() {
+        assertTrue(pinNeeded { true })
+        assertFalse(pinNeeded { false })
+        assertTrue(pinNeeded { throw IllegalStateException("unreadable") })
+    }
 }

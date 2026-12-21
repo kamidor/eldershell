@@ -792,8 +792,13 @@ class AppRootTest {
             R.string.admin_section_volume,
             R.string.admin_section_config,
             R.string.admin_section_diagnostics,
+            R.string.admin_section_release,
         ).map { rule.onNodeWithText(str(it)).fetchSemanticsNode().positionInRoot.y }
         assertEquals(sections.sorted(), sections)
+        // "Remove Device Owner" is the last control of the list, under its own heading.
+        val release = rule.onNodeWithText(str(R.string.admin_release)).fetchSemanticsNode().positionInRoot.y
+        val events = rule.onNodeWithTag("eventsRow").fetchSemanticsNode().positionInRoot.y
+        assertTrue(sections.last() < release && events < release)
         assertEquals(0, backend.mainThreadCalls)
     }
 
@@ -2197,6 +2202,108 @@ class AppRootTest {
         rule.waitUntil(5_000) { transfer == dev.eldershell.app.ui.SettingsTransferState.Working }
         rule.runOnUiThread { backDispatcher!!.onBackPressed() }
         rule.waitUntil(5_000) { transfer == null }
+    }
+
+    /** The admin area as it opens with the PIN prompt switched off: no PIN screen. */
+    private fun openAdminWithoutPin() {
+        openPin()
+        waitFor(str(R.string.admin_section_device))
+        rule.onAllNodesWithText(str(R.string.pin_title)).assertCountEquals(0)
+    }
+
+    @Test
+    fun withThePromptOffALongPressOpensTheAdminAreaDirectly() {
+        assertTrue(pinChecker.setPinAsked(false))
+        show()
+        openAdminWithoutPin()
+        rule.onNodeWithTag("setting:askPin").performScrollTo().assertIsOff()
+        rule.onNodeWithTag("changePin").performScrollTo().assertIsNotEnabled()
+        // Leaving and coming back still needs no PIN.
+        backArrow().performClick()
+        waitFor("Anna Beispiel")
+        openAdminWithoutPin()
+    }
+
+    @Test
+    fun withThePromptOffAPickedDocumentStartsWithoutThePin() {
+        onTransferStart = { transfer = importReady() }
+        assertTrue(pinChecker.setPinAsked(false))
+        show()
+        transfer = pending()
+        waitForTag("importConfirm")
+        rule.onAllNodesWithText(str(R.string.pin_ok)).assertCountEquals(0)
+        rule.waitForIdle()
+        assertEquals(1, transferStarts)
+        // Leaving the admin area still drops it.
+        pressBack()
+        rule.waitUntil(5_000) { transfer == null }
+        assertTrue(backend.imported.isEmpty())
+    }
+
+    @Test
+    fun withThePromptOffReleaseGoesStraightToTheConfirmation() {
+        assertTrue(pinChecker.setPinAsked(false))
+        show()
+        openAdminWithoutPin()
+        rule.onNodeWithText(str(R.string.admin_release)).performScrollTo().performClick()
+        rule.onNodeWithText(str(R.string.admin_release_do)).assertIsDisplayed()
+        rule.onAllNodesWithText(str(R.string.admin_release_pin_title)).assertCountEquals(0)
+        assertEquals(0, backend.released)
+        rule.onNodeWithText(str(R.string.admin_release_do)).performClick()
+        waitFor(str(R.string.admin_release_done))
+        assertEquals(1, backend.released)
+    }
+
+    @Test
+    fun switchingThePromptOffAsksFirst_andSwitchedOnAgainThePinIsAsked() {
+        show()
+        openAdmin()
+        rule.onNodeWithTag("setting:askPin").performScrollTo().assertIsOn().performClick()
+        rule.onNodeWithText(str(R.string.admin_pin_prompt_off_confirm)).assertIsDisplayed()
+        rule.onNodeWithTag("cancelChange").performClick()
+        rule.onNodeWithTag("setting:askPin").assertIsOn()
+        assertTrue(pinChecker.pinAsked())
+
+        rule.onNodeWithTag("setting:askPin").performScrollTo().performClick()
+        rule.onNodeWithTag("confirmChange").performClick()
+        rule.waitUntil(5_000) { !pinChecker.pinAsked() }
+        rule.onNodeWithTag("setting:askPin").performScrollTo().assertIsOff()
+        rule.onNodeWithTag("changePin").performScrollTo().assertIsNotEnabled()
+        backArrow().performClick()
+        openAdminWithoutPin()
+
+        // Switching it on again needs no confirmation.
+        rule.onNodeWithTag("setting:askPin").performScrollTo().performClick()
+        rule.waitUntil(5_000) { pinChecker.pinAsked() }
+        rule.onAllNodesWithTag("confirmChange").assertCountEquals(0)
+        rule.onNodeWithTag("setting:askPin").performScrollTo().assertIsOn()
+        rule.onNodeWithTag("changePin").performScrollTo().assertIsEnabled()
+        backArrow().performClick()
+        openPin()
+        rule.onNodeWithText(str(R.string.pin_title)).assertIsDisplayed()
+        typePin("4711")
+        waitFor(str(R.string.admin_section_device))
+    }
+
+    @Test
+    fun aPromptSwitchThatCannotBeStoredChangesNothingAndSaysSo() {
+        pinChecker = PinChecker(
+            credentials = object : dev.eldershell.app.admin.PinCredentials {
+                override fun matches(pin: String) = pin == "4711"
+                override fun change(pin: String) = false
+                override fun setPinAsked(asked: Boolean) = false
+            },
+            clock = { pinTime },
+        )
+        show()
+        openAdmin()
+        rule.onNodeWithTag("setting:askPin").performScrollTo().performClick()
+        rule.onNodeWithTag("confirmChange").performClick()
+        waitForTag("settingsFailed")
+        rule.onNodeWithTag("setting:askPin").performScrollTo().assertIsOn()
+        backArrow().performClick()
+        openPin()
+        rule.onNodeWithText(str(R.string.pin_title)).assertIsDisplayed()
     }
 
     /** A PIN check that blocks (like the real hashing) until [gate] opens; checks run on a background dispatcher. */

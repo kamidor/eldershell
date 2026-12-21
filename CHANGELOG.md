@@ -2,6 +2,11 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
+## Unreleased
+
+- The admin PIN prompt can be switched off per phone ("Configuration" > "Ask for PIN"); it is on by default.
+- "Remove Device Owner" moved to the end of the admin area, under "Danger zone".
+
 ## 0.2.3 (5) - 2026-12-21
 
 - The update setting is called "Channel", with the values Stable and Beta.

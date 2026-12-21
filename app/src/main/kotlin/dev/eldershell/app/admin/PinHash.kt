@@ -93,13 +93,20 @@ fun newPinProblem(pin: String, repeated: String): NewPinProblem? =
     newPinProblem(pin) ?: if (pin != repeated) NewPinProblem.MISMATCH else null
 
 /**
- * Where the admin PIN lives. Both calls may block (hashing, storage): call them off the main thread. Must not throw.
+ * Where the admin PIN lives. [matches], [change] and [setPinAsked] may block (hashing, storage): call them off the
+ * main thread. Must not throw.
  */
 interface PinCredentials {
     fun matches(pin: String): Boolean
 
     /** Replaces the changeable PIN; [pin] already passed [newPinProblem]. False if it could not be stored. */
     fun change(pin: String): Boolean
+
+    /** Whether the admin area asks for the PIN; true when unknown. Cheap enough for the main thread. */
+    fun pinAsked(): Boolean = true
+
+    /** Switches the PIN prompt on or off. False if it could not be stored; then nothing changed. */
+    fun setPinAsked(asked: Boolean): Boolean = false
 }
 
 /**
@@ -115,6 +122,17 @@ class InMemoryPinCredentials(private val master: String) : PinCredentials {
     @Synchronized
     override fun change(pin: String): Boolean {
         changed = pin
+        return true
+    }
+
+    private var asked = true
+
+    @Synchronized
+    override fun pinAsked() = asked
+
+    @Synchronized
+    override fun setPinAsked(asked: Boolean): Boolean {
+        this.asked = asked
         return true
     }
 }

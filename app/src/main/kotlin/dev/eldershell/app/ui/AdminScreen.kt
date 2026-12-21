@@ -228,6 +228,9 @@ fun AdminScreen(
     var clearOutcome by remember { mutableStateOf<ClearOutcome?>(null) }
     var changingPin by remember { mutableStateOf(false) }
     var pinChange by remember { mutableStateOf<PinChecker.ChangeResult?>(null) }
+    // The PIN prompt switch as stored; switching it off waits for [confirmPinOff].
+    var pinAsked by remember { mutableStateOf(pinNeeded(pinChecker::pinAsked)) }
+    var confirmPinOff by remember { mutableStateOf(false) }
     var editingFloor by remember { mutableStateOf<FloorEdit?>(null) }
     var pendingChange by remember { mutableStateOf<PendingChange?>(null) }
     var settingsFailed by remember { mutableStateOf(false) }
@@ -361,6 +364,15 @@ fun AdminScreen(
             telegramTest = null
             loadSnapshot()
             reloadSoon()
+        }
+    }
+
+    /** Stores the PIN prompt switch off the main thread, then shows what is stored. */
+    fun storePinAsked(asked: Boolean) {
+        act {
+            val ok = withContext(Dispatchers.IO + NonCancellable) { pinChecker.setPinAsked(asked) }
+            settingsFailed = !ok
+            pinAsked = pinNeeded(pinChecker::pinAsked)
         }
     }
 
@@ -605,11 +617,6 @@ fun AdminScreen(
                                 if (ok && snap.maintenanceRemainingMillis > 0) reloadSoon()
                             }
                         },
-                        onRelease = {
-                            releaseMessage = null
-                            releaseSession = foregroundSession.get()
-                            step = ReleaseStep.AskPin
-                        },
                         onManagedChange = { key, managed, confirmText ->
                             changeSettings(snap.settings, confirmText) { s ->
                                 s.copy(
@@ -653,6 +660,8 @@ fun AdminScreen(
                         settings = snap.settings,
                         enabled = !busy,
                         onChangePin = { pinChange = null; changingPin = true },
+                        pinAsked = pinAsked,
+                        onPinAsked = { on -> if (on) storePinAsked(true) else confirmPinOff = true },
                         onConfirmCall = { on ->
                             changeSettings(snap.settings, confirmCallOff) { it.copy(confirmBeforeCall = on) }
                         },
@@ -672,7 +681,8 @@ fun AdminScreen(
                             changeSettings(snap.settings, null) { it.copy(returnHomeAfterCall = on) }
                         },
                         onEditLowBattery = { editingFloor = FloorEdit.LOW_BATTERY },
-                        // The picker leaves the app (which closes this screen); the outcome comes back after the PIN.
+                        // The picker leaves the app (which closes this screen); the outcome comes back after the PIN
+                        // (if asked).
                         onExport = { importOutcome = null; pickerFailed = !onExportSettings() },
                         onImport = { importOutcome = null; pickerFailed = !onImportSettings() },
                     )
@@ -765,6 +775,15 @@ fun AdminScreen(
                         clearOutcome = null
                         showEvents = true
                     })
+                    // At the very end, away from the everyday controls.
+                    if (snap.deviceOwner) {
+                        ReleaseSection(busy) {
+                            releaseMessage = null
+                            releaseSession = foregroundSession.get()
+                            // With the PIN prompt off, the confirmation alone guards it.
+                            step = if (pinNeeded(pinChecker::pinAsked)) ReleaseStep.AskPin else ReleaseStep.Confirm
+                        }
+                    }
                     Spacer(Modifier.height(24.dp))
                 }
             }
@@ -883,6 +902,16 @@ fun AdminScreen(
                         updateNowRun.set(job)
                     },
                     onDismiss = { updateNowFor = null },
+                )
+            }
+            if (confirmPinOff) {
+                ConfirmChangeDialog(
+                    text = stringResource(R.string.admin_pin_prompt_off_confirm),
+                    onConfirm = {
+                        confirmPinOff = false
+                        storePinAsked(false)
+                    },
+                    onDismiss = { confirmPinOff = false },
                 )
             }
             pendingChange?.let { pending ->
@@ -1195,7 +1224,6 @@ private fun DeviceSection(
     busy: Boolean,
     onEndEscape: () -> Unit,
     onToggleMaintenance: () -> Unit,
-    onRelease: () -> Unit,
     onManagedChange: (key: String, managed: Boolean, confirmText: String) -> Unit,
 ) {
     SectionHeader(stringResource(R.string.admin_section_device))
@@ -1269,17 +1297,20 @@ private fun DeviceSection(
     policyRows.filter { expanded || it.second == Indicator.DRIFT }.forEach { (item, indicator) ->
         PolicyRow(item, indicator, busy, onManagedChange)
     }
+}
 
-    if (snap.deviceOwner) {
-        OutlinedButton(
-            onClick = onRelease,
-            enabled = !busy,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = BadRed),
-            border = BorderStroke(1.dp, if (busy) MaterialTheme.colorScheme.outlineVariant else BadRed),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 48.dp),
-        ) {
-            Text(stringResource(R.string.admin_release))
-        }
+/** "Remove Device Owner", under a heading of its own at the end of the list. */
+@Composable
+private fun ReleaseSection(busy: Boolean, onRelease: () -> Unit) {
+    SectionHeader(stringResource(R.string.admin_section_release))
+    OutlinedButton(
+        onClick = onRelease,
+        enabled = !busy,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = BadRed),
+        border = BorderStroke(1.dp, if (busy) MaterialTheme.colorScheme.outlineVariant else BadRed),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 48.dp),
+    ) {
+        Text(stringResource(R.string.admin_release))
     }
 }
 
@@ -1690,6 +1721,8 @@ private fun ConfigSection(
     settings: DeviceSettings,
     enabled: Boolean,
     onChangePin: () -> Unit,
+    pinAsked: Boolean,
+    onPinAsked: (Boolean) -> Unit,
     onConfirmCall: (Boolean) -> Unit,
     onMissedCalls: (Boolean) -> Unit,
     onSignalMarker: (Boolean) -> Unit,
@@ -1701,12 +1734,23 @@ private fun ConfigSection(
     onImport: () -> Unit,
 ) {
     SectionHeader(stringResource(R.string.admin_section_config))
+    // Without the prompt a changed PIN would not be asked; it can be changed again once the prompt is on.
     NavigationRow(
         headline = stringResource(R.string.admin_pin_change),
         icon = Icons.Filled.Lock,
-        enabled = enabled,
+        enabled = enabled && pinAsked,
         onClick = onChangePin,
         supporting = stringResource(R.string.admin_pin_change_hint),
+        modifier = Modifier.testTag("changePin"),
+    )
+    // Not part of the exported settings: the PIN and its prompt belong to this phone.
+    SwitchRow(
+        headline = stringResource(R.string.admin_pin_prompt),
+        checked = pinAsked,
+        supporting = stringResource(if (pinAsked) R.string.admin_pin_prompt_on else R.string.admin_pin_prompt_off),
+        enabled = enabled,
+        onToggle = { onPinAsked(!pinAsked) },
+        modifier = Modifier.testTag("setting:askPin"),
     )
     // Settings of this phone: they stay when the app is updated (and when Device Owner is removed).
     val d = DeviceSettings.DEFAULTS

@@ -49,6 +49,7 @@
     <string name="admin_section_volume">Volume</string>
     <string name="admin_section_config">Configuration</string>
     <string name="admin_section_diagnostics">Diagnostics</string>
+    <string name="admin_section_release">Danger zone</string>
 
     <!-- Status indicators: always shown as text next to the coloured icon -->
     <string name="status_ok">OK</string>
@@ -183,6 +184,10 @@
     <string name="admin_pin_rule_mismatch">The two entries were different. Please enter the new PIN again.</string>
     <string name="admin_pin_changed">PIN changed. The built-in PIN keeps working as a fallback PIN.</string>
     <string name="admin_pin_not_stored">The new PIN could not be saved. The previous PIN still applies.</string>
+    <string name="admin_pin_prompt">Ask for PIN</string>
+    <string name="admin_pin_prompt_on">Holding the clock for 3 seconds asks for the PIN before this area opens.</string>
+    <string name="admin_pin_prompt_off">Off: holding the clock for 3 seconds opens this area without a PIN. When switched on again, the PIN set last applies, and the built-in PIN as always.</string>
+    <string name="admin_pin_prompt_off_confirm">Holding the clock for 3 seconds will then open this area without a PIN, for anyone who holds it. Switch off anyway?</string>
 
     <!-- Configuration (compile-time constants) -->
     <string name="admin_config_fixed_title">Fixed values</string>
@@ -383,6 +388,8 @@
     <string name="event_update_installed">Update installed</string>
     <string name="event_update_failed">Update failed</string>
     <string name="event_update_bad_version">Update marked as faulty</string>
+    <string name="event_pin_prompt_off">PIN prompt switched off</string>
+    <string name="event_pin_prompt_on">PIN prompt switched on</string>
 
     <!-- Device Owner release -->
     <string name="admin_release">Remove Device Owner</string>

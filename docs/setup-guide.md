@@ -249,9 +249,9 @@ Choose a screen lock the person can manage. No lock at all ("None") carries a sm
 ### Step 13: Export the settings as a backup
 
 Admin area > Configuration > "Export settings". The file picker opens and the admin area closes; choose a place that
-survives a reset of the phone (a cloud drive, or copy the file to the computer), then enter the PIN again. *You
-should see:* "Settings exported." The file holds only the per-device settings: no PIN, contacts, extra apps, tile
-order, Telegram bot token or chat ID. "Import settings" reads it back on this or another phone
+survives a reset of the phone (a cloud drive, or copy the file to the computer), then enter the PIN again if
+asked. *You should see:* "Settings exported." The file holds only the per-device settings: no PIN, contacts,
+extra apps, tile order, Telegram bot token or chat ID. "Import settings" reads it back on this or another phone
 ([Export and import](administration.md#export-and-import)).
 
 ### Step 14: Final checklist
@@ -361,11 +361,11 @@ home screen, so the phone stays usable. Open "Home screen" again; once the crash
 "Events"), tap **"Turn restrictions back on"** in the admin area. Tested on the emulator only
 ([Crash-loop escape](device-owner.md#crash-loop-escape)).
 
-**Giving the phone back to normal:** admin area > Device and restrictions > **"Remove Device Owner"**, "Enter PIN
-again", confirm with "Remove now". *You should see:* "Device Owner was removed." All restrictions, the fixed home
-screen and the uninstall blocks are gone. The phone may ask which home app to use (on the emulator it did not, and
-"Home screen" stayed); choose another in Settings (search "default apps", then "Home app"), or uninstall "Home
-screen". What stays:
+**Giving the phone back to normal:** admin area > Danger zone > **"Remove Device Owner"**, "Enter PIN
+again" if asked, confirm with "Remove now". *You should see:* "Device Owner was removed." All restrictions, the
+fixed home screen and the uninstall blocks are gone. The phone may ask which home app to use (on the emulator it
+did not, and "Home screen" stayed); choose another in Settings (search "default apps", then "Home app"), or uninstall
+"Home screen". What stays:
 
 - The changed PIN and the per-device settings, as long as the app is installed.
 - **Telegram reports go on without Device Owner.** To end them, switch off "Send reports via Telegram" and use

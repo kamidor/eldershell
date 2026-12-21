@@ -48,6 +48,24 @@ class StoredPinCredentials(
         false
     }
 
+    /**
+     * Only the exact "off" marker switches the PIN prompt off: a missing, other or unreadable entry asks. The
+     * "policy" file is read on the main thread at process start (the crash guard in `Application.onCreate`, the core
+     * policy in `HomeActivity.onCreate`), so this read is a lookup in memory. It never writes: an entry of the wrong
+     * type throws into the fallback instead of being removed.
+     */
+    override fun pinAsked(): Boolean = safely("read prompt", true) { store.getStringOrThrow(ASK_KEY) != ASK_OFF }
+
+    /** Stores the prompt switch; a failed write is undone as in [change], so the prompt stays as it was. */
+    override fun setPinAsked(asked: Boolean): Boolean = safely("store prompt", false) {
+        val previous = store.getString(ASK_KEY)
+        val written = if (asked) store.remove(ASK_KEY) else store.putString(ASK_KEY, ASK_OFF)
+        if (written) return@safely true
+        val undone = if (previous == null) store.remove(ASK_KEY) else store.putString(ASK_KEY, previous)
+        logWarning("admin pin: prompt not stored, undone${if (undone) "" else " (undo not committed)"}")
+        false
+    }
+
     // The exception's message cannot hold the PIN: it is never part of what the store or the hash function report.
     private inline fun <T> safely(what: String, fallback: T, block: () -> T): T = try {
         block()
@@ -59,6 +77,10 @@ class StoredPinCredentials(
     companion object {
         /** Lives in the device-protected "policy" store next to the policy state, so it is readable before unlock. */
         const val KEY = "admin_pin_hash"
+
+        /** Whether the PIN prompt is off; per phone, not part of the exported settings. */
+        const val ASK_KEY = "admin_pin_prompt"
+        const val ASK_OFF = "off"
     }
 }
 

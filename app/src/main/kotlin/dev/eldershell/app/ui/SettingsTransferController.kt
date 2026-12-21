@@ -9,9 +9,10 @@ import kotlinx.coroutines.withContext
 
 /**
  * The life of one export or import through the file picker, for the activity. A picked document [D] waits unopened
- * as [SettingsTransferState.Pending] until [start] (called after the PIN, for that very request); then [run] writes
- * or reads it on [io] and the outcome is published. [drop] forgets the document, cancels a running transfer and
- * makes a completion that is still to come a stale one: only the current request ever publishes a state.
+ * as [SettingsTransferState.Pending] until [start] (called after the PIN or with the prompt off, for that very
+ * request); then [run] writes or reads it on [io] and the outcome is published. [drop] forgets the document, cancels
+ * a running transfer and makes a completion that is still to come a stale one: only the current request ever
+ * publishes a state.
  *
  * Main thread only (all calls and [onState]); [run] blocks and never runs there. Cancelling is cooperative: a write
  * or read already in progress finishes, only its result is discarded.

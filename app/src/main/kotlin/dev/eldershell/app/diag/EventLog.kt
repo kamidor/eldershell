@@ -48,6 +48,8 @@ enum class EventKind {
     UPDATE_INSTALLED,
     UPDATE_FAILED,
     UPDATE_BAD_VERSION,
+    PIN_PROMPT_OFF,
+    PIN_PROMPT_ON,
 }
 
 /**
