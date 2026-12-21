@@ -116,6 +116,8 @@ What the checks cover (the script is the reference for the details):
 - reboot, update via `adb install -r`, maintenance mode (start, end, expiry, ended by a reboot), the crash-loop
   escape and a missed call from a saved contact,
 - per-device settings, their export and import, and the device values (the SOS gesture itself is never pressed),
+- the blocks moving between chosen apps on the home page, also in maintenance mode and across a restart, and
+  cleared on the reset to the default and when the Device Owner is removed,
 - the return to the home screen after an answered call, also with the screen off, with a swipe lock screen, and
   with the setting turned off,
 - the self-update from `scripts/UpdateTestServer.java`: an APK signed with another key is refused, "Only over

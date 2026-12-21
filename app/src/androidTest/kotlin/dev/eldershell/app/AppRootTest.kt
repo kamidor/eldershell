@@ -1135,8 +1135,9 @@ class AppRootTest {
         backend.policy = listOf(
             PolicyResult(
                 "uninstall_blocked:org.example.missing",
-                R.string.policy_uninstall_signal,
+                R.string.policy_uninstall_app,
                 PolicyResult.State.INACTIVE,
+                labelArg = "Signal",
             ),
             PolicyResult("restriction:no_wifi", R.string.policy_wifi, PolicyResult.State.INACTIVE),
         )
@@ -1362,8 +1363,9 @@ class AppRootTest {
             PolicyResult("home", R.string.policy_home, PolicyResult.State.FAILED),
             PolicyResult(
                 "uninstall_blocked:org.example.missing",
-                R.string.policy_uninstall_signal,
+                R.string.policy_uninstall_app,
                 PolicyResult.State.INACTIVE,
+                labelArg = "Signal",
             ),
         )
         backend.missing = setOf("org.example.missing")

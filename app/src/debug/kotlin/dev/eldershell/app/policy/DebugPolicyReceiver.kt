@@ -40,8 +40,9 @@ import java.time.ZoneId
  * Guard actions (logged under `ElderShellGuard`): `guard_status`, `guard_start`, `guard_stop`,
  * `guard_fail_foreground` / `guard_fail_foreground_off` (simulate a failing `startForeground`).
  *
- * Marker actions (logged under `ElderShellMarker`): `marker_package --es package <pkg>` makes the Signal marker
- * watch `<pkg>` instead of Signal (e.g. `com.android.shell` for `cmd notification post`), `marker_package_reset`.
+ * Marker actions (logged under `ElderShellMarker`): `marker_package --es package <pkg>` makes the app button marker
+ * watch `<pkg>` instead of the home app (e.g. `com.android.shell` for `cmd notification post`),
+ * `marker_package_reset`.
  *
  * Event log actions (logged under `ElderShellEvents`): `events` takes the log into the archive and prints
  * the archive, oldest first; `events_clear` empties log and archive (like "Clear all events").
@@ -55,7 +56,7 @@ import java.time.ZoneId
  * denied=<b> records=<b>`. `enforce_timing` logs how long the parts of the app-start enforce take.
  *
  * Per-device settings (logged under `ElderShellPolicy`), written through the admin backend like a change in the admin
- * area, with the same follow-up (enforce, guard check, Signal listener, update job):
+ * area, with the same follow-up (enforce, guard check, marker listener, update job):
  * `settings_set --es key <key> --es value <value>` (codec text form, e.g. `managed.no_add_user` `false`; an empty
  * value resets the key), `settings_reset` (all known keys to their defaults), `settings_show`.
  * Export and import without the file picker, through the same text, parser and document code as the admin area, on
@@ -65,7 +66,8 @@ import java.time.ZoneId
  * adjusted=[...] unknown=[...]` or `settings_import: refused <REASON> <detail>` or `settings_import: unreadable`;
  * with `--ez apply true` an accepted file is then applied like the admin area's confirmation (one write recorded as
  * `import`, one enforce): `settings_import: applied result=<DONE|CHANGED_MEANWHILE|FAILED> settings=[...]`.
- * `uninstall_blocked_list` prints every package whose uninstall is blocked, as the release's sweep reads it.
+ * `uninstall_blocked_list` prints every package whose uninstall is blocked, as the release's sweep reads it (also
+ * without Device Owner), after `user_control_disabled_list: [...]` (force stop and clear data blocked).
  * `admin_status` prints what the admin screen derives from its snapshot: `admin_row: <id> <Indicator>` per policy
  * row and `admin_device_value: <id> <Indicator>` per device value, then `admin_status: drift=<n> [<area>:<key>, ...]`
  * (the status card's deviations). `device_values` prints `device_value: <id> <STATE> actual=<text,...>
@@ -159,17 +161,30 @@ class DebugPolicyReceiver : BroadcastReceiver() {
                 return
             }
             "uninstall_blocked_list" -> {
+                val dpm = context.getSystemService(DevicePolicyManager::class.java)
+                val admin = ComponentName(context, AdminReceiver::class.java)
+                // Once Device Owner is gone the app is no admin: the query then runs without one (any caller may).
+                val asAdmin = try {
+                    if (dpm.isAdminActive(admin)) admin else null
+                } catch (e: Exception) {
+                    null
+                }
                 val line = try {
-                    val dpm = context.getSystemService(DevicePolicyManager::class.java)
-                    val admin = ComponentName(context, AdminReceiver::class.java)
                     context.packageManager.getInstalledApplications(
                         android.content.pm.PackageManager.ApplicationInfoFlags.of(
                             android.content.pm.PackageManager.MATCH_UNINSTALLED_PACKAGES.toLong(),
                         ),
-                    ).map { it.packageName }.filter { dpm.isUninstallBlocked(admin, it) }.sorted().toString()
+                    ).map { it.packageName }.filter { dpm.isUninstallBlocked(asAdmin, it) }.sorted().toString()
                 } catch (e: Exception) {
                     "failed: $e"
                 }
+                // Force stop and clear data: only the Device Owner can read the list.
+                val userControl = try {
+                    dpm.getUserControlDisabledPackages(admin).sorted().toString()
+                } catch (e: Exception) {
+                    "failed: $e"
+                }
+                Log.i(TAG, "user_control_disabled_list: $userControl")
                 Log.i(TAG, "uninstall_blocked_list: $line")
                 return
             }
@@ -269,10 +284,8 @@ class DebugPolicyReceiver : BroadcastReceiver() {
         )
         for (r in results) {
             val managed = if (r.managed) "" else " managed=false"
-            Log.i(
-                TAG,
-                "$action: ${r.id} ${r.state} \"${context.getString(r.labelRes)}\"$managed",
-            )
+            val label = r.labelArg?.let { context.getString(r.labelRes, it) } ?: context.getString(r.labelRes)
+            Log.i(TAG, "$action: ${r.id} ${r.state} \"$label\"$managed")
         }
     }
 

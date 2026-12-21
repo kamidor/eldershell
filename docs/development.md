@@ -59,7 +59,7 @@ nix develop -c scripts/provision.sh [--dry-run] [--allow-test-only] [--no-device
 nix develop -c scripts/provision.sh --owner-only [--allow-owner-only-on-phone] [--allow-test-only] [--yes] <apk> [serial]
 ```
 
-What it does, in order: install the APK, `dpm set-device-owner`, notification access for the Signal marker, the two
+What it does, in order: install the APK, `dpm set-device-owner`, notification access for the app button marker, the two
 grants for the device values (`WRITE_SECURE_SETTINGS` and the `WRITE_SETTINGS` app op), start the app, and print
 notes on the manual steps. If the app is already Device Owner, it is only updated. A failed notification access or
 grant only prints a warning with the command to run by hand (on HyperOS the grants need "USB debugging (Security
@@ -143,7 +143,7 @@ folder; the code and its comments are the reference for how each part works.
 | `admin/` | admin area logic and the admin PIN |
 | `ui/` | Compose screens |
 | `contacts/`, `call/` | contacts and their photos, placing a call |
-| `markers/`, `apps/` | missed-call and Signal markers, the Apps page |
+| `markers/`, `apps/` | missed-call and app button markers, the Apps page |
 | `update/` | self-update: release lookup, APK check, install, update job, automatic end of the escape |
 | `report/` | Telegram status reports and their jobs |
 | `diag/` | event log and its archive |

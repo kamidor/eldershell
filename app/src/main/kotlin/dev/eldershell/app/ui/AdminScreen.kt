@@ -252,6 +252,7 @@ fun AdminScreen(
     var telegramTest by remember { mutableStateOf<TelegramTestOutcome?>(null) }
     var telegramChangeFailed by remember { mutableStateOf<TelegramChange?>(null) }
     var editingFontScale by remember { mutableStateOf(false) }
+    var editingHomeApp by remember { mutableStateOf(false) }
     // The running "Update now", cancelled on ON_STOP directly: a stopped activity may not recompose, so closing the
     // admin area by state alone could leave it running until the activity starts again.
     val updateNowRun = remember { AtomicReference<Job?>(null) }
@@ -671,6 +672,7 @@ fun AdminScreen(
                         onSignalMarker = { on ->
                             changeSettings(snap.settings, null) { it.copy(showSignalMarker = on) }
                         },
+                        onEditHomeApp = { editingHomeApp = true },
                         onContactPhotos = { on ->
                             changeSettings(snap.settings, null) { it.copy(showContactPhotos = on) }
                         },
@@ -814,6 +816,17 @@ fun AdminScreen(
                     settings = snap.settings,
                     onDone = { updateEdit = null },
                     onChange = { text, change -> changeSettings(snap.settings, text, change) },
+                )
+            }
+            if (editingHomeApp && snap != null) {
+                HomeAppDialog(
+                    settings = snap.settings,
+                    load = { withContext(Dispatchers.IO) { backend.homeAppChoices() } },
+                    onPick = { pkg, name ->
+                        editingHomeApp = false
+                        changeSettings(snap.settings, null) { it.copy(homeAppPackage = pkg, homeAppName = name) }
+                    },
+                    onDismiss = { editingHomeApp = false },
                 )
             }
             if (editingFontScale && snap != null) {
@@ -1376,7 +1389,8 @@ private fun EscapeBanner(busy: Boolean, onEndEscape: () -> Unit) {
 
 /** The row label. */
 @Composable
-private fun policyLabel(item: PolicyResult): String = stringResource(item.labelRes)
+private fun policyLabel(item: PolicyResult): String =
+    item.labelArg?.let { stringResource(item.labelRes, it) } ?: stringResource(item.labelRes)
 
 /**
  * One policy item. A restriction has a "managed" switch at the end: off, the app lifts it on this phone and keeps it
@@ -1726,6 +1740,7 @@ private fun ConfigSection(
     onConfirmCall: (Boolean) -> Unit,
     onMissedCalls: (Boolean) -> Unit,
     onSignalMarker: (Boolean) -> Unit,
+    onEditHomeApp: () -> Unit,
     onContactPhotos: (Boolean) -> Unit,
     onHideSim: (Boolean) -> Unit,
     onReturnHome: (Boolean) -> Unit,
@@ -1769,6 +1784,13 @@ private fun ConfigSection(
         enabled = enabled,
         onToggle = { onMissedCalls(!settings.showMissedCalls) },
         modifier = Modifier.testTag("setting:missedCalls"),
+    )
+    ValueRow(
+        headline = stringResource(R.string.admin_home_app),
+        value = homeAppText(settings),
+        enabled = enabled,
+        onClick = onEditHomeApp,
+        modifier = Modifier.testTag("setting:homeApp"),
     )
     SwitchRow(
         headline = stringResource(R.string.admin_config_signal_marker),
@@ -1855,7 +1877,6 @@ private fun ConfigSection(
             Config.MISSED_CALL_MARKER_HOURS,
         ),
     )
-    InfoRow(stringResource(R.string.admin_config_home_button), describe(Config.HOME_APP_BUTTON))
     InfoRow(
         stringResource(R.string.admin_config_app_buttons),
         Config.APP_BUTTONS

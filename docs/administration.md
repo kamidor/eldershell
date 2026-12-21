@@ -17,10 +17,11 @@ missing Device Owner appear as a notice, not as a deviation. Below the card are 
 - **Device and restrictions:** Device Owner yes/no, each restriction with expected and actual state and a "managed"
   switch and "Maintenance mode" with the remaining time.
 - **Apps:** "Manage apps" and shortcuts to the Play Store, Settings, the Phone and Contacts apps and the notification
-  access list (for the Signal marker).
+  access list (for the app button marker).
 - **Volume:** the volume guard's state, the minimum volumes, "Protect call volume", "Restart volume guard".
-- **Configuration:** "Change PIN", "Ask for PIN", the switches listed under Per-device settings, the "Please charge"
-  threshold, "Export settings", "Import settings", and "Fixed values" that only a new app version changes.
+- **Configuration:** "Change PIN", "Ask for PIN", "App on the home page", the switches listed under Per-device
+  settings, the "Please charge" threshold, "Export settings", "Import settings", and "Fixed values" that only a new
+  app version changes.
 - **Device values:** the system settings the app keeps (see [Device values](#device-values)).
 - **Updates:** source, version, channel, waiting time, installation time, "Only over Wi-Fi", "Check for updates now"
   and "Update now" (see [Updates](updates.md#updates)). Without an update source, "Only over Wi-Fi" is in "Reports".
@@ -34,9 +35,14 @@ A restriction that differs from its expected value is marked red as "Deviation";
 show as "paused". The apps protected from uninstall, force stop and clear data are under "Fixed values" without a
 switch; an imported settings file can still change that list, although the screen calls the group "Built in".
 
-**Manage apps** lists every launchable app except this app and Signal, with a switch and a search field. An app
-switched on goes to the end of the Apps page at once. Selected apps that are no longer installed stay in the list so
-they can be removed.
+**Manage apps** lists the launchable apps with a switch and a search field. This app is left out, and so is the app
+on the home page unless it is already switched on. An app switched on goes to the end of the Apps page at once.
+Selected apps that are no longer installed stay in the list so they can be removed.
+
+**App on the home page** picks the app of the home page's app button from the launchable apps; Signal is the default.
+The button shows the app's own name, or the name stored when it was chosen if the app is missing (then the button is
+greyed out). The marker and the default block of uninstall, force stop and clear data follow the chosen app. The
+marker rule is tested with Signal only.
 
 After leaving the area, or if the app goes to the background during a PIN check, the PIN is asked again (if the
 prompt is on). Contacts are edited in the system's Contacts app ("Open Contacts app"); the app reloads them when it
@@ -62,7 +68,8 @@ in `Config.kt`.
 | Minimum ringtone and notification volume | 30 to 100 %, default 70 % | Volume |
 | Protect call volume | on | Volume |
 | Minimum call volume; volume at call start | 30 to 100 %, default 60 %; at least the minimum, default 80 % | Volume |
-| Ask before calling, mark missed calls, mark the Signal button | on | Configuration |
+| App on the home page | Signal | Configuration |
+| Ask before calling, mark missed calls, mark the app button | on | Configuration |
 | Photos on the contact tiles | off | Configuration |
 | Hide SIM contacts, home screen after a call | on | Configuration |
 | "Please charge" hint below | 10 to 50 %, default 20 % | Configuration |

@@ -11,9 +11,12 @@ import dev.eldershell.app.update.UpdateChannel
  * phone on which the value was not changed. No field has a constructor default: a new field does not compile until
  * [DEFAULTS], [SettingsCodec.decode] and `SettingsCodecTest.everyFieldRoundTripsUnderAKnownKey` handle it.
  *
- * @property uninstallBlockedAdded packages blocked from uninstall, force stop and clear data in addition to
- *   [Config.UNINSTALL_BLOCKED_PACKAGES]; [uninstallBlockedRemoved] are default ones that are not blocked here. The own
- *   package is always blocked, whatever these say.
+ * @property uninstallBlockedAdded packages blocked from uninstall, force stop and clear data in addition to the
+ *   default one, the home app ([homeApp]); [uninstallBlockedRemoved] are default ones that are not blocked here. The
+ *   own package is always blocked, whatever these say.
+ * @property homeAppPackage the app of the home page's app button; empty for the default, [Config.SIGNAL_PACKAGE].
+ * @property homeAppName that app's name when it was chosen, for a button whose app is not installed; empty with the
+ *   default.
  * @property unmanagedRestrictions user restrictions (keys of [Restrictions.USER_RESTRICTIONS]) that the app does not
  *   manage on this device: it lifts them and leaves them lifted.
  */
@@ -55,14 +58,28 @@ data class DeviceSettings(
     val fontScalePercent: Int,
     /** Automatic reports to the Telegram chat (daily and after important events); the credentials stay on the phone. */
     val telegramReportsEnabled: Boolean,
+    val homeAppPackage: String,
+    val homeAppName: String,
 ) {
+    /** The package of the home page's app button: the chosen one or the default. */
+    val homeApp: String get() = homeAppPackage.ifEmpty { Config.SIGNAL_PACKAGE }
+
+    /** Whether the home page's app button opens the default app. */
+    val homeAppIsDefault: Boolean get() = homeAppPackage.isEmpty()
+
     fun isManaged(restriction: String): Boolean = restriction !in unmanagedRestrictions
 
     val updateWindow: NightWindow get() = NightWindow(updateWindowStartHour, updateWindowEndHour)
 
-    /** The configured packages (without the own package): defaults plus additions, minus removals, defaults first. */
-    fun uninstallBlocked(defaults: List<String> = Config.UNINSTALL_BLOCKED_PACKAGES): List<String> =
+    /**
+     * The configured packages (without the own package): defaults plus additions, minus removals, defaults first. The
+     * default is the home app: [Config.UNINSTALL_BLOCKED_PACKAGES] unless another app was chosen.
+     */
+    fun uninstallBlocked(defaults: List<String> = defaultBlocked()): List<String> =
         (defaults + uninstallBlockedAdded.sorted()).distinct().filterNot { it in uninstallBlockedRemoved }
+
+    /** The packages blocked unless removed: the home app (the build's list for the default one). */
+    fun defaultBlocked(): List<String> = if (homeAppIsDefault) Config.UNINSTALL_BLOCKED_PACKAGES else listOf(homeApp)
 
     companion object {
         /** Lowest minimum ring and notification volume that can be set: the phone must stay audible. */
@@ -81,6 +98,9 @@ data class DeviceSettings(
 
         /** The night window lies within 20:00 to 08:00 and is 1 to 8 hours long. */
         const val UPDATE_WINDOW_LONGEST_HOURS = 8
+
+        /** Longest stored name of the home app; a longer one is cut (it is only shown when the app is missing). */
+        const val HOME_APP_NAME_MAX = 50
 
         /** [fontScalePercent] for "the app leaves the font size alone". */
         const val FONT_SCALE_NOT_MANAGED = 0
@@ -128,6 +148,8 @@ data class DeviceSettings(
             keepAutoRotateOff = Config.KEEP_AUTO_ROTATE_OFF,
             fontScalePercent = Config.FONT_SCALE_PERCENT,
             telegramReportsEnabled = Config.TELEGRAM_REPORTS_ENABLED,
+            homeAppPackage = "",
+            homeAppName = "",
         )
 
         /**

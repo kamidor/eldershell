@@ -9,7 +9,7 @@ readonly DEFAULT_PACKAGE="dev.eldershell.app"
 readonly ADMIN_CLASS=".policy.AdminReceiver"
 readonly ADMIN_COMPONENT="$DEFAULT_PACKAGE/$ADMIN_CLASS"
 readonly MAIN_ACTIVITY=".HomeActivity"
-# Notification listener of the Signal marker, in the flattened form Android stores in enabled_notification_listeners.
+# Listener of the app button marker, in the flattened form Android stores in enabled_notification_listeners.
 readonly LISTENER_COMPONENT="$DEFAULT_PACKAGE/$DEFAULT_PACKAGE.markers.SignalNotificationListener"
 
 usage() {
@@ -404,7 +404,7 @@ $owners"
 }
 
 # True if $1, the colon-separated output of `settings get secure enabled_notification_listeners`, contains the
-# Signal marker's listener (long or short class form). Fixed-string comparison only.
+# App button marker's listener (long or short class form). Fixed-string comparison only.
 listener_enabled() {
   local entry entries=()
   IFS=':' read -r -a entries <<<"$(tr -d '\r\n' <<<"$1")"
@@ -416,12 +416,12 @@ listener_enabled() {
   return 1
 }
 
-# Notification access for the Signal marker. An app cannot grant it itself, also not as Device Owner. Idempotent:
+# Notification access for the app button marker. An app cannot grant it itself, also not as Device Owner. Idempotent:
 # an existing grant is left alone. Verified with `settings get secure enabled_notification_listeners`. A failure only
-# warns: without the access just the Signal marker is missing, and the setup must not stop half-way for it.
+# warns: without the access just the app button marker is missing, and the setup must not stop half-way for it.
 allow_notification_listener() {
   local enabled out
-  info "Allowing notification access (Signal marker) ..."
+  info "Allowing notification access (app button marker) ..."
   enabled=$(query shell settings get secure enabled_notification_listeners) || enabled=""
   if [[ $DRY_RUN -eq 0 ]] && listener_enabled "$enabled"; then
     info "Notification access is already allowed."
@@ -511,7 +511,7 @@ developer options. Then run:
 
 warn_listener() {
   printf 'WARNING: %s\n' "$1" >&2
-  printf '%s\n' "The setup continues; only the marker on the Signal button is missing. Allow it by hand:
+  printf '%s\n' "The setup continues; only the marker on the app button is missing. Allow it by hand:
 Settings > Apps > Special app access > Notification access, or in the admin area
 \"Open notification access\"." >&2
 }

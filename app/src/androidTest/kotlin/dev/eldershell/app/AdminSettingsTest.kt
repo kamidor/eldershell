@@ -6,8 +6,10 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -20,6 +22,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.eldershell.app.Config
 import dev.eldershell.app.admin.AdminBackend
 import dev.eldershell.app.admin.AdminSnapshot
 import dev.eldershell.app.admin.PinChecker
@@ -101,6 +104,13 @@ class AdminSettingsTest {
             updates += settings
             return true
         }
+
+        @Volatile var homeApps: List<dev.eldershell.app.apps.InstalledApp>? = listOf(
+            dev.eldershell.app.apps.InstalledApp("com.example.chat", "Chat"),
+            dev.eldershell.app.apps.InstalledApp(Config.SIGNAL_PACKAGE, "Signal"),
+        )
+
+        override fun homeAppChoices() = homeApps
     }
 
     private val backend = Backend()
@@ -602,5 +612,48 @@ class AdminSettingsTest {
         rule.waitUntil(5_000) { transfer == null }
         // Back to normal: the rows work again.
         rule.onNodeWithTag("setting:minRing").performScrollTo().assertIsEnabled()
+    }
+
+    @Test
+    fun theHomeAppIsChosenFromTheListAndSignalIsTheDefaultOnTop() {
+        show()
+        val signal = str(R.string.app_signal)
+        val row = rule.onNodeWithTag("setting:homeApp").performScrollTo()
+        row.assertTextContains(str(R.string.admin_home_app_default, signal))
+        row.performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("homeApp:com.example.chat").fetchSemanticsNodes().isNotEmpty() }
+        // Signal once, as the default on top, chosen; ElderShell's list is the backend's.
+        rule.onNodeWithTag("homeApp:default").assertIsSelected()
+        rule.onAllNodesWithTag("homeApp:${Config.SIGNAL_PACKAGE}").assertCountEquals(0)
+        rule.onNodeWithTag("homeApp:com.example.chat").assertIsNotSelected().performClick()
+        waitForUpdates(1)
+        // No question: the blocks move with the app.
+        assertEquals(0, rule.onAllNodesWithTag("confirmDialog").fetchSemanticsNodes().size)
+        assertEquals("com.example.chat", backend.settings.homeAppPackage)
+        assertEquals("Chat", backend.settings.homeAppName)
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText("Chat (com.example.chat)").fetchSemanticsNodes().isNotEmpty()
+        }
+        // Back to the default.
+        rule.onNodeWithTag("setting:homeApp").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("homeApp:default").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("homeApp:com.example.chat").assertIsSelected()
+        rule.onNodeWithTag("homeApp:default").performClick()
+        waitForUpdates(2)
+        assertEquals(DeviceSettings.DEFAULTS, backend.settings)
+    }
+
+    @Test
+    fun anUnreadableAppListStillOffersTheDefault() {
+        backend.settings = DeviceSettings.DEFAULTS.copy(homeAppPackage = "com.example.chat", homeAppName = "Chat")
+        backend.homeApps = null
+        show()
+        rule.onNodeWithTag("setting:homeApp").performScrollTo().performClick()
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText(str(R.string.manage_apps_load_failed)).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("homeApp:default").performClick()
+        waitForUpdates(1)
+        assertEquals(DeviceSettings.DEFAULTS, backend.settings)
     }
 }

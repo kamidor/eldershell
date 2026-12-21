@@ -16,7 +16,9 @@ import dev.eldershell.app.settings.DeviceSettings
  *   itself and every other runtime permission its manifest requests) is reset to DEFAULT whenever it reads as fixed;
  * - an uninstall block that is not wanted ([uninstallUnwanted], plus every blocked package a sweep finds in
  *   [PolicyApplier.sweepUninstallBlocks] and the release) is lifted. Only a Device Owner can block an uninstall, so
- *   every blocked package is one this app blocked.
+ *   every blocked package is one this app blocked. The default blocks follow the home app
+ *   ([DeviceSettings.defaultBlocked]): an app that is no longer the home app is lifted by the sweep, Signal (the
+ *   default) already by every enforce; user control is set as a whole list, so it follows at once.
  *
  * Without settings ([of] with null: not loaded yet on the main thread) the plan holds only what does not depend on
  * them, and [settingsKnown] is false: restrictions, READ_CALL_LOG, user control and further uninstall blocks are then
@@ -27,7 +29,10 @@ data class PolicyPlan(
     val restrictions: Map<String, Boolean>,
     /** Own package first. */
     val uninstallBlocked: List<String>,
-    /** Packages the app may have blocked (defaults, additions, removals) that must not be blocked now. */
+    /**
+     * Packages the app may have blocked (defaults, the default home app, additions, removals) that must not be blocked
+     * now.
+     */
     val uninstallUnwanted: List<String>,
     /** Null when the settings are not known: the list is not changed then. */
     val userControlDisabled: List<String>?,
@@ -59,9 +64,10 @@ data class PolicyPlan(
     }
 
     /**
-     * The packages the release unblocks: the plan's, the defaults and every blocked one [sweep] finds (so also a
-     * package that was removed from a list since), and whether the sweep ran. If it fails, only the known ones: a
-     * sweep that cannot run must not keep Device Owner for good, so the caller records a warning and goes on.
+     * The packages the release unblocks: the plan's (with the chosen home app), the defaults and every blocked one
+     * [sweep] finds (so also a package that was removed from a list since, or an earlier home app), and whether the
+     * sweep ran. If it fails, only the known ones: a sweep that cannot run must not keep Device Owner for good, so the
+     * caller records a warning and goes on.
      */
     fun releaseUninstallTargets(
         defaults: List<String> = Config.UNINSTALL_BLOCKED_PACKAGES,
@@ -77,12 +83,7 @@ data class PolicyPlan(
     }
 
     companion object {
-        fun of(
-            settings: DeviceSettings?,
-            sdkInt: Int,
-            ownPackage: String,
-            defaults: List<String> = Config.UNINSTALL_BLOCKED_PACKAGES,
-        ): PolicyPlan {
+        fun of(settings: DeviceSettings?, sdkInt: Int, ownPackage: String): PolicyPlan {
             if (settings == null) {
                 return PolicyPlan(
                     restrictions = emptyMap(),
@@ -93,13 +94,17 @@ data class PolicyPlan(
                     permissionsUnwanted = emptyList(),
                 )
             }
+            val defaults = settings.defaultBlocked()
             val configured = settings.uninstallBlocked(defaults)
             val blocked = Restrictions.uninstallBlockedPackages(ownPackage, configured)
             val permissions = Restrictions.selfGrantedPermissions(sdkInt, settings.showMissedCalls)
             return PolicyPlan(
                 restrictions = Restrictions.USER_RESTRICTIONS.associateWith(settings::isManaged),
                 uninstallBlocked = blocked,
-                uninstallUnwanted = (defaults + settings.uninstallBlockedAdded + settings.uninstallBlockedRemoved)
+                uninstallUnwanted = (
+                    defaults + Config.UNINSTALL_BLOCKED_PACKAGES + settings.uninstallBlockedAdded +
+                        settings.uninstallBlockedRemoved
+                    )
                     .distinct().filterNot { it in blocked },
                 userControlDisabled = Restrictions.userControlDisabledPackages(ownPackage, configured),
                 permissions = permissions,

@@ -21,12 +21,13 @@ These eight settings restrictions are set (Android user restrictions; maintenanc
 In addition:
 
 - The app is set as the fixed home screen.
-- Uninstalling, "Force stop" and "Clear storage" are blocked for the app itself and for Signal. Android greys out
-  these buttons for a Device Owner's own app anyway (observed on the emulator); the explicit block also covers
-  manufacturer settings and cleaner apps that do not. On HyperOS this is not checked.
+- Uninstalling, "Force stop" and "Clear storage" are blocked for the app itself and for the app on the home page
+  (Signal unless another is chosen, see [Administration](administration.md#home-page-and-admin-area)). Android
+  greys out these buttons for a Device Owner's own app anyway (observed on the emulator); the explicit block also
+  covers manufacturer settings and cleaner apps that do not. On HyperOS this is not checked.
 - The app grants itself the contacts, phone, notifications and call state permissions, and the call log permission
   while the missed-call marker is on. A Device Owner gets "Do Not Disturb" access automatically, but not the
-  notification access the Signal marker needs (see
+  notification access the app button marker needs (see
   [Markers](user-guide.md#markers-missed-calls-and-new-signal-messages)).
 - Restrictions, permission grants and uninstall blocks that an earlier version set and this one no longer wants are
   undone automatically. Restrictions that a vendor ROM or a later Android version attaches to the Device Owner are

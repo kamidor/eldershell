@@ -37,6 +37,7 @@ import dev.eldershell.app.apps.ManagedAppsStore
 import dev.eldershell.app.apps.ResolvedAppButton
 import dev.eldershell.app.apps.SystemManagedAppsBackend
 import dev.eldershell.app.apps.resolveAppButtons
+import dev.eldershell.app.apps.resolveHomeAppButton
 import dev.eldershell.app.apps.resolveManagedApps
 import dev.eldershell.app.call.Caller
 import dev.eldershell.app.contacts.FavouriteOrderStore
@@ -75,6 +76,9 @@ class HomeActivity : ComponentActivity() {
     private var homeAppButton by mutableStateOf(
         lastButtons?.home ?: ResolvedAppButton(AppLabel.Res(Config.HOME_APP_BUTTON.labelRes), null),
     )
+
+    // The home app (package, stored name) the shown home button was resolved for; null while not known.
+    private var homeChoiceShown: HomeChoice? = lastButtons?.choice
     private var appButtons by mutableStateOf(lastButtons?.apps ?: emptyList())
 
     // The running lookup of the app buttons; a newer one cancels it, so an older result never wins.
@@ -154,7 +158,8 @@ class HomeActivity : ComponentActivity() {
             Log.w("ElderShellPolicy", "enforce in onCreate failed", t)
         }
         VolumeGuardService.start(this, "activity", inForeground = true)
-        settings = settingsStore.peek() ?: DeviceSettings.NOT_LOADED
+        val peeked = settingsStore.peek()
+        settings = peeked ?: DeviceSettings.NOT_LOADED
         // The admin area changes settings while this activity stays resumed.
         lifecycleScope.launch {
             settingsStore.flow.collect { loaded ->
@@ -165,6 +170,8 @@ class HomeActivity : ComponentActivity() {
                     // The contacts are read again with the SIM contacts shown or hidden.
                     if (simChanged) reloadKey++
                 }
+                // Another home app chosen, or the first load: the home button follows.
+                if (loaded != null && HomeChoice.of(loaded) != homeChoiceShown) refreshAppButtons()
             }
         }
         // The policy that ran once the settings were loaded may only now have granted READ_CALL_LOG.
@@ -177,8 +184,13 @@ class HomeActivity : ComponentActivity() {
             }
         }
         // The first start of the process: the home page's own app button (one PackageManager query, never throws) is
-        // there with the first frame instead of greyed out until the lookup below is done.
-        if (lastButtons == null) homeAppButton = resolveAppButtons(this, listOf(Config.HOME_APP_BUTTON)).single()
+        // there with the first frame instead of greyed out until the lookup below is done. Settings not loaded yet:
+        // the default (Signal), followed by the chosen app once they are (the collector above).
+        if (lastButtons == null) {
+            val known = peeked ?: DeviceSettings.DEFAULTS
+            homeAppButton = resolveHomeAppButton(this, known)
+            homeChoiceShown = peeked?.let(HomeChoice::of)
+        }
         refresh()
         // SIM contacts stay hidden while the settings cannot be read (asked on the IO thread of every load).
         val appContext = applicationContext
@@ -528,10 +540,14 @@ class HomeActivity : ComponentActivity() {
         appButtonsJob = lifecycleScope.launch {
             val resolved = withContext(Dispatchers.IO) {
                 try {
+                    // Unreadable settings: the default app, as the policy assumes then.
+                    val loaded = dev.eldershell.app.settings.settingsForCaller(context)
+                    val known = loaded ?: DeviceSettings.DEFAULTS
                     ButtonSet(
-                        home = resolveAppButtons(context, listOf(Config.HOME_APP_BUTTON)).single(),
+                        home = resolveHomeAppButton(context, known),
                         apps = resolveAppButtons(context, Config.APP_BUTTONS) +
                             resolveManagedApps(context, managedStore.load()),
+                        choice = loaded?.let(HomeChoice::of),
                     )
                 } catch (t: Throwable) {
                     Log.w("ElderShell", "app buttons not resolved (${t.javaClass.simpleName})")
@@ -540,12 +556,20 @@ class HomeActivity : ComponentActivity() {
             } ?: return@launch
             lastButtons = resolved
             homeAppButton = resolved.home
+            homeChoiceShown = resolved.choice
             appButtons = resolved.apps
         }
     }
 
-    /** The buttons as last resolved. */
-    private class ButtonSet(val home: ResolvedAppButton, val apps: List<ResolvedAppButton>)
+    /** The buttons as last resolved; [choice] the home app [home] is for, null if the settings were not known. */
+    private class ButtonSet(val home: ResolvedAppButton, val apps: List<ResolvedAppButton>, val choice: HomeChoice?)
+
+    /** What the home button depends on in the settings. */
+    private data class HomeChoice(val pkg: String, val name: String) {
+        companion object {
+            fun of(settings: DeviceSettings) = HomeChoice(settings.homeAppPackage, settings.homeAppName)
+        }
+    }
 
     private companion object {
         // Process-wide, main thread only. Intents only, no context.

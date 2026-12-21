@@ -11,7 +11,9 @@ import android.os.SystemClock
 import android.util.Log
 import dev.eldershell.app.BuildConfig
 import dev.eldershell.app.Config
+import dev.eldershell.app.apps.InstalledApp
 import dev.eldershell.app.apps.ManagedAppsStore
+import dev.eldershell.app.apps.launchableApps
 import dev.eldershell.app.diag.ClearOutcome
 import dev.eldershell.app.diag.EventKind
 import dev.eldershell.app.diag.Events
@@ -79,7 +81,7 @@ data class AdminSnapshot(
     val managedAppsCount: Int? = null,
     val diagnostics: Diagnostics? = null,
     /**
-     * Notification access of the Signal marker's listener; null if unknown or if the Signal marker is off
+     * Notification access of the app button marker's listener; null if unknown or if the marker is off
      * (then it is not wanted and no drift).
      */
     val notificationListenerAccess: Boolean? = null,
@@ -216,6 +218,9 @@ interface AdminBackend {
      * False if the change could not be stored; then nothing changed.
      */
     fun updateSettings(change: (DeviceSettings) -> DeviceSettings): Boolean = false
+
+    /** The apps that can be put on the home page (launcher entry, not this app), by name; null if not readable. */
+    fun homeAppChoices(): List<InstalledApp>? = emptyList()
 
     /**
      * Replaces the settings with [settings] from an import file: one write (recorded as `import`), then one enforce.
@@ -554,6 +559,13 @@ class SystemAdminBackend(context: Context) : AdminBackend {
     override fun updateSettings(change: (DeviceSettings) -> DeviceSettings): Boolean =
         updateSettings("admin", change) != null
 
+    override fun homeAppChoices(): List<InstalledApp>? = try {
+        launchableApps(context)
+    } catch (t: Throwable) {
+        Log.w(TAG, "home app choices not read (${t.javaClass.simpleName})")
+        null
+    }
+
     /**
      * Every writer of the per-device settings except an import ([importSettings]) goes through here, the admin area
      * and the debug hook alike: the store under [source] (event log), then the same follow-up. Returns the policy
@@ -578,7 +590,7 @@ class SystemAdminBackend(context: Context) : AdminBackend {
     /** What follows every stored change of the settings; returns the policy items enforce could not apply. */
     private fun follow(): Set<String> {
         // The policy follows at once (restrictions, grants, uninstall blocks); the home screen collects the store's
-        // flow; the guard checks again now instead of at its next trigger, the Signal listener re-reads.
+        // flow; the guard checks again now instead of at its next trigger, the marker listener re-reads (package too).
         val failed = applier.enforce()
         if (failed.isNotEmpty()) Log.w(TAG, "settings changed, enforce failed: $failed")
         VolumeGuardService.start(context, "settings", inForeground = true, ignoreRunning = true)

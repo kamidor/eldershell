@@ -72,7 +72,7 @@ private class FakePrefs(initial: Map<String, Any?>) : SharedPreferences {
 class PrefsSettingsFileTest {
     // Left by a newer version, with the types a newer version might have used.
     private val newer = mapOf<String, Any?>(
-        "schema_version" to "7",
+        "schema_version" to "8",
         "min_ring_volume_percent" to "50",
         "future_string" to "x",
         "future_flag" to true,
@@ -137,7 +137,7 @@ class PrefsSettingsFileTest {
             store.replace("import", shown, DeviceSettings.DEFAULTS.copy(lowBatteryPercent = 30)),
         )
         val source = store.exportSource()!!
-        assertEquals(7L, source.newerVersion)
+        assertEquals(8L, source.newerVersion)
         assertEquals(
             listOf("future_count", "future_flag", "future_float", "future_long", "future_set", "future_string"),
             source.unknownKeys,
@@ -145,7 +145,7 @@ class PrefsSettingsFileTest {
         assertEquals(50, store.current().minRingPercent)
         // An ordinary change afterwards writes only its key: the newer version's keys and schema stay on disk.
         assertTrue(store.update { it.copy(minNotificationPercent = 60) })
-        assertEquals("7", prefs.disk["schema_version"])
+        assertEquals("8", prefs.disk["schema_version"])
         assertEquals("x", prefs.disk["future_string"])
         assertEquals(3, prefs.disk["future_count"])
         assertEquals("60", prefs.disk["min_notification_volume_percent"])

@@ -8,6 +8,8 @@ import android.graphics.Canvas
 import android.util.Log
 import dev.eldershell.app.Config
 import dev.eldershell.app.policy.logWarning
+import dev.eldershell.app.settings.DeviceSettings
+import dev.eldershell.app.settings.settingsForCaller
 import java.text.Collator
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
@@ -155,7 +157,10 @@ class ManagedAppsStore(private val prefs: SharedPreferences) {
 
 /** What the "Manage apps" screen needs, so that tests can inject a fake. All functions block: call off the main thread. */
 interface ManagedAppsBackend {
-    /** Launchable apps without ElderShell and Signal, sorted by label. */
+    /**
+     * Launchable apps without ElderShell and the home page's app (Signal unless another was chosen; listed while it is
+     * on the Apps page too, so it can be turned off), sorted by label.
+     */
     fun launchableApps(): List<InstalledApp>
     fun managed(): List<ManagedApp>
     fun add(app: ManagedApp): List<ManagedApp>
@@ -170,20 +175,10 @@ class SystemManagedAppsBackend(context: Context) : ManagedAppsBackend {
     private val store = ManagedAppsStore.from(this.context)
 
     override fun launchableApps(): List<InstalledApp> {
-        val pm = context.packageManager
-        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        // One app whose label cannot be loaded (broken resources, in the middle of an update) is listed under its
-        // package name; the others stay.
-        val apps = resolveEach(
-            pm.queryIntentActivities(query, 0),
-            fallback = { InstalledApp(it.activityInfo.packageName, it.activityInfo.packageName) },
-        ) {
-            val name = it.activityInfo.packageName
-            InstalledApp(name, it.loadLabel(pm).toString().ifBlank { name })
-        }
-            .distinctBy { it.packageName }
-            .filter { it.packageName != context.packageName && it.packageName != Config.SIGNAL_PACKAGE }
-        return sortedByGermanLabel(apps)
+        val home = settingsForCaller(context)?.homeApp ?: Config.SIGNAL_PACKAGE
+        val apps = launchableApps(context)
+        if (apps.none { it.packageName == home } || store.load().any { it.packageName == home }) return apps
+        return apps.filter { it.packageName != home }
     }
 
     override fun managed() = store.load()
@@ -213,6 +208,27 @@ class SystemManagedAppsBackend(context: Context) : ManagedAppsBackend {
     }
 }
 
+/**
+ * Every app with a launcher entry except ElderShell, sorted by label. Blocking (`PackageManager`, the apps' labels):
+ * call off the main thread. Throws if the list cannot be read.
+ */
+fun launchableApps(context: Context): List<InstalledApp> {
+    val pm = context.packageManager
+    val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    // One app whose label cannot be loaded (broken resources, in the middle of an update) is listed under its
+    // package name; the others stay.
+    val apps = resolveEach(
+        pm.queryIntentActivities(query, 0),
+        fallback = { InstalledApp(it.activityInfo.packageName, it.activityInfo.packageName) },
+    ) {
+        val name = it.activityInfo.packageName
+        InstalledApp(name, it.loadLabel(pm).toString().ifBlank { name })
+    }
+        .distinctBy { it.packageName }
+        .filter { it.packageName != context.packageName }
+    return sortedByGermanLabel(apps)
+}
+
 /** Backend for previews and tests that do not care about managed apps. */
 object NoManagedApps : ManagedAppsBackend {
     override fun launchableApps() = emptyList<InstalledApp>()
@@ -239,6 +255,19 @@ fun resolveManagedApps(context: Context, apps: List<ManagedApp>): List<ResolvedA
             null
         }?.takeIf { it.isNotBlank() } ?: app.label
         ResolvedAppButton(AppLabel.Text(label), intent, key = "pkg:${app.packageName}")
+    }
+
+/**
+ * The home page's app button for [settings]: the fixed default button (Signal) or the chosen app with its own label,
+ * which falls back to the name stored when it was chosen (a disabled button if the app is missing, as for a missing
+ * Signal). Blocking (`PackageManager`): one lookup, cheap enough for the first frame. Never throws.
+ */
+fun resolveHomeAppButton(context: Context, settings: DeviceSettings): ResolvedAppButton =
+    if (settings.homeAppIsDefault) {
+        resolveAppButtons(context, listOf(Config.HOME_APP_BUTTON)).single()
+    } else {
+        val app = ManagedApp(settings.homeAppPackage, settings.homeAppName.ifEmpty { settings.homeAppPackage })
+        resolveManagedApps(context, listOf(app)).single()
     }
 
 /** A disabled button with the label stored when the app was added. */

@@ -18,8 +18,17 @@ import dev.eldershell.app.settings.settingsForCaller
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-/** [managed] false: the item is not managed on this device (a restriction set to "not managed"); it is kept lifted. */
-data class PolicyResult(val id: String, val labelRes: Int, val state: State, val managed: Boolean = true) {
+/**
+ * [managed] false: the item is not managed on this device (a restriction set to "not managed"); it is kept lifted.
+ * [labelArg]: the app name for a label that takes one (the home app's blocks), else null.
+ */
+data class PolicyResult(
+    val id: String,
+    val labelRes: Int,
+    val state: State,
+    val managed: Boolean = true,
+    val labelArg: String? = null,
+) {
     enum class State { ACTIVE, INACTIVE, FAILED, NOT_DEVICE_OWNER }
 }
 
@@ -76,7 +85,8 @@ class PolicyApplier(context: Context) {
 
     private fun result(id: String, state: PolicyResult.State, plan: PolicyPlan): PolicyResult {
         val managed = !id.startsWith(PolicyIds.restriction("")) || plan.isManaged(id.substringAfter(':'))
-        return PolicyResult(id, labelFor(id), state, managed)
+        val arg = labelArgFor(id)
+        return PolicyResult(id, labelFor(id, arg != null), state, managed, arg)
     }
 
     fun isDeviceOwner(): Boolean = ownerState() == true
@@ -619,7 +629,10 @@ class PolicyApplier(context: Context) {
         }
     }
 
-    private fun failedStep(id: String) = PolicyResult(id, labelFor(id), PolicyResult.State.FAILED)
+    private fun failedStep(id: String): PolicyResult {
+        val arg = labelArgFor(id)
+        return PolicyResult(id, labelFor(id, arg != null), PolicyResult.State.FAILED, labelArg = arg)
+    }
 
     /**
      * Everything the release must lift besides the plan: the default list and every blocked package a sweep finds.
@@ -673,15 +686,16 @@ class PolicyApplier(context: Context) {
     }
 
     // Read-back ids can name packages that are not configured (user control) or the generic user-control id.
-    private fun labelFor(id: String): Int = when {
+    // [named]: the id's package has a name ([labelArgFor]), so the label that takes it.
+    private fun labelFor(id: String, named: Boolean): Int = when {
         id == PolicyIds.HOME -> R.string.policy_home
         id == PolicyIds.CRASH_ESCAPE -> R.string.policy_crash_escape
         id == PolicyIds.LOCAL_STATE -> R.string.policy_release_local_state
         id == PolicyIds.DEVICE_OWNER -> R.string.policy_release_device_owner
         id == PolicyIds.UNINSTALL_SWEEP -> R.string.policy_uninstall_other
-        id.startsWith(PolicyIds.USER_CONTROL_DISABLED + ":") -> userControlLabel(id.substringAfter(':'))
+        id.startsWith(PolicyIds.USER_CONTROL_DISABLED + ":") -> userControlLabel(id.substringAfter(':'), named)
         id.startsWith(PolicyIds.USER_CONTROL_DISABLED) -> R.string.policy_user_control_other
-        id.startsWith("uninstall_blocked:") -> uninstallLabel(id.substringAfter(':'))
+        id.startsWith("uninstall_blocked:") -> uninstallLabel(id.substringAfter(':'), named)
         id.startsWith("restriction:") -> restrictionLabel(id.substringAfter(':'))
         id.startsWith("permission:") -> permissionLabel(id.substringAfter(':'))
         else -> R.string.policy_release_device_owner
@@ -761,16 +775,38 @@ class PolicyApplier(context: Context) {
         false
     }
 
-    private fun uninstallLabel(pkg: String) = when (pkg) {
-        ownPackage -> R.string.policy_uninstall_self
-        Config.SIGNAL_PACKAGE -> R.string.policy_uninstall_signal
+    private fun uninstallLabel(pkg: String, named: Boolean) = when {
+        pkg == ownPackage -> R.string.policy_uninstall_self
+        named -> R.string.policy_uninstall_app
         else -> R.string.policy_uninstall_other
     }
 
-    private fun userControlLabel(pkg: String) = when (pkg) {
-        ownPackage -> R.string.policy_user_control_self
-        Config.SIGNAL_PACKAGE -> R.string.policy_user_control_signal
+    private fun userControlLabel(pkg: String, named: Boolean) = when {
+        pkg == ownPackage -> R.string.policy_user_control_self
+        named -> R.string.policy_user_control_app
         else -> R.string.policy_user_control_other
+    }
+
+    /** The app name for the label of [id] (see [PolicyResult.labelArg]). */
+    private fun labelArgFor(id: String): String? = when {
+        id.startsWith(PolicyIds.USER_CONTROL_DISABLED + ":") || id.startsWith("uninstall_blocked:") ->
+            id.substringAfter(':').takeIf { it != ownPackage }?.let(::appName)
+        else -> null
+    }
+
+    /**
+     * The name of [pkg] if it is the default or the chosen home app: Signal's own, else the one stored when it was
+     * chosen (the package name if there is none). Null for any other package. Never throws.
+     */
+    private fun appName(pkg: String): String? = try {
+        val settings = settingsForCaller(context)
+        when {
+            pkg == Config.SIGNAL_PACKAGE -> context.getString(R.string.app_signal)
+            settings != null && pkg == settings.homeApp -> settings.homeAppName.ifEmpty { pkg }
+            else -> null
+        }
+    } catch (e: Exception) {
+        null
     }
 
     companion object {

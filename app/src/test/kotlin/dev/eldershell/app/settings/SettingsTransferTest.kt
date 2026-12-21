@@ -28,8 +28,8 @@ class SettingsTransferTest {
             )
         val text = SettingsTransfer.exportText(settings, "2.3 (17)")
         assertEquals(
-            "# ElderShell settings, app 2.3 (17), schema 6\n" +
-                "low_battery_percent=30\nmanaged.no_add_user=false\nmin_ring_volume_percent=50\nschema_version=6\n",
+            "# ElderShell settings, app 2.3 (17), schema 7\n" +
+                "low_battery_percent=30\nmanaged.no_add_user=false\nmin_ring_volume_percent=50\nschema_version=7\n",
             text,
         )
         // Nothing but known keys and the version: no PIN, salt, event log or contacts can be in it.
@@ -37,7 +37,7 @@ class SettingsTransferTest {
         assertTrue(keys.toString(), keys.all { it == SettingsCodec.KEY_VERSION || SettingsCodec.isKnownKey(it) })
         // Defaults export to the version alone.
         assertEquals(
-            "# ElderShell settings, app x, schema 6\nschema_version=6\n",
+            "# ElderShell settings, app x, schema 7\nschema_version=7\n",
             SettingsTransfer.exportText(defaults, "x"),
         )
     }
@@ -69,7 +69,7 @@ class SettingsTransferTest {
         )
         val parsed = ok(SettingsTransfer.exportText(settings, "1"))
         assertEquals(SettingsCodec.sanitize(settings), parsed.settings)
-        assertEquals(6L, parsed.fileVersion)
+        assertEquals(7L, parsed.fileVersion)
         assertEquals(emptyList<SettingsTransfer.Adjusted>(), parsed.adjusted)
         assertEquals(emptyList<String>(), parsed.unknownKeys)
         assertEquals(defaults, ok(SettingsTransfer.exportText(defaults, "1")).settings)
@@ -129,8 +129,8 @@ class SettingsTransferTest {
         assertEquals(Refusal.NO_VERSION, refused("$header\nschema_version=one\n").reason)
         assertEquals(Refusal.NO_VERSION, refused("$header\nschema_version=0\n").reason)
         assertEquals(
-            Parsed.Refused(Refusal.NEWER_SCHEMA, "7"),
-            refused("$header\nschema_version=7\nmin_ring_volume_percent=40\n"),
+            Parsed.Refused(Refusal.NEWER_SCHEMA, "8"),
+            refused("$header\nschema_version=8\nmin_ring_volume_percent=40\n"),
         )
     }
 
@@ -249,14 +249,14 @@ class SettingsTransferTest {
             SettingsTransfer.exportText(
                 defaults.copy(minRingPercent = 50),
                 "x",
-                newerVersion = 7,
+                newerVersion = 8,
                 unknownKeys = listOf("zeta", "alpha"),
             )
         assertEquals(
-            "# ElderShell settings, app x, schema 6\n" +
-                "# Not exported: this phone's settings were last written by a newer app version (schema 7); " +
+            "# ElderShell settings, app x, schema 7\n" +
+                "# Not exported: this phone's settings were last written by a newer app version (schema 8); " +
                 "settings this app version does not know: alpha, zeta\n" +
-                "min_ring_volume_percent=50\nschema_version=6\n",
+                "min_ring_volume_percent=50\nschema_version=7\n",
             text,
         )
         // The comment is no setting: the file still imports.

@@ -22,15 +22,15 @@
     <string name="app_camera">Camera</string>
     <string name="app_gallery">Gallery</string>
 
-    <!-- Markers: missed calls and new Signal messages -->
+    <!-- Markers: missed calls and new messages of the home page's app -->
     <!-- %1$d counts contacts with a missed call, not calls; always 1 or more. -->
     <string name="all_contacts_missed" tools:ignore="PluralsCandidate">All contacts · %1$d missed</string>
     <string name="missed_call_once">Missed call</string>
     <string name="missed_call_several" tools:ignore="PluralsCandidate">%1$d missed calls</string>
     <string name="missed_call_yesterday">yesterday</string>
-    <!-- "Signal" is a brand name. -->
-    <string name="app_signal_new">Signal · new</string>
-    <string name="listener_label">Signal marker</string>
+    <!-- %1$s is the app's name, e.g. "Signal" (a brand name). -->
+    <string name="app_new">%1$s · new</string>
+    <string name="listener_label">App button marker</string>
     <string name="charge_hint">Please charge</string>
 
     <!-- PIN and admin area -->
@@ -208,7 +208,6 @@
         <item quantity="other">%1$d\u00A0minutes</item>
     </plurals>
     <string name="admin_config_uninstall_blocked">Uninstall, force stop and clear data blocked (in addition to this app)</string>
-    <string name="admin_config_home_button">App button on the home page</string>
     <string name="admin_config_app_buttons">Fixed buttons on the Apps page</string>
     <string name="admin_config_missed_calls">Mark missed calls</string>
     <string name="admin_config_missed_call_hours">Missed call marker ends after</string>
@@ -216,7 +215,12 @@
         <item quantity="one">%1$d\u00A0hour</item>
         <item quantity="other">%1$d\u00A0hours</item>
     </plurals>
-    <string name="admin_config_signal_marker">Mark the Signal button for new messages</string>
+    <string name="admin_config_signal_marker">Mark the app button for new messages</string>
+    <string name="admin_home_app">App on the home page</string>
+    <string name="admin_home_app_name">Name of the app on the home page</string>
+    <!-- %1$s is the app's name. -->
+    <string name="admin_home_app_default">%1$s (default)</string>
+    <string name="admin_home_app_hint">The app button on the home page opens this app. Uninstall, force stop and clear data are blocked for it instead of for the previous one.</string>
     <string name="admin_config_low_battery">“Please charge” hint below</string>
     <string name="admin_config_telegram_reports">Send reports via Telegram</string>
     <string name="admin_config_contact_photos">Photos on the contact tiles</string>
@@ -292,7 +296,7 @@
     <string name="admin_perm_call_log">Read call log (missed calls)</string>
     <string name="admin_perm_phone_state">Read call state (home screen after a call)</string>
     <string name="admin_perm_dnd">“Do Not Disturb” access</string>
-    <string name="admin_perm_listener">Notification access (Signal marker)</string>
+    <string name="admin_perm_listener">Notification access (app button marker)</string>
     <string name="admin_perm_granted">granted</string>
     <string name="admin_perm_missing">missing</string>
     <string name="admin_diag_unavailable">Diagnostic data unreadable</string>
@@ -415,10 +419,12 @@
     <string name="policy_locale">Changing the language blocked</string>
     <string name="policy_home">Set as the fixed home screen</string>
     <string name="policy_uninstall_self">Uninstall blocked: this app</string>
-    <string name="policy_uninstall_signal">Uninstall blocked: Signal</string>
+    <!-- %1$s is the app's name. -->
+    <string name="policy_uninstall_app">Uninstall blocked: %1$s</string>
     <string name="policy_uninstall_other">Uninstall blocked: other app</string>
     <string name="policy_user_control_self">Force stop and clear data blocked: this app</string>
-    <string name="policy_user_control_signal">Force stop and clear data blocked: Signal</string>
+    <!-- %1$s is the app's name. -->
+    <string name="policy_user_control_app">Force stop and clear data blocked: %1$s</string>
     <string name="policy_user_control_other">Force stop and clear data blocked: other app</string>
     <string name="policy_permission_contacts">Permission granted: read contacts</string>
     <string name="policy_permission_call">Permission granted: call directly</string>

@@ -9,7 +9,8 @@ called "Home screen". The UI is English by default and German when the phone lan
 ## The home page
 
 A clock with the date below it, large tiles for the favourites (contacts with a star and a phone number), the
-buttons "All contacts" and "Dial a number", and a fixed row with the Signal button and the "Apps" button. New
+buttons "All contacts" and "Dial a number", and a fixed row with the Signal button and the "Apps" button. In the
+admin area another app can take Signal's place on that button; the button keeps its size and place. New
 favourites go to the end; nothing else changes place. Contacts stored on the SIM card are not shown, because network
 operators put service and special numbers there.
 
@@ -64,10 +65,11 @@ way, Android may refuse it without asking.
 
 While Signal shows at least one notification, the button reads "Signal · new" and is marked. Ongoing notifications
 ("Signal is running", an ongoing call) do not count. The marker ends when Signal removes the notifications (message
-read) or they are swiped away.
+read) or they are swiped away. With another app on the button it reads "<name> · new" by the same rule, which is
+tested with Signal only.
 
-For this the app has a notification listener that only checks whether Signal has notifications; it neither reads
-nor stores their content. The app cannot give itself this access, not even as Device Owner. `scripts/provision.sh`
+For this the app has a notification listener that only checks whether the app on the button has notifications; it
+neither reads nor stores their content. The app cannot give itself this access, not even as Device Owner. `scripts/provision.sh`
 grants it; by hand it is under Settings > Apps > Special app access > Notification access (the admin area has
 "Open notification access"). Without access the button looks as before, and Diagnostics in the admin area says so.
 

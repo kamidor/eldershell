@@ -148,7 +148,7 @@ connected, add the serial from `adb devices` at the end. What the script checks:
    `YES` in capitals and press Enter.
 4. `Installing ...` and `Success`. **Watch the phone**: some phones ask to confirm the installation (Xiaomi does).
 5. `Setting Device Owner ...`, a line starting with `Success:`, `Checking Device Owner ...`, `Device Owner is set.`
-6. `Allowing notification access (Signal marker) ...` and `Notification access is allowed.`
+6. `Allowing notification access (app button marker) ...` and `Notification access is allowed.`
 7. `Granting the device-value permissions (WRITE_SECURE_SETTINGS, WRITE_SETTINGS) ...`, then
    `WRITE_SECURE_SETTINGS is granted.` and `WRITE_SETTINGS is allowed.`
 8. `Starting the app ...`, then the block `Manual follow-up (cannot be automated):`.
@@ -156,8 +156,8 @@ connected, add the serial from `adb devices` at the end. What the script checks:
 *Success:* no line starting with `ERROR:`. ElderShell is the home screen, and the phone shows "This device belongs to
 your organization" (on the Android 15 emulator at the bottom of the quick settings, after swiping down twice; other
 phones may show it elsewhere).
-*If not:* see section 9. Two warnings do not stop the setup: without notification access only the Signal marker is
-missing (allow it later with "Open notification access" in the admin area); if `WRITE_SECURE_SETTINGS` or
+*If not:* see section 9. Two warnings do not stop the setup: without notification access only the app button marker
+is missing (allow it later with "Open notification access" in the admin area); if `WRITE_SECURE_SETTINGS` or
 `WRITE_SETTINGS` is not granted, the admin area shows those device values as "permission missing" and the app does
 not set them (Xiaomi: turn on "USB debugging (Security settings)", section 5, and run the command the warning names).
 
@@ -214,8 +214,9 @@ that lower the protection ask first ("Please confirm"). Worth a look:
 
 - Volume: minimum ringtone and notification volume (default 70 %), "Protect call volume", "Call volume when a call
   starts" and "Minimum call volume".
-- Configuration: "Ask before calling", "Mark missed calls", "Mark the Signal button for new messages", "Photos on
-  the contact tiles", "Hide SIM contacts", "Home screen after a call", "“Please charge” hint below".
+- Configuration: "App on the home page" (Signal by default), "Ask before calling", "Mark missed calls", "Mark the app
+  button for new messages", "Photos on the contact tiles", "Hide SIM contacts", "Home screen after a call",
+  "“Please charge” hint below".
 - Device and restrictions: each restriction has a "managed" switch. Leave them on unless you have a reason.
 - Device values ([details](administration.md#device-values)): the app keeps Emergency SOS (five presses of the power
   button) off, makes the power button end a call and keeps auto-rotate off. Emergency numbers stay dialable with SOS

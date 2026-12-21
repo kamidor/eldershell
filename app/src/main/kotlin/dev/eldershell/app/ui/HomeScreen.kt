@@ -132,15 +132,17 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Fixed layout: exactly these two buttons, always in this order.
+            // Fixed layout: exactly these two buttons, always in this order. Any app name stays on one line and
+            // shrinks; the marker says "<name> · new" in the same room.
+            val homeAppLabel = homeAppButton.label.asString()
             BigButton(
-                text = homeAppButton.label.asString(),
+                text = homeAppLabel,
                 onClick = { homeAppButton.intent?.let(onLaunchApp) },
                 enabled = homeAppButton.intent != null,
                 kind = ButtonKind.Neutral,
                 shrinkToFit = true,
                 modifier = Modifier.weight(1f),
-                markerText = if (appMarked) stringResource(R.string.app_signal_new) else null,
+                markerText = if (appMarked) stringResource(R.string.app_new, homeAppLabel) else null,
             )
             BigButton(
                 text = stringResource(R.string.apps),

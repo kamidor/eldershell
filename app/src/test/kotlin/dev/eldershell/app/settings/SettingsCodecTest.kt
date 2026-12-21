@@ -88,6 +88,10 @@ class SettingsCodecTest {
                 "update_window_start_hour" + "update_window_end_hour" + "only_unmetered_network" +
                 "keep_emergency_gesture_off" + "keep_power_button_ends_call" + "keep_auto_rotate_off" +
                 "font_scale_percent" + "telegram_auto_send",
+            7L to schema1 + "return_home_after_call" + "update_channel" + "update_delay_days" +
+                "update_window_start_hour" + "update_window_end_hour" + "only_unmetered_network" +
+                "keep_emergency_gesture_off" + "keep_power_button_ends_call" + "keep_auto_rotate_off" +
+                "font_scale_percent" + "telegram_auto_send" + "home_app_package" + "home_app_name",
         )
         assertEquals(
             "the known keys changed: raise SettingsCodec.SCHEMA_VERSION and add the new set here",
@@ -123,12 +127,12 @@ class SettingsCodecTest {
     @Test
     fun anImportReplacementRemovesUnknownKeysAndSetsTheVersion() {
         val raw = mapOf<String, Any?>(
-            "schema_version" to "7",
+            "schema_version" to "8",
             "min_ring_volume_percent" to "50",
             "future_setting" to "x",
         )
         val replace = SettingsCodec.changes(raw, defaults.copy(minNotificationPercent = 60), replace = true)
-        assertEquals(mapOf("min_notification_volume_percent" to "60", "schema_version" to "6"), replace.puts)
+        assertEquals(mapOf("min_notification_volume_percent" to "60", "schema_version" to "7"), replace.puts)
         assertEquals(setOf("min_ring_volume_percent", "future_setting"), replace.removes)
         // An ordinary change keeps unknown keys and the newer version.
         val update = SettingsCodec.changes(raw, defaults.copy(minNotificationPercent = 60))
@@ -170,7 +174,7 @@ class SettingsCodecTest {
         // The next write raises the version and adds nothing for the default.
         val changes =
             SettingsCodec.changes(mapOf("schema_version" to "1", "min_ring_volume_percent" to "50"), decoded.settings)
-        assertEquals(mapOf("schema_version" to "6"), changes.puts)
+        assertEquals(mapOf("schema_version" to "7"), changes.puts)
         assertTrue(changes.isEmpty)
         // Turned off, it is written; an unusable value falls back to on.
         assertEquals(
@@ -192,7 +196,7 @@ class SettingsCodecTest {
         assertEquals(3L, decoded.version)
         assertEquals(emptyList<String>(), decoded.problems)
         // The next write raises the version and writes nothing for the default.
-        assertEquals(mapOf("schema_version" to "6"), SettingsCodec.changes(raw, decoded.settings).puts)
+        assertEquals(mapOf("schema_version" to "7"), SettingsCodec.changes(raw, decoded.settings).puts)
         // Off is written; an unusable value falls back to on.
         assertEquals(
             "false",
@@ -228,7 +232,7 @@ class SettingsCodecTest {
         assertEquals(4L, decoded.version)
         assertEquals(emptyList<String>(), decoded.problems)
         // The next write raises the version and writes nothing for the defaults.
-        assertEquals(mapOf("schema_version" to "6"), SettingsCodec.changes(raw, decoded.settings).puts)
+        assertEquals(mapOf("schema_version" to "7"), SettingsCodec.changes(raw, decoded.settings).puts)
     }
 
     @Test
@@ -304,6 +308,8 @@ class SettingsCodecTest {
             keepAutoRotateOff = !defaults.keepAutoRotateOff,
             fontScalePercent = 115,
             telegramReportsEnabled = !defaults.telegramReportsEnabled,
+            homeAppPackage = "com.example.messenger",
+            homeAppName = "Messenger = chat, talk",
         )
         val encoded = SettingsCodec.encode(changed)
         assertEquals("false", encoded[SettingsCodec.KEY_RETURN_HOME])
@@ -351,6 +357,8 @@ class SettingsCodecTest {
             keepAutoRotateOff = !defaults.keepAutoRotateOff,
             fontScalePercent = 115,
             telegramReportsEnabled = !defaults.telegramReportsEnabled,
+            homeAppPackage = "com.example.messenger",
+            homeAppName = "Messenger = chat, talk",
         )
         // Already sanitised, and every field away from its default.
         assertEquals(changed, SettingsCodec.sanitize(changed))
@@ -530,15 +538,15 @@ class SettingsCodecTest {
         assertEquals(0L, decoded.version)
         assertEquals(50, decoded.settings.minRingPercent)
         // The first write records the version.
-        assertEquals("6", SettingsCodec.changes(v0, decoded.settings).puts[SettingsCodec.KEY_VERSION])
+        assertEquals("7", SettingsCodec.changes(v0, decoded.settings).puts[SettingsCodec.KEY_VERSION])
     }
 
     @Test
     fun aHigherVersionIsReadAndNeverWrittenDown() {
         val raw =
-            mapOf<String, Any?>(SettingsCodec.KEY_VERSION to "7", SettingsCodec.KEY_MIN_RING to "40", "new_key" to "x")
+            mapOf<String, Any?>(SettingsCodec.KEY_VERSION to "8", SettingsCodec.KEY_MIN_RING to "40", "new_key" to "x")
         val decoded = SettingsCodec.decode(raw)
-        assertEquals(7L, decoded.version)
+        assertEquals(8L, decoded.version)
         assertEquals(40, decoded.settings.minRingPercent)
         val changes = SettingsCodec.changes(raw, decoded.settings.copy(minRingPercent = 60))
         assertEquals(mapOf(SettingsCodec.KEY_MIN_RING to "60"), changes.puts)
@@ -548,7 +556,7 @@ class SettingsCodecTest {
     @Test
     fun changesTouchOnlyKnownKeys() {
         val raw = mapOf<String, Any?>(
-            SettingsCodec.KEY_VERSION to "6",
+            SettingsCodec.KEY_VERSION to "7",
             SettingsCodec.KEY_MIN_RING to "40",
             SettingsCodec.KEY_CONFIRM_CALL to "false",
             "managed.no_such_restriction" to "false",

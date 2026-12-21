@@ -171,7 +171,7 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- Signal marker: only whether Signal has notifications. Access is granted by scripts/provision.sh. -->
+        <!-- App button marker: only whether the home app has notifications. Granted by scripts/provision.sh. -->
         <service
             android:name=".markers.SignalNotificationListener"
             android:exported="true"

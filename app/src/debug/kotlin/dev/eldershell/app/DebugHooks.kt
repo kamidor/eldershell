@@ -92,7 +92,7 @@ object DebugHooks {
         false
     }
 
-    /** null resets to the configured Signal package. */
+    /** null resets to the home app. */
     fun setMarkerPackage(context: Context, pkg: String?): Boolean = write(context) {
         if (pkg == null) it.remove(MARKER_PACKAGE) else it.putString(MARKER_PACKAGE, pkg)
     }

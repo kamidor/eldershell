@@ -3,6 +3,7 @@ package dev.eldershell.app
 import android.text.format.DateFormat
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -25,6 +26,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.eldershell.app.admin.AdminBackend
 import dev.eldershell.app.admin.AdminSnapshot
 import dev.eldershell.app.admin.PinChecker
+import dev.eldershell.app.apps.AppLabel
 import dev.eldershell.app.apps.ResolvedAppButton
 import dev.eldershell.app.contacts.Contact
 import dev.eldershell.app.contacts.ContactsRepository
@@ -107,6 +109,7 @@ class MarkerTest {
     private var appMarker: NotificationMarker = marker
     private val callLogKey = mutableIntStateOf(0)
     private val reloadKey = mutableIntStateOf(0)
+    private val homeApp = mutableStateOf(ResolvedAppButton(R.string.app_signal, android.content.Intent("signal")))
     private val calls = mutableListOf<dev.eldershell.app.call.CallPlan>()
     private var repository = Contacts(listOf(anna, bernd), listOf(anna, bernd, clara, arzt))
     private var permissionLost = 0
@@ -127,7 +130,7 @@ class MarkerTest {
                     AppRoot(
                         repository = repository,
                         permissionsGranted = true,
-                        homeAppButton = ResolvedAppButton(R.string.app_signal, android.content.Intent("signal")),
+                        homeAppButton = homeApp.value,
                         appButtons = emptyList(),
                         reloadKey = reloadKey.intValue,
                         homeSignal = 0,
@@ -215,10 +218,10 @@ class MarkerTest {
         )
         marker.flow.value = true
         waitFor(str(R.string.all_contacts_missed, 3))
-        waitFor(str(R.string.app_signal_new))
+        waitFor(str(R.string.app_new, str(R.string.app_signal)))
         tile("Anna Beispiel").assert(hasText(tileText))
         tile("Ute").assert(hasText(tileText))
-        val after = homeBounds(str(R.string.all_contacts_missed, 3), str(R.string.app_signal_new))
+        val after = homeBounds(str(R.string.all_contacts_missed, 3), str(R.string.app_new, str(R.string.app_signal)))
         assertEquals(before, after)
         // Nothing marked is clipped.
         rule.onAllNodesWithTag("tileMarker", useUnmergedTree = true).fetchSemanticsNodes().forEach {
@@ -237,6 +240,42 @@ class MarkerTest {
 
     @Test
     fun markersKeepBoundsAtMediumFontScale() = assertMarkersKeepBounds(1.3f)
+
+    /**
+     * Another app's name, marked or not, leaves every element where Signal's leaves it: one line that shrinks (and ends
+     * in an ellipsis where even that is not enough), never a larger button.
+     */
+    private fun assertAnyAppNameKeepsBounds(fontScale: Float?) {
+        repository = Contacts(listOf(anna, bernd, ute), listOf(anna, bernd, clara, arzt, ute))
+        show(fontScale)
+        val reference = homeBounds(str(R.string.all_contacts), str(R.string.app_signal))
+        for (label in listOf("WhatsApp", "Telegram", "Kalender und Termine", "Kalender ".repeat(5) + "Termine")) {
+            rule.runOnIdle { homeApp.value = ResolvedAppButton(AppLabel.Text(label), android.content.Intent("app")) }
+            waitFor(label)
+            assertEquals(label, reference, homeBounds(str(R.string.all_contacts), label))
+            marker.flow.value = true
+            val marked = str(R.string.app_new, label)
+            waitFor(marked)
+            assertEquals(label, reference, homeBounds(str(R.string.all_contacts), marked))
+            marker.flow.value = false
+            waitGone(marked)
+        }
+    }
+
+    @Test
+    fun anyAppNameKeepsTheBounds() = assertAnyAppNameKeepsBounds(null)
+
+    @Test
+    fun anyAppNameKeepsTheBoundsAtMediumFontScale() = assertAnyAppNameKeepsBounds(1.3f)
+
+    /** The marker text for Signal reads exactly as before it took the app name. */
+    @Test
+    fun signalMarkerTextIsUnchanged() {
+        locale = "en"
+        assertEquals("Signal · new", str(R.string.app_new, str(R.string.app_signal)))
+        locale = "de"
+        assertEquals("Signal · neu", str(R.string.app_new, str(R.string.app_signal)))
+    }
 
     @Test
     fun markersKeepTileAndButtonBoundsInEnglish() {
@@ -430,13 +469,13 @@ class MarkerTest {
         show()
         rule.onNodeWithText(str(R.string.app_signal)).assertIsDisplayed()
         marker.flow.value = true
-        waitFor(str(R.string.app_signal_new))
-        rule.onNode(hasText(str(R.string.app_signal_new)) and hasClickAction()).assertIsDisplayed()
+        waitFor(str(R.string.app_new, str(R.string.app_signal)))
+        rule.onNode(hasText(str(R.string.app_new, str(R.string.app_signal))) and hasClickAction()).assertIsDisplayed()
         rule.onAllNodesWithText(str(R.string.app_signal)).assertCountEquals(0)
         // Read or dismissed.
         marker.flow.value = false
         waitFor(str(R.string.app_signal))
-        rule.onAllNodesWithText(str(R.string.app_signal_new)).assertCountEquals(0)
+        rule.onAllNodesWithText(str(R.string.app_new, str(R.string.app_signal))).assertCountEquals(0)
     }
 
     @Test
@@ -448,14 +487,14 @@ class MarkerTest {
             // Never connected (no notification access): false, the button looks as before.
             show()
             rule.onNodeWithText(str(R.string.app_signal)).assertIsDisplayed()
-            rule.onAllNodesWithText(str(R.string.app_signal_new)).assertCountEquals(0)
+            rule.onAllNodesWithText(str(R.string.app_new, str(R.string.app_signal))).assertCountEquals(0)
             // Connected and Signal has a message.
             rule.runOnIdle { AppNotificationMarker.set(true) }
-            waitFor(str(R.string.app_signal_new))
+            waitFor(str(R.string.app_new, str(R.string.app_signal)))
             // The listener loses its connection (access revoked, process trimmed): the marker goes, a rebind is asked.
             rule.runOnIdle { SignalNotificationListener().onListenerDisconnected() }
             waitFor(str(R.string.app_signal))
-            rule.onAllNodesWithText(str(R.string.app_signal_new)).assertCountEquals(0)
+            rule.onAllNodesWithText(str(R.string.app_new, str(R.string.app_signal))).assertCountEquals(0)
             assertFalse(AppNotificationMarker.active.value)
         } finally {
             AppNotificationMarker.set(false)

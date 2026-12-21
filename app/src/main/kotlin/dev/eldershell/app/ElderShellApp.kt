@@ -65,7 +65,7 @@ class ElderShellApp : Application() {
 
     /**
      * What ran before the settings were loaded (`HomeActivity.onCreate` and the guard start apply the core policy
-     * without the setting-dependent parts; the Signal marker stays off) runs once more with them, in the background.
+     * without the setting-dependent parts; the app marker stays off) runs once more with them, in the background.
      */
     private fun afterSettingsLoaded() {
         try {

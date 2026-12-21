@@ -70,9 +70,14 @@ object Config {
     /** How long maintenance mode lifts the settings restrictions. */
     const val MAINTENANCE_MINUTES = 30
     const val ADMIN_LONG_PRESS_MILLIS = 3000L
+
+    /** The default app of the home page's app button (a per-device setting, see `DeviceSettings.homeAppPackage`). */
     const val SIGNAL_PACKAGE = "org.thoughtcrime.securesms"
 
-    /** Apps besides this one that cannot be uninstalled, force-stopped or have their data cleared. */
+    /**
+     * Apps besides this one that cannot be uninstalled, force-stopped or have their data cleared, with the default
+     * home app. On a phone with another home app that app takes Signal's place (`DeviceSettings.uninstallBlocked`).
+     */
     val UNINSTALL_BLOCKED_PACKAGES = listOf(SIGNAL_PACKAGE)
     const val MAX_DIAL_DIGITS = 20
     const val CONFIRM_ARM_DELAY_MILLIS = 700L
@@ -84,7 +89,10 @@ object Config {
     /** A missed-call marker ends this long after the missed call, or earlier with a newer call with the contact. */
     const val MISSED_CALL_MARKER_HOURS = 48
 
-    /** Marks the Signal button while Signal has a notification (needs notification access). False switches it off. */
+    /**
+     * Marks the home page's app button while that app has a notification (needs notification access). False switches
+     * it off.
+     */
     const val SHOW_SIGNAL_MARKER = true
 
     /**
@@ -279,7 +287,10 @@ object Config {
     /** Battery level every install needs, automatic or "Update now", charging or not. */
     const val UPDATE_BATTERY_MIN_PERCENT = 30
 
-    /** The one app button on the home page. Its layout is fixed: never add further buttons there. */
+    /**
+     * The one app button on the home page with its default app. Its layout is fixed: never add further buttons there.
+     * Another app can be chosen per device (`DeviceSettings.homeAppPackage`).
+     */
     val HOME_APP_BUTTON = AppButton(R.string.app_signal, AppTarget.Package(SIGNAL_PACKAGE))
 
     /**

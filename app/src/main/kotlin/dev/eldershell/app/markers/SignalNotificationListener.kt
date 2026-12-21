@@ -8,12 +8,12 @@ import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
-import dev.eldershell.app.Config
 import dev.eldershell.app.DebugHooks
 import dev.eldershell.app.settings.settingsForCaller
 
 /**
- * Tracks only whether [Config.SIGNAL_PACKAGE] has active message notifications and publishes that to
+ * Tracks only whether the home page's app ([markerPackageOf]: Signal unless another app was chosen) has active
+ * message notifications and publishes that to
  * [AppNotificationMarker]. Reads package, flags and group key of the notifications, never their content, and
  * stores nothing. Notification access cannot be self-granted; `scripts/provision.sh` grants it.
  */
@@ -54,12 +54,13 @@ class SignalNotificationListener : NotificationListenerService() {
     private fun update() {
         // Off while the settings are not loaded yet (the main thread does not load them; refreshed once they are, see
         // ElderShellApp); the home screen also checks the setting.
-        val on = settingsForCaller(this)?.showSignalMarker ?: false
-        if (!on) {
+        // Switch and package from one snapshot, so a changed home app is never counted under the old one's switch.
+        val settings = settingsForCaller(this)
+        if (settings?.showSignalMarker != true) {
             source.publish(this, false)
             return
         }
-        val pkg = markerPackage(this)
+        val pkg = markerPackageOf(DebugHooks.markerPackage(this), settings)
         val facts = try {
             activeNotifications.orEmpty().filter { it.packageName == pkg }.map(::factsOf)
         } catch (e: Exception) {
@@ -79,8 +80,12 @@ class SignalNotificationListener : NotificationListenerService() {
 
         fun component(context: Context) = ComponentName(context, SignalNotificationListener::class.java)
 
-        /** The configured package; debug builds can point it at another package (see `DebugPolicyReceiver`). */
-        fun markerPackage(context: Context): String = DebugHooks.markerPackage(context) ?: Config.SIGNAL_PACKAGE
+        /**
+         * The home app (see [markerPackageOf]); debug builds can point it at another package (see
+         * `DebugPolicyReceiver`). On the main thread only from loaded settings.
+         */
+        fun markerPackage(context: Context): String =
+            markerPackageOf(DebugHooks.markerPackage(context), settingsForCaller(context))
 
         /**
          * Re-reads the active notifications if the listener is connected (after the settings were loaded or changed, or

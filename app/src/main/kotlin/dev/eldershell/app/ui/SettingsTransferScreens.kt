@@ -119,6 +119,8 @@ fun settingLabel(key: String): String = when {
         SettingsCodec.KEY_KEEP_ROTATE_OFF -> stringResource(R.string.admin_device_value_rotate)
         SettingsCodec.KEY_FONT_SCALE -> stringResource(R.string.admin_device_value_font)
         SettingsCodec.KEY_TELEGRAM_REPORTS -> stringResource(R.string.admin_config_telegram_reports)
+        SettingsCodec.KEY_HOME_APP_PACKAGE -> stringResource(R.string.admin_home_app)
+        SettingsCodec.KEY_HOME_APP_NAME -> stringResource(R.string.admin_home_app_name)
         else -> key
     }
 }
@@ -138,6 +140,10 @@ fun settingValue(key: String, value: String): String = when {
     key == SettingsCodec.KEY_UPDATE_WINDOW_START || key == SettingsCodec.KEY_UPDATE_WINDOW_END ->
         value.toIntOrNull()?.let { hourText(it) } ?: value
     key == SettingsCodec.KEY_FONT_SCALE -> value.toIntOrNull()?.let { fontScaleChoiceText(it) } ?: value
+    // Empty is the default app; a name is shown as it is (it may contain commas).
+    key == SettingsCodec.KEY_HOME_APP_PACKAGE ->
+        value.ifEmpty { stringResource(R.string.admin_home_app_default, stringResource(R.string.app_signal)) }
+    key == SettingsCodec.KEY_HOME_APP_NAME -> value.ifEmpty { stringResource(R.string.admin_config_none) }
     // The device values: kept by the app or left alone.
     key == SettingsCodec.KEY_KEEP_SOS_OFF || key == SettingsCodec.KEY_KEEP_POWER_ENDS_CALL ||
         key == SettingsCodec.KEY_KEEP_ROTATE_OFF -> when (value) {

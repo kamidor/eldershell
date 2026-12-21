@@ -42,6 +42,8 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
 - **Dial pad and contact list:** "Dial a number" and "All contacts".
 - **Markers:** a missed call from a contact and new Signal messages are marked on the existing tiles and buttons;
   nothing moves or grows.
+- **App button:** opens Signal, or another app chosen per phone in the admin area; that app is protected from
+  uninstall, force stop and clear data.
 - **Apps page:** camera, gallery and the apps the caretaker adds, in a fixed order.
 - **Volume guard:** keeps the ringtone and notifications at a minimum volume and turns silent mode off.
 - **Restrictions:** blocks settings that are easy to change by accident, such as airplane mode, Wi-Fi and factory

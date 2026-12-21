@@ -50,6 +50,10 @@ readonly FORMER_POLICY_PACKAGES=(com.google.android.apps.youtube.music com.googl
 # by a setting for a moment (installed on the google_apis image).
 readonly SETTINGS_RESTRICTION="no_add_user"
 readonly SETTINGS_UNINSTALL_PACKAGE="com.google.android.apps.docs"
+# Check 11f: two preinstalled apps (google_apis image, in no other list of the script) put on the home page in turn
+# instead of Signal, which is not installed there.
+readonly HOME_APP_A="com.google.android.apps.messaging"
+readonly HOME_APP_B="com.google.android.calendar"
 # STREAM_RING and STREAM_NOTIFICATION.
 readonly STREAM_RING=2
 readonly STREAM_NOTIFICATION=5
@@ -1543,6 +1547,86 @@ uninstall_blocked_has() {
     [[ ${pkg# } == "$1" ]] && return 0
   done
   return 1
+}
+
+# 0 if package $1 is in the hook's list of packages whose force stop and clear data are blocked, 1 if not, 2 if the
+# list could not be read (as uninstall_blocked_has; the same hook prints both lists).
+user_control_has() {
+  local line pkg
+  local -a pkgs
+  hook uninstall_blocked_list '^uninstall_blocked_list: ' || return 2
+  line=$(grep -E '^user_control_disabled_list: ' <<<"$HOOK_OUT" | tail -n 1)
+  line=${line#user_control_disabled_list: }
+  [[ $line == "["*"]" ]] || return 2
+  line=${line#"["}
+  line=${line%"]"}
+  IFS=',' read -ra pkgs <<<"$line"
+  for pkg in "${pkgs[@]}"; do
+    [[ ${pkg# } == "$1" ]] && return 0
+  done
+  return 1
+}
+
+# Adds to HOME_APP_PROBLEMS if package $1 is not blocked (uninstall, force stop and clear data); $2 names the step.
+expect_blocked() {
+  uninstall_blocked_has "$1" || HOME_APP_PROBLEMS+=("$2: $1 not uninstall-blocked")
+  user_control_has "$1" || HOME_APP_PROBLEMS+=("$2: $1 force stop not blocked")
+}
+
+# Adds to HOME_APP_PROBLEMS if package $1 is still blocked (or the lists cannot be read); $2 names the step.
+expect_released() {
+  local rc=0
+  uninstall_blocked_has "$1" || rc=$?
+  [[ $rc -eq 1 ]] || HOME_APP_PROBLEMS+=("$2: $1 still uninstall-blocked (or list unreadable: $rc)")
+  rc=0
+  user_control_has "$1" || rc=$?
+  [[ $rc -eq 1 ]] || HOME_APP_PROBLEMS+=("$2: $1 force stop still blocked (or list unreadable: $rc)")
+}
+
+# Check 11f: the blocks follow the app on the home page (docs/administration.md, "Home page and admin area"): the
+# chosen app is blocked, the one before is released, also when the change happens in maintenance mode.
+check_home_app() {
+  local name="11f Home app blocks"
+  skip_without_owner "$name" && return 0
+  if ! package_installed "$HOME_APP_A" || ! package_installed "$HOME_APP_B"; then
+    record SKIP "$name" "$HOME_APP_A or $HOME_APP_B is not installed on this emulator"
+    return 0
+  fi
+  HOME_APP_PROBLEMS=()
+  expect_released "$HOME_APP_A" "precondition"
+  expect_released "$HOME_APP_B" "precondition"
+  settings_set home_app_package "$HOME_APP_A" || HOME_APP_PROBLEMS+=("debug hook settings_set does not answer")
+  expect_blocked "$HOME_APP_A" "default to A"
+  # Signal is not installed on the image: nothing to see of its block; the own one stays.
+  uninstall_blocked_has "$PACKAGE" || HOME_APP_PROBLEMS+=("own uninstall block missing")
+  # From one chosen app to the next in maintenance mode: the old one is lifted by the sweep all the same.
+  hook start_maintenance '^start_maintenance: crash_escape ' || HOME_APP_PROBLEMS+=("debug hook start_maintenance does not answer")
+  settings_set home_app_package "$HOME_APP_B" || HOME_APP_PROBLEMS+=("debug hook settings_set does not answer")
+  expect_blocked "$HOME_APP_B" "A to B in maintenance mode"
+  expect_released "$HOME_APP_A" "A to B in maintenance mode"
+  hook end_maintenance '^end_maintenance: crash_escape ' || HOME_APP_PROBLEMS+=("debug hook end_maintenance does not answer")
+  # A new process (install -r) reads the stored choice: B stays blocked, A stays released.
+  OLD_PID=$(app_pid)
+  local out
+  out=$(adb_dev install -r -t "$APK" 2>&1 | tr -d '\r') || true
+  if [[ $out == *Success* ]] && poll 60 2 new_process_running; then
+    expect_blocked "$HOME_APP_B" "after the restart"
+    expect_released "$HOME_APP_A" "after the restart"
+  else
+    HOME_APP_PROBLEMS+=("restart by install -r failed: $(tail -n 1 <<<"$out")")
+  fi
+  # Back to the default (the key reset).
+  settings_set home_app_package "''" || HOME_APP_PROBLEMS+=("debug hook settings_set does not answer")
+  expect_released "$HOME_APP_B" "B to default"
+  expect_released "$HOME_APP_A" "B to default"
+  uninstall_blocked_has "$PACKAGE" || HOME_APP_PROBLEMS+=("own uninstall block missing after the reset")
+  restrictions_all_active || HOME_APP_PROBLEMS+=("restrictions missing: $(joined "$(missing_restrictions)")")
+  if [[ ${#HOME_APP_PROBLEMS[@]} -eq 0 ]]; then
+    record PASS "$name" "$HOME_APP_A chosen: uninstall, force stop and clear data blocked; $HOME_APP_B chosen in maintenance mode: B blocked, A released, the same after install -r; back to the default: both released, own block stays"
+  else
+    local IFS=';'
+    record FAIL "$name" "${HOME_APP_PROBLEMS[*]}"
+  fi
 }
 
 check_settings() {
@@ -3216,6 +3300,15 @@ check_release() {
   else
     record SKIP "12 Clean-up on removal" "$CLEANUP_TEST_PACKAGE is not installed on this emulator"
   fi
+  # Another app on the home page: its blocks must go with the owner too.
+  local home_app=0
+  if package_installed "$HOME_APP_B"; then
+    if settings_set home_app_package "$HOME_APP_B" && uninstall_blocked_has "$HOME_APP_B"; then
+      home_app=1
+    else
+      problems+=("precondition: $HOME_APP_B not blocked as the home app")
+    fi
+  fi
   if ! hook release '^release: crash_escape '; then
     record FAIL "$name" "debug hook release does not answer"
     return 0
@@ -3227,6 +3320,18 @@ check_release() {
   present=$(present_restrictions)
   [[ -z $present ]] || problems+=("restrictions still active: $(joined "$present")")
   [[ -n $(dev pm path "$PACKAGE") ]] || problems+=("app no longer installed")
+  local blocked_detail=""
+  if [[ $home_app -eq 1 ]]; then
+    local rc=0
+    uninstall_blocked_has "$HOME_APP_B" || rc=$?
+    [[ $rc -eq 1 ]] || problems+=("$HOME_APP_B still uninstall-blocked (or list unreadable: $rc)")
+    rc=0
+    uninstall_blocked_has "$PACKAGE" || rc=$?
+    [[ $rc -eq 1 ]] || problems+=("own uninstall block left (or list unreadable: $rc)")
+    blocked_detail=", nothing uninstall-blocked (own package and $HOME_APP_B as the home app)"
+    # The setting stays with the app's data; back to the default for the next run.
+    settings_set home_app_package "''" || problems+=("debug hook settings_set does not answer")
+  fi
   local apps_detail=""
   if app_policies_untouched; then
     CLEANUP_STAGED=0
@@ -3238,7 +3343,7 @@ check_release() {
   dev am start -W -n "$HOME_COMPONENT" >/dev/null || true
   poll 15 1 home_in_front || problems+=("app does not start: $(focused_window)")
   if [[ ${#problems[@]} -eq 0 ]]; then
-    record PASS "$name" "removed through the app (debug hook release, released=true failed=[]): no owner, restrictions gone, app installed and starts$apps_detail (HOME now: $(resolved_home))"
+    record PASS "$name" "removed through the app (debug hook release, released=true failed=[]): no owner, restrictions gone$blocked_detail, app installed and starts$apps_detail (HOME now: $(resolved_home))"
   else
     local IFS=';'
     record FAIL "$name" "${problems[*]}"
@@ -3304,6 +3409,7 @@ main() {
   run_check check_crash_escape
   run_check check_markers
   run_check check_settings
+  run_check check_home_app
   run_check check_settings_transfer
   run_check check_return_home
   run_check check_device_values

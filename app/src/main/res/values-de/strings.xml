@@ -21,8 +21,8 @@
     <string name="missed_call_once">hat angerufen</string>
     <string name="missed_call_several">%1$d× angerufen</string>
     <string name="missed_call_yesterday">gestern</string>
-    <string name="app_signal_new">Signal · neu</string>
-    <string name="listener_label">Signal-Markierung</string>
+    <string name="app_new">%1$s · neu</string>
+    <string name="listener_label">Markierung des App-Knopfs</string>
     <string name="charge_hint">Bitte aufladen</string>
 
     <string name="pin_title">PIN</string>
@@ -178,7 +178,6 @@
         <item quantity="other">%1$d\u00A0Minuten</item>
     </plurals>
     <string name="admin_config_uninstall_blocked">Deinstallieren, Beenden erzwingen und Daten löschen gesperrt (zusätzlich zu dieser App)</string>
-    <string name="admin_config_home_button">App-Knopf auf dem Startbildschirm</string>
     <string name="admin_config_app_buttons">Feste Knöpfe der Apps-Seite</string>
     <string name="admin_config_missed_calls">Verpasste Anrufe markieren</string>
     <string name="admin_config_missed_call_hours">Markierung verpasster Anrufe endet nach</string>
@@ -186,7 +185,11 @@
         <item quantity="one">%1$d\u00A0Stunde</item>
         <item quantity="other">%1$d\u00A0Stunden</item>
     </plurals>
-    <string name="admin_config_signal_marker">Signal-Knopf bei neuen Nachrichten markieren</string>
+    <string name="admin_config_signal_marker">App-Knopf bei neuen Nachrichten markieren</string>
+    <string name="admin_home_app">App auf der Startseite</string>
+    <string name="admin_home_app_name">Name der App auf der Startseite</string>
+    <string name="admin_home_app_default">%1$s (Standard)</string>
+    <string name="admin_home_app_hint">Der App-Knopf auf der Startseite öffnet diese App. Deinstallieren, Beenden erzwingen und Daten löschen sind dann für sie gesperrt statt für die bisherige.</string>
     <string name="admin_config_low_battery">Hinweis „Bitte aufladen“ unter</string>
     <string name="admin_config_telegram_reports">Berichte per Telegram senden</string>
     <string name="admin_config_contact_photos">Fotos auf den Kontakt-Kacheln</string>
@@ -255,7 +258,7 @@
     <string name="admin_perm_call_log">Anrufliste lesen (verpasste Anrufe)</string>
     <string name="admin_perm_phone_state">Anrufstatus lesen (Startbildschirm nach Anrufen)</string>
     <string name="admin_perm_dnd">Zugriff auf „Nicht stören“</string>
-    <string name="admin_perm_listener">Benachrichtigungszugriff (Signal-Markierung)</string>
+    <string name="admin_perm_listener">Benachrichtigungszugriff (Markierung des App-Knopfs)</string>
     <string name="admin_perm_granted">erteilt</string>
     <string name="admin_perm_missing">fehlt</string>
     <string name="admin_diag_unavailable">Diagnosedaten nicht lesbar</string>
@@ -363,10 +366,10 @@
     <string name="policy_locale">Sprache ändern gesperrt</string>
     <string name="policy_home">Fest als Startbildschirm eingestellt</string>
     <string name="policy_uninstall_self">Deinstallieren gesperrt: diese App</string>
-    <string name="policy_uninstall_signal">Deinstallieren gesperrt: Signal</string>
+    <string name="policy_uninstall_app">Deinstallieren gesperrt: %1$s</string>
     <string name="policy_uninstall_other">Deinstallieren gesperrt: weitere App</string>
     <string name="policy_user_control_self">Beenden erzwingen und Daten löschen gesperrt: diese App</string>
-    <string name="policy_user_control_signal">Beenden erzwingen und Daten löschen gesperrt: Signal</string>
+    <string name="policy_user_control_app">Beenden erzwingen und Daten löschen gesperrt: %1$s</string>
     <string name="policy_user_control_other">Beenden erzwingen und Daten löschen gesperrt: weitere App</string>
     <string name="policy_permission_contacts">Berechtigung erteilt: Kontakte lesen</string>
     <string name="policy_permission_call">Berechtigung erteilt: Direkt anrufen</string>

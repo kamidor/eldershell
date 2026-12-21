@@ -86,7 +86,7 @@ class DeviceSettingsStoreTest {
         assertTrue(store.update { it.copy(minRingPercent = 50, unmanagedRestrictions = setOf(Restrictions.SAFE_BOOT)) })
         assertEquals(
             mapOf(
-                SettingsCodec.KEY_VERSION to "6",
+                SettingsCodec.KEY_VERSION to "7",
                 SettingsCodec.KEY_MIN_RING to "50",
                 "managed.no_safe_boot" to "false",
             ),
@@ -96,7 +96,7 @@ class DeviceSettingsStoreTest {
         assertEquals(50, store.flow.value?.minRingPercent)
         // Back to the default removes the key.
         assertTrue(store.update { DeviceSettings.DEFAULTS })
-        assertEquals(mapOf<String, Any?>(SettingsCodec.KEY_VERSION to "6"), file.values)
+        assertEquals(mapOf<String, Any?>(SettingsCodec.KEY_VERSION to "7"), file.values)
     }
 
     @Test
@@ -131,15 +131,15 @@ class DeviceSettingsStoreTest {
     fun unknownKeysAndAHigherVersionSurviveAWrite() {
         val file =
             FakeSettingsFile(
-                mapOf(SettingsCodec.KEY_VERSION to 7L, "future.thing" to "x", "managed.no_future" to "false"),
+                mapOf(SettingsCodec.KEY_VERSION to 8L, "future.thing" to "x", "managed.no_future" to "false"),
             )
         val store = DeviceSettingsStore(file)
         assertTrue(store.update { it.copy(showSignalMarker = false) })
-        assertEquals(7L, file.values[SettingsCodec.KEY_VERSION])
+        assertEquals(8L, file.values[SettingsCodec.KEY_VERSION])
         assertEquals("x", file.values["future.thing"])
         assertEquals("false", file.values["managed.no_future"])
         assertEquals("false", file.values[SettingsCodec.KEY_SIGNAL_MARKER])
-        assertEquals(7L, store.decoded().version)
+        assertEquals(8L, store.decoded().version)
     }
 
     @Test
@@ -253,7 +253,7 @@ class DeviceSettingsStoreTest {
         file.failWrites = false
         assertTrue(store.update { it.copy(minRingPercent = 40) })
         assertEquals(SettingsCodec.SCHEMA_VERSION, store.decoded().version)
-        assertEquals("6", file.disk[SettingsCodec.KEY_VERSION])
+        assertEquals("7", file.disk[SettingsCodec.KEY_VERSION])
     }
 
     @Test
@@ -302,7 +302,7 @@ class DeviceSettingsStoreTest {
         // Against the current state: exactly the imported settings, the newer version's key gone, the current schema.
         assertEquals(DeviceSettingsStore.ReplaceResult.DONE, store.replace("import", store.current(), imported))
         assertEquals(imported, store.current())
-        assertEquals(mapOf("schema_version" to "6", "low_battery_percent" to "30"), file.disk)
+        assertEquals(mapOf("schema_version" to "7", "low_battery_percent" to "30"), file.disk)
         assertEquals(SettingsCodec.SCHEMA_VERSION, store.decoded().version)
         // One event for the import, with every change.
         assertEquals("import", recorded.last().first)
@@ -330,12 +330,12 @@ class DeviceSettingsStoreTest {
     fun theExportSourceNamesWhatANewerVersionLeft() {
         val file =
             FakeSettingsFile(
-                mapOf("schema_version" to "7", "min_ring_volume_percent" to "50", "zeta" to "1", "alpha" to true),
+                mapOf("schema_version" to "8", "min_ring_volume_percent" to "50", "zeta" to "1", "alpha" to true),
             )
         val source =
             DeviceSettingsStore(file, unreadableEvent = { _, _ -> }, changedEvent = { _, _ -> }).exportSource()!!
         assertEquals(50, source.settings.minRingPercent)
-        assertEquals(7L, source.newerVersion)
+        assertEquals(8L, source.newerVersion)
         assertEquals(listOf("alpha", "zeta"), source.unknownKeys)
         val plain =
             DeviceSettingsStore(FakeSettingsFile(mapOf("schema_version" to "1")), { _, _ -> }, { _, _ -> })

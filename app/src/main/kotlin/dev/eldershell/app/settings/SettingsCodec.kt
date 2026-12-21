@@ -1,5 +1,6 @@
 package dev.eldershell.app.settings
 
+import dev.eldershell.app.BuildConfig
 import dev.eldershell.app.Config
 import dev.eldershell.app.policy.Restrictions
 import dev.eldershell.app.update.UpdateChannel
@@ -21,7 +22,7 @@ object SettingsCodec {
      * importing it without the settings it does not know. `SettingsCodecTest.keySetPerSchemaVersion` pins the key
      * set of every schema version, so a new key without a new version fails the build.
      */
-    const val SCHEMA_VERSION = 6L
+    const val SCHEMA_VERSION = 7L
 
     const val KEY_VERSION = "schema_version"
     const val KEY_MIN_RING = "min_ring_volume_percent"
@@ -62,6 +63,16 @@ object SettingsCodec {
     /** Since schema 6: automatic reports to the Telegram chat (the credentials are never exported). */
     const val KEY_TELEGRAM_REPORTS = "telegram_auto_send"
 
+    /**
+     * Since schema 7: the app of the home page's app button (a package name; absent for the default, Signal) and its
+     * name when it was chosen (one line, at most [DeviceSettings.HOME_APP_NAME_MAX] characters).
+     */
+    const val KEY_HOME_APP_PACKAGE = "home_app_package"
+    const val KEY_HOME_APP_NAME = "home_app_name"
+
+    /** This app's own package: never the home app (the button would open the home screen itself). */
+    private const val OWN_PACKAGE = BuildConfig.APPLICATION_ID
+
     /** `managed.<restriction key>` = `false` for a restriction the app does not manage; absent means managed. */
     const val MANAGED_PREFIX = "managed."
 
@@ -78,6 +89,7 @@ object SettingsCodec {
         KEY_LOW_BATTERY, KEY_CONTACT_PHOTOS, KEY_HIDE_SIM, KEY_RETURN_HOME,
         KEY_UPDATE_CHANNEL, KEY_UPDATE_DELAY, KEY_UPDATE_WINDOW_START, KEY_UPDATE_WINDOW_END, KEY_ONLY_UNMETERED,
         KEY_KEEP_SOS_OFF, KEY_KEEP_POWER_ENDS_CALL, KEY_KEEP_ROTATE_OFF, KEY_FONT_SCALE, KEY_TELEGRAM_REPORTS,
+        KEY_HOME_APP_PACKAGE, KEY_HOME_APP_NAME,
     )
 
     /** Every key this version reads and writes, [KEY_VERSION] included. */
@@ -97,10 +109,11 @@ object SettingsCodec {
      * Brings a map stored by schema [from] to [SCHEMA_VERSION]. Version 0 (no version key: nothing was stored before
      * version 1) has the same keys as version 1. Version 2 only added [KEY_RETURN_HOME], version 3 only the update keys,
      * version 4 only [KEY_ONLY_UNMETERED], version 5 only the device values ([KEY_KEEP_SOS_OFF],
-     * [KEY_KEEP_POWER_ENDS_CALL], [KEY_KEEP_ROTATE_OFF], [KEY_FONT_SCALE]), version 6 only [KEY_TELEGRAM_REPORTS]: an
-     * older map does not have them and reads them as their defaults (on for [KEY_ONLY_UNMETERED], the three device
-     * values kept, the font size not managed, Telegram reports off), so nothing needs converting. Pure; a higher [from]
-     * is returned unchanged (known keys are read as they are).
+     * [KEY_KEEP_POWER_ENDS_CALL], [KEY_KEEP_ROTATE_OFF], [KEY_FONT_SCALE]), version 6 only [KEY_TELEGRAM_REPORTS],
+     * version 7 only [KEY_HOME_APP_PACKAGE] and [KEY_HOME_APP_NAME]: an older map does not have them and reads them as
+     * their defaults (on for [KEY_ONLY_UNMETERED], the three device values kept, the font size not managed, Telegram
+     * reports off, Signal on the home page), so nothing needs converting. Pure; a higher [from] is returned unchanged
+     * (known keys are read as they are).
      */
     fun migrate(raw: Map<String, Any?>, from: Long): Map<String, Any?> = when {
         from < 5 -> raw
@@ -174,6 +187,8 @@ object SettingsCodec {
             keepAutoRotateOff = bool(values, KEY_KEEP_ROTATE_OFF, d.keepAutoRotateOff, problems),
             fontScalePercent = fontScale(values, problems),
             telegramReportsEnabled = bool(values, KEY_TELEGRAM_REPORTS, d.telegramReportsEnabled, problems),
+            homeAppPackage = homeAppPackage(values, problems),
+            homeAppName = homeAppName(values, problems),
         )
         if (!DeviceSettings.isValidUpdateWindow(settings.updateWindowStartHour, settings.updateWindowEndHour)) {
             problems += KEY_UPDATE_WINDOW_START
@@ -187,10 +202,13 @@ object SettingsCodec {
      * below its floor (a target under the floor is raised, the floor is never lowered), the charge hint threshold
      * within its range, package lists only with valid names and without overlap (removing wins), only known
      * restrictions as unmanaged, a font size only from [DeviceSettings.FONT_SCALE_CHOICES] (any other is not managed,
-     * so the phone's own value stays).
+     * so the phone's own value stays), a home app only as a valid package name other than this app's and the default
+     * as empty (its name too), the home app's name as one trimmed line of at most [DeviceSettings.HOME_APP_NAME_MAX]
+     * characters.
      */
     fun sanitize(s: DeviceSettings): DeviceSettings {
         val removed = s.uninstallBlockedRemoved.filterTo(sortedSetOf(), ::isPackageName)
+        val homePackage = s.homeAppPackage.takeIf(::isHomeAppPackage).orEmpty()
         val callFloor = s.callVolumeFloorPercent.coerceIn(DeviceSettings.VOLUME_FLOOR_LOWEST_PERCENT, 100)
         // The window as a pair: one outside the night or too long falls back to the default window as a whole.
         val windowValid = DeviceSettings.isValidUpdateWindow(s.updateWindowStartHour, s.updateWindowEndHour)
@@ -218,7 +236,32 @@ object SettingsCodec {
                 it in
                     Restrictions.USER_RESTRICTIONS
             },
+            homeAppPackage = homePackage,
+            homeAppName = if (homePackage.isEmpty()) "" else cleanName(s.homeAppName),
         )
+    }
+
+    /**
+     * A package name that may be stored as the home app: a valid one other than this app's and the default's (the
+     * default is stored as empty).
+     */
+    fun isHomeAppPackage(value: String): Boolean =
+        isPackageName(value) && value != OWN_PACKAGE && value != Config.SIGNAL_PACKAGE
+
+    /**
+     * [name] as one line: control characters and runs of white space become one space, trimmed, cut to
+     * [DeviceSettings.HOME_APP_NAME_MAX] characters (not inside a surrogate pair).
+     */
+    fun cleanName(name: String): String {
+        val line = name.map { if (Character.isISOControl(it) || it.isWhitespace()) ' ' else it }.joinToString("")
+            .replace(Regex(" +"), " ").trim()
+        if (line.length <= DeviceSettings.HOME_APP_NAME_MAX) return line
+        val end = if (Character.isHighSurrogate(line[DeviceSettings.HOME_APP_NAME_MAX - 1])) {
+            DeviceSettings.HOME_APP_NAME_MAX - 1
+        } else {
+            DeviceSettings.HOME_APP_NAME_MAX
+        }
+        return line.substring(0, end).trim()
     }
 
     /** The deviations of [settings] (sanitised first) from the defaults, as text values; no [KEY_VERSION]. */
@@ -283,6 +326,8 @@ object SettingsCodec {
             if (s.telegramReportsEnabled != d.telegramReportsEnabled) {
                 put(KEY_TELEGRAM_REPORTS, s.telegramReportsEnabled.toString())
             }
+            if (s.homeAppPackage != d.homeAppPackage) put(KEY_HOME_APP_PACKAGE, s.homeAppPackage)
+            if (s.homeAppName != d.homeAppName) put(KEY_HOME_APP_NAME, s.homeAppName)
         }
     }
 
@@ -317,6 +362,8 @@ object SettingsCodec {
             KEY_KEEP_ROTATE_OFF to s.keepAutoRotateOff.toString(),
             KEY_FONT_SCALE to s.fontScalePercent.toString(),
             KEY_TELEGRAM_REPORTS to s.telegramReportsEnabled.toString(),
+            KEY_HOME_APP_PACKAGE to s.homeAppPackage,
+            KEY_HOME_APP_NAME to s.homeAppName,
         ).also { map ->
             for (key in Restrictions.USER_RESTRICTIONS) map[managedKey(key)] = s.isManaged(key).toString()
         }
@@ -354,6 +401,9 @@ object SettingsCodec {
         KEY_FONT_SCALE,
         // Reports to the caretaker watch the phone; they protect nothing on it, and nothing on it depends on them.
         KEY_TELEGRAM_REPORTS,
+        // The blocks move with the home app: the chosen app is always protected. Only the name shown changes.
+        KEY_HOME_APP_PACKAGE,
+        KEY_HOME_APP_NAME,
     )
 
     /** [lowersProtection] of the changes from [before] to [after]: the one rule for the admin area and the import. */
@@ -420,7 +470,10 @@ object SettingsCodec {
         val isEmpty: Boolean get() = removes.isEmpty() && puts.keys.all { it == KEY_VERSION }
     }
 
-    /** Sorted `key=value` lines. Values never contain a line break (numbers, booleans, comma-separated packages). */
+    /**
+     * Sorted `key=value` lines. Values never contain a line break (numbers, booleans, comma-separated packages, the
+     * home app's name as [cleanName] leaves it).
+     */
     fun toText(values: Map<String, Any?>): String =
         values.entries.sortedBy { it.key }.mapNotNull { (k, v) -> textOf(v)?.let { "$k=$it" } }.joinToString("\n")
 
@@ -486,6 +539,36 @@ object SettingsCodec {
             problems += KEY_UPDATE_CHANNEL
             DeviceSettings.DEFAULTS.updateChannel
         }
+    }
+
+    /** The home app's package: empty if absent; one that [isHomeAppPackage] refuses is empty and a problem. */
+    private fun homeAppPackage(values: Map<String, Any?>, problems: MutableList<String>): String {
+        if (!values.containsKey(KEY_HOME_APP_PACKAGE)) return ""
+        val text = textOf(values[KEY_HOME_APP_PACKAGE])?.trim()
+        if (text == null) {
+            problems += KEY_HOME_APP_PACKAGE
+            return ""
+        }
+        // The default written out is no problem; it is stored as empty.
+        if (text.isEmpty() || text == Config.SIGNAL_PACKAGE) return ""
+        if (!isHomeAppPackage(text)) {
+            problems += KEY_HOME_APP_PACKAGE
+            return ""
+        }
+        return text
+    }
+
+    /** The home app's name; one that is not a clean line ([cleanName]) is cleaned and a problem. */
+    private fun homeAppName(values: Map<String, Any?>, problems: MutableList<String>): String {
+        if (!values.containsKey(KEY_HOME_APP_NAME)) return ""
+        val text = textOf(values[KEY_HOME_APP_NAME])
+        if (text == null) {
+            problems += KEY_HOME_APP_NAME
+            return ""
+        }
+        val clean = cleanName(text)
+        if (clean != text.trim()) problems += KEY_HOME_APP_NAME
+        return clean
     }
 
     private fun packages(values: Map<String, Any?>, key: String, problems: MutableList<String>): Set<String> {

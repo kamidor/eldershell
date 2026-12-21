@@ -121,11 +121,13 @@ fun BigButton(
             }
             val plain = @Composable { mod: Modifier ->
                 if (shrinkToFit) {
-                    // One line, never broken mid-word: the font shrinks instead.
+                    // One line, never broken mid-word: the font shrinks instead; what does not fit even then (a long
+                    // app name) ends in an ellipsis.
                     BasicText(
                         text = text,
                         style = label.copy(color = textColor, textAlign = TextAlign.Center),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 24.sp),
                         modifier = mod,
                     )

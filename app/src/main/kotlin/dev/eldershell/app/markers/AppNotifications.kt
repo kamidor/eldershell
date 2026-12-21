@@ -1,11 +1,13 @@
 package dev.eldershell.app.markers
 
+import dev.eldershell.app.Config
+import dev.eldershell.app.settings.DeviceSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * What the Signal marker needs to know about one active notification. Content (title, text, people) is never read.
+ * What the marker of the home page's app button needs to know about one active notification. Content (title, text, people) is never read.
  * [groupKey] is `StatusBarNotification.getGroupKey()`.
  */
 data class NotificationFacts(
@@ -29,6 +31,13 @@ fun messageNotificationCount(notifications: List<NotificationFacts>, packageName
         .count { it.groupKey == null || it.groupKey !in childGroups }
     return children.size + lonelySummaries
 }
+
+/**
+ * The package the marker watches: [override] (a debug hook), else the home app of [settings], else (settings not
+ * known) the default.
+ */
+fun markerPackageOf(override: String?, settings: DeviceSettings?): String =
+    override ?: settings?.homeApp ?: Config.SIGNAL_PACKAGE
 
 /** Whether the app of the home button has unread notifications. In-process; tests use a fake. */
 interface NotificationMarker {

@@ -16,6 +16,6 @@ object AdminIntents {
 
     fun contacts() = Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI)
 
-    /** The system list of apps with notification access (Signal marker). */
+    /** The system list of apps with notification access (app button marker). */
     fun notificationListenerSettings() = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
 }

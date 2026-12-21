@@ -282,7 +282,7 @@ const val VOLUME_CALL = "call"
 /** Notification policy access ("Do Not Disturb"); not a runtime permission, so the guard status reports it. */
 const val DND_ACCESS = "android.permission.ACCESS_NOTIFICATION_POLICY"
 
-/** Notification access of the Signal marker's listener; no runtime permission either. */
+/** Notification access of the app button marker's listener; no runtime permission either. */
 const val NOTIFICATION_LISTENER_ACCESS = "notification_listener"
 
 /** Only [Indicator.DRIFT] counts. Paused, not applicable, not managed, no Device Owner and unknown do not. */
@@ -305,7 +305,7 @@ fun policyRows(snap: AdminSnapshot): List<Pair<PolicyResult, Indicator>> {
 
 /**
  * Every compared item of [snap]: an unreadable settings file or one with unusable values, policy rows, permissions
- * including DND access and (when wanted) the notification access of the Signal marker, the guard, the volumes
+ * including DND access and (when wanted) the notification access of the app button marker, the guard, the volumes
  * including the call volume, the device values, the installed version when it is marked faulty, and the Telegram
  * report target while its switch is on ([telegramStatusEntry]).
  */
