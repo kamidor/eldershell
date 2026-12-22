@@ -98,6 +98,12 @@ the acceptance test or `emu kill` against it). `--serial emulator-5556` and the 
 Further options: `--update-apk <apk>` (a debug APK with a higher versionCode, not testOnly; without it the script
 builds one) and `--keep` (the Device Owner is not removed at the end); `scripts/acceptance.sh --help` describes them.
 
+- `--list` prints the check ids (no device needed). `--only <id>[,<id>...]` runs the setup (the Device Owner is set),
+  the chosen checks and the teardown, which still removes the Device Owner; a check that relies on state an earlier
+  one leaves can fail alone.
+- Every adb call has a limit of 60 seconds (an install 180), and `--time-limit <seconds>` (default 5400) ends the whole
+  run: it cleans up and exits with 124.
+
 - The script only runs against an emulator, never against the AVD `oma35`. It aborts if the APK is not testOnly or
   if a Device Owner other than the testOnly debug APK is already set.
 - It never calls anyone and never dials; it only simulates incoming calls through the emulator console.

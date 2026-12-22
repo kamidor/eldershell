@@ -61,12 +61,24 @@ readonly STREAM_NOTIFICATION=5
 # expired maintenance window. Waits that depend on the guard therefore allow more than one tick.
 readonly GUARD_TIMEOUT=45
 
+# The checks in the order they run. The first two are the setup (the Device Owner is set); the rest need the owner.
+# A check's id is its function name without "check_" (--list, --only).
+readonly SETUP_CHECKS=(check_owner_while_running check_provision)
+readonly CHECKS=(
+  check_policy_status check_home check_restrictions_effective check_volume_guard check_reboot check_update
+  check_old_app_policies check_maintenance check_reboot_in_maintenance check_crash_escape check_markers
+  check_settings check_home_app check_settings_transfer check_return_home check_device_values
+  check_update_wrong_key check_update_waits_for_wifi check_update_self check_reports check_release
+)
+
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 
 usage() {
   cat <<'EOF'
 Usage: scripts/acceptance.sh [--serial emulator-5556] [--apk <debug-apk>] [--update-apk <apk>] [--keep]
+                             [--only <check-id>[,<check-id>...]] [--time-limit <seconds>]
+       scripts/acceptance.sh --list
 
 Acceptance test of the Device Owner features on a throwaway emulator. Best run in the Nix shell:
   nix develop -c scripts/acceptance.sh
@@ -78,6 +90,13 @@ Acceptance test of the Device Owner features on a throwaway emulator. Best run i
                  (default: built here with -Peldershell.versionCode=<N+1> -Peldershell.debugTestOnly=false;
                  no other Gradle build may run meanwhile)
   --keep         do not remove the Device Owner at the end (to look around)
+  --list         print the ids of the checks and exit (no device is touched)
+  --only <id>    run only this check (repeat the option or separate ids with commas for several): the setup
+                 (checks 1a and 1, which set the Device Owner), the selected checks and the teardown, which still
+                 removes the Device Owner. A check may rely on state an earlier check leaves; it can fail alone.
+  --time-limit <seconds>
+                 limit of the whole run (default: 5400, 0: none). Then the script cleans up and exits with 124.
+                 Every single adb call has a limit of its own (60 s, an install 180 s).
   -h, --help     this help
 
 The script never calls anyone and never dials a number. Checks 11 and 11d only simulate incoming calls
@@ -150,9 +169,17 @@ BUILD_STARTS=()
 # The start time of BUILD_PID itself, taken together with it (exec keeps it, from the subshell to Gradle).
 BUILD_START=""
 
-# adb against the chosen emulator only. stdin closed so adb never eats the script's input.
+# Limits in seconds. Every adb call has its own limit, so a hanging adb never blocks the run: ADB_TIMEOUT, which a call
+# that legitimately takes longer sets for itself (ADB_TIMEOUT=$ADB_INSTALL_TIMEOUT adb_dev install ...). The whole run
+# has TIME_LIMIT (--time-limit): then it stops, cleans up and exits with 124.
+ADB_TIMEOUT=60
+readonly ADB_INSTALL_TIMEOUT=180
+TIME_LIMIT=5400
+WATCHDOG_PID=""
+
+# adb against the chosen emulator only. stdin closed so adb never eats the script's input. Exit status 124: the limit.
 adb_dev() {
-  adb -s "$SERIAL" "$@" </dev/null
+  timeout -k 5 "$ADB_TIMEOUT" adb -s "$SERIAL" "$@" </dev/null
 }
 
 # Shell command on the emulator; output without carriage returns, stderr included. Returns adb's exit status.
@@ -545,7 +572,7 @@ restore_hide_dialogs() {
 restore_n() {
   [[ -n $RESTORE_APK && -f $RESTORE_APK && -n $N_CODE ]] || return 0
   ! installed_is "$N_CODE" || return 0
-  if adb_dev install -r -d -t "$RESTORE_APK" 2>&1 | grep -q Success; then
+  if ADB_TIMEOUT=$ADB_INSTALL_TIMEOUT adb_dev install -r -d -t "$RESTORE_APK" 2>&1 | grep -q Success; then
     info "Version $N_CODE installed again."
   else
     info "WARNING: version $N_CODE could not be installed again (installed: $(installed_code))"
@@ -666,7 +693,8 @@ build_gone() {
 
 cleanup() {
   local status=$?
-  trap - EXIT INT TERM
+  trap - EXIT INT TERM USR1
+  if [[ -n $WATCHDOG_PID ]]; then kill "$WATCHDOG_PID" 2>/dev/null || true; fi
   stop_build
   restore_default_apk
   if [[ $CHECKS_STARTED -eq 0 ]]; then
@@ -843,7 +871,7 @@ preflight() {
   [[ -f $APK ]] || die "APK not found: $APK (first: nix develop -c ./gradlew assembleDebug)"
   check_apk_test_only
   local state
-  state=$(adb devices | awk -F'\t' -v s="$SERIAL" '$1 == s { print $2; exit }')
+  state=$(timeout 30 adb devices </dev/null | awk -F'\t' -v s="$SERIAL" '$1 == s { print $2; exit }')
   [[ $state == device ]] || die "Emulator $SERIAL is not ready (state: ${state:-not attached})."
   local qemu_kernel qemu_boot avd
   qemu_kernel=$(dev getprop ro.kernel.qemu)
@@ -894,7 +922,7 @@ skip_without_owner() {
 # Precondition of check 1a: the app is installed, the home screen and running, as on a phone where it was tried out
 # first, and not Device Owner. Prints the PID.
 running_as_home() {
-  adb_dev install -r -t "$APK" >/dev/null 2>&1 || return 1
+  ADB_TIMEOUT=$ADB_INSTALL_TIMEOUT adb_dev install -r -t "$APK" >/dev/null 2>&1 || return 1
   dev cmd package set-home-activity "$HOME_COMPONENT" >/dev/null || return 1
   dev am start -W -n "$HOME_COMPONENT" >/dev/null || return 1
   poll 10 1 home_in_front || return 1
@@ -936,7 +964,7 @@ check_owner_while_running() {
     return 0
   fi
   start=$SECONDS
-  "$SCRIPT_DIR/provision.sh" --owner-only --allow-test-only --yes "$APK" "$SERIAL" >"$log" 2>&1 || rc=$?
+  timeout 600 "$SCRIPT_DIR/provision.sh" --owner-only --allow-test-only --yes "$APK" "$SERIAL" >"$log" 2>&1 || rc=$?
   if [[ $rc -ne 0 || $(owner_state) != ours ]]; then
     record FAIL "$name" "provision.sh --owner-only exit $rc, owner: $(owner_state)"
     tail -n 8 "$log" | sed 's/^/        /'
@@ -966,7 +994,7 @@ check_provision() {
     record FAIL "$name" "precondition not met: owner $(owner_state) could not be removed"
     return 0
   fi
-  "$SCRIPT_DIR/provision.sh" --allow-test-only --yes "$APK" "$SERIAL" >"$log" 2>&1 || rc=$?
+  timeout 600 "$SCRIPT_DIR/provision.sh" --allow-test-only --yes "$APK" "$SERIAL" >"$log" 2>&1 || rc=$?
   # Leftover from an aborted run: activities must not crash.
   hook no_crash '^no_crash set' || true
   local owners
@@ -1225,7 +1253,7 @@ check_update() {
   local out since
   OLD_PID=$(app_pid)
   since=$(device_time) || since=""
-  out=$(adb_dev install -r -t "$APK" 2>&1 | tr -d '\r') || true
+  out=$(ADB_TIMEOUT=$ADB_INSTALL_TIMEOUT adb_dev install -r -t "$APK" 2>&1 | tr -d '\r') || true
   if [[ $out != *Success* ]]; then
     record FAIL "$name" "adb install -r -t: $(tail -n 1 <<<"$out")"
     return 0
@@ -1608,7 +1636,7 @@ check_home_app() {
   # A new process (install -r) reads the stored choice: B stays blocked, A stays released.
   OLD_PID=$(app_pid)
   local out
-  out=$(adb_dev install -r -t "$APK" 2>&1 | tr -d '\r') || true
+  out=$(ADB_TIMEOUT=$ADB_INSTALL_TIMEOUT adb_dev install -r -t "$APK" 2>&1 | tr -d '\r') || true
   if [[ $out == *Success* ]] && poll 60 2 new_process_running; then
     expect_blocked "$HOME_APP_B" "after the restart"
     expect_released "$HOME_APP_A" "after the restart"
@@ -1658,7 +1686,7 @@ check_settings() {
   # A new process (install -r) reads the stored settings: nothing comes back.
   OLD_PID=$(app_pid)
   local out
-  out=$(adb_dev install -r -t "$APK" 2>&1 | tr -d '\r') || true
+  out=$(ADB_TIMEOUT=$ADB_INSTALL_TIMEOUT adb_dev install -r -t "$APK" 2>&1 | tr -d '\r') || true
   if [[ $out == *Success* ]] && poll 60 2 new_process_running; then
     holds_for 5 restriction_lifted "$SETTINGS_RESTRICTION" || problems+=("$SETTINGS_RESTRICTION back after the restart")
     call_log_released || problems+=("READ_CALL_LOG POLICY_FIXED again after the restart")
@@ -3355,6 +3383,55 @@ run_check() {
   "$fn" || record FAIL "$fn" "check aborted unexpectedly"
 }
 
+list_checks() {
+  local fn
+  for fn in "${SETUP_CHECKS[@]}" "${CHECKS[@]}"; do
+    printf '%s\n' "${fn#check_}"
+  done
+}
+
+# The checks chosen with --only (function names); empty: all of them.
+SELECTED=()
+
+# Adds the comma-separated ids $1 to SELECTED; dies on an id that is not a check.
+select_checks() {
+  local id fn known c
+  local -a ids
+  IFS=',' read -r -a ids <<<"$1"
+  [[ ${#ids[@]} -gt 0 ]] || die "--only needs a check id (see --list)."
+  for id in "${ids[@]}"; do
+    fn="check_${id#check_}"
+    known=0
+    for c in "${SETUP_CHECKS[@]}" "${CHECKS[@]}"; do
+      if [[ $c == "$fn" ]]; then known=1; fi
+    done
+    [[ $known -eq 1 ]] || die "unknown check id: '$id' (see --list)."
+    SELECTED+=("$fn")
+  done
+}
+
+selected() {
+  local fn
+  [[ ${#SELECTED[@]} -gt 0 ]] || return 0
+  for fn in "${SELECTED[@]}"; do
+    if [[ $fn == "$1" ]]; then return 0; fi
+  done
+  return 1
+}
+
+# Stops the whole run after TIME_LIMIT seconds: SIGUSR1 to the script, whose trap ends it (the cleanup still runs).
+start_watchdog() {
+  [[ $TIME_LIMIT -gt 0 ]] || return 0
+  trap 'info "ERROR: the time limit of $TIME_LIMIT s is over; cleaning up."; exit 124' USR1
+  (
+    sleep "$TIME_LIMIT" &
+    sleeper=$!
+    trap 'kill "$sleeper" 2>/dev/null; exit 0' TERM
+    wait "$sleeper" && kill -USR1 "$$"
+  ) &
+  WATCHDOG_PID=$!
+}
+
 main() {
   while [[ $# -gt 0 ]]; do
     case $1 in
@@ -3374,6 +3451,20 @@ main() {
         shift
         ;;
       --keep) KEEP=1 ;;
+      --list)
+        list_checks
+        exit 0
+        ;;
+      --only)
+        [[ $# -ge 2 ]] || die "--only needs a value (see --list)."
+        select_checks "$2"
+        shift
+        ;;
+      --time-limit)
+        [[ $# -ge 2 && $2 =~ ^[0-9]{1,6}$ ]] || die "--time-limit needs a number of seconds."
+        TIME_LIMIT=$2
+        shift
+        ;;
       -h | --help)
         usage
         exit 0
@@ -3391,33 +3482,18 @@ main() {
   CHECKS_STARTED=1
   trap cleanup EXIT
   trap 'exit 130' INT TERM
+  start_watchdog
 
   local started=$SECONDS
   save_device_values || info "WARNING: the device values could not be read; they are not restored at the end."
   info ""
-  run_check check_owner_while_running
-  run_check check_provision
-  run_check check_policy_status
-  run_check check_home
-  run_check check_restrictions_effective
-  run_check check_volume_guard
-  run_check check_reboot
-  run_check check_update
-  run_check check_old_app_policies
-  run_check check_maintenance
-  run_check check_reboot_in_maintenance
-  run_check check_crash_escape
-  run_check check_markers
-  run_check check_settings
-  run_check check_home_app
-  run_check check_settings_transfer
-  run_check check_return_home
-  run_check check_device_values
-  run_check check_update_wrong_key
-  run_check check_update_waits_for_wifi
-  run_check check_update_self
-  run_check check_reports
-  run_check check_release
+  local fn
+  for fn in "${SETUP_CHECKS[@]}"; do
+    run_check "$fn"
+  done
+  for fn in "${CHECKS[@]}"; do
+    if selected "$fn"; then run_check "$fn"; fi
+  done
 
   local duration=$((SECONDS - started))
   info ""
