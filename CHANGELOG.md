@@ -2,6 +2,12 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
+## 0.4.1 (10) - 2026-12-22
+
+- Checked on Android 17 (emulator). `scripts/provision.sh` stopped there before setting up a phone; it no longer does.
+- New version of the UI library (Compose). The home screens look the same; rows in the admin area are slightly more
+  compact.
+
 ## 0.4.0 (9) - 2026-12-22
 
 - The app button and the Apps page open an app at its start screen (Signal: the chat list) instead of where it was
