@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
@@ -154,6 +156,18 @@ class AdminSettingsTest {
         rule.onNodeWithTag("settingSlider").performSemanticsAction(SemanticsActions.SetProgress) {
             assertTrue("slider refused $percent", it(percent))
         }
+    }
+
+    @Test
+    fun aJumpLinkBringsItsSectionIntoView() {
+        show()
+        // The first row of "Configuration" is far below the status card.
+        rule.onNodeWithTag("changePin").assertIsNotDisplayed()
+        rule.onNodeWithTag("jump:config").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("changePin").assertIsDisplayed()
+        // The test backend is a Device Owner, so the danger zone has its link too.
+        rule.onNodeWithTag("jump:release").assertExists()
     }
 
     @Test

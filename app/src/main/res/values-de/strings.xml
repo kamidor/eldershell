@@ -34,6 +34,7 @@
     </plurals>
     <string name="admin_title">Verwaltung</string>
     <string name="admin_wait">Bitte warten …</string>
+    <string name="admin_jump_title">Springen zu</string>
     <string name="admin_section_device">Gerät und Sperren</string>
     <string name="admin_section_apps">Apps</string>
     <string name="admin_section_volume">Lautstärke</string>

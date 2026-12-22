@@ -6,6 +6,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -56,12 +59,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -213,6 +221,8 @@ fun AdminScreen(
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scrollState = rememberScrollState()
+    // Top of each section in the scrolled column, for the jump links.
+    val sectionTops = remember { mutableMapOf<AdminSection, Int>() }
     val mutex = remember { Mutex() }
     var snapshot by remember { mutableStateOf<AdminSnapshot?>(null) }
     // An action of this screen runs; [busy] below also covers a running export or import.
@@ -591,6 +601,10 @@ fun AdminScreen(
                     // One derivation feeds the status card and the rows, so they cannot disagree.
                     val rows = policyRows(snap)
                     StatusCard(snap, statusSummary(statusEntries(snap)))
+                    JumpLinks(snap.deviceOwner) { section ->
+                        sectionTops[section]?.let { scope.launch { scrollState.animateScrollTo(it) } }
+                    }
+                    SectionAnchor(AdminSection.DEVICE, sectionTops)
                     DeviceSection(
                         snap = snap,
                         policyRows = rows,
@@ -630,6 +644,7 @@ fun AdminScreen(
                             }
                         },
                     )
+                    SectionAnchor(AdminSection.APPS, sectionTops)
                     AppsSection(
                         managedCount = snap.managedAppsCount,
                         signalMarker = snap.settings.showSignalMarker,
@@ -637,6 +652,7 @@ fun AdminScreen(
                         onManageApps = onManageApps,
                         onOpen = { openFailed = !onOpen(it) },
                     )
+                    SectionAnchor(AdminSection.VOLUME, sectionTops)
                     val callVolumeOff = stringResource(R.string.admin_setting_call_volume_off)
                     VolumeSection(
                         snap = snap,
@@ -654,6 +670,7 @@ fun AdminScreen(
                             }
                         },
                     )
+                    SectionAnchor(AdminSection.CONFIG, sectionTops)
                     val confirmCallOff = stringResource(R.string.admin_setting_confirm_call_off)
                     val hideSimOff = stringResource(R.string.admin_setting_hide_sim_off)
                     val onlyWifiOff = stringResource(R.string.admin_update_only_wifi_off_confirm)
@@ -688,6 +705,7 @@ fun AdminScreen(
                         onExport = { importOutcome = null; pickerFailed = !onExportSettings() },
                         onImport = { importOutcome = null; pickerFailed = !onImportSettings() },
                     )
+                    SectionAnchor(AdminSection.DEVICE_VALUES, sectionTops)
                     val sosOff = stringResource(R.string.admin_device_value_sos_off_confirm)
                     val powerOff = stringResource(R.string.admin_device_value_power_off_confirm)
                     DeviceValuesSection(
@@ -705,6 +723,7 @@ fun AdminScreen(
                         },
                         onEditFontScale = { editingFontScale = true },
                     )
+                    SectionAnchor(AdminSection.UPDATES, sectionTops)
                     UpdateSection(
                         source = snap.updateSource,
                         status = snap.update,
@@ -734,6 +753,7 @@ fun AdminScreen(
                             changeSettings(snap.settings, onlyWifiOff) { it.copy(onlyUnmeteredNetwork = on) }
                         },
                     )
+                    SectionAnchor(AdminSection.REPORTS, sectionTops)
                     ReportSection(
                         snap = snap,
                         testOutcome = telegramTest,
@@ -751,6 +771,7 @@ fun AdminScreen(
                             changeSettings(snap.settings, onlyWifiOff) { it.copy(onlyUnmeteredNetwork = on) }
                         },
                     )
+                    SectionAnchor(AdminSection.DIAGNOSTICS, sectionTops)
                     DiagnosticsSection(
                         snap.diagnostics,
                         snap.guard,
@@ -779,6 +800,7 @@ fun AdminScreen(
                     })
                     // At the very end, away from the everyday controls.
                     if (snap.deviceOwner) {
+                        SectionAnchor(AdminSection.RELEASE, sectionTops)
                         ReleaseSection(busy) {
                             releaseMessage = null
                             releaseSession = foregroundSession.get()
@@ -2149,6 +2171,61 @@ private fun ReleaseConfirm(busy: Boolean, onConfirm: () -> Unit, onCancel: () ->
         }
         OutlinedButton(onClick = onCancel, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(R.string.cancel))
+        }
+    }
+}
+
+/** The sections of the admin page that the jump links lead to, in page order. */
+private enum class AdminSection(val label: Int, val tag: String) {
+    DEVICE(R.string.admin_section_device, "device"),
+    APPS(R.string.admin_section_apps, "apps"),
+    VOLUME(R.string.admin_section_volume, "volume"),
+    CONFIG(R.string.admin_section_config, "config"),
+    DEVICE_VALUES(R.string.admin_section_device_values, "deviceValues"),
+    UPDATES(R.string.admin_section_updates, "updates"),
+    REPORTS(R.string.admin_section_reports, "reports"),
+    DIAGNOSTICS(R.string.admin_section_diagnostics, "diagnostics"),
+    RELEASE(R.string.admin_section_release, "release"),
+}
+
+/** An empty marker that records where its section starts in the scrolled column (for [JumpLinks]). */
+@Composable
+private fun SectionAnchor(section: AdminSection, tops: MutableMap<AdminSection, Int>) {
+    Spacer(
+        Modifier
+            .onGloballyPositioned { tops[section] = it.positionInParent().y.toInt() }
+            .testTag("section:${section.tag}"),
+    )
+}
+
+/** A compact, wrapping row of links under the status card that scroll to the sections below. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun JumpLinks(deviceOwner: Boolean, onJump: (AdminSection) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+        Text(
+            text = stringResource(R.string.admin_jump_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (section in AdminSection.entries) {
+                if (section == AdminSection.RELEASE && !deviceOwner) continue
+                val label = stringResource(section.label)
+                AssistChip(
+                    onClick = { onJump(section) },
+                    label = { Text(label) },
+                    // The words are the section headings below: only a description is exposed, so that a search
+                    // for a heading by its text finds the heading alone.
+                    modifier = Modifier
+                        .testTag("jump:${section.tag}")
+                        .clearAndSetSemantics {
+                            contentDescription = label
+                            role = Role.Button
+                            onClick { onJump(section); true }
+                        },
+                )
+            }
         }
     }
 }

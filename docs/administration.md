@@ -13,7 +13,7 @@ normal Android settings page.
 At the top, the "Device status" card counts the deviations and names them, or reports "Everything as configured".
 It covers the restrictions, permissions, the volume guard and volumes, the device values, the settings file, a
 version the self-update marked faulty and, while Telegram reports are on, the Telegram status. Maintenance mode and a
-missing Device Owner appear as a notice, not as a deviation. Below the card are these sections:
+missing Device Owner appear as a notice, not as a deviation. Under the card a row of links ("Jump to") scrolls to each of the sections below. They are:
 
 - **Device and restrictions:** Device Owner yes/no, each restriction with expected and actual state and a "managed"
   switch and "Maintenance mode" with the remaining time.

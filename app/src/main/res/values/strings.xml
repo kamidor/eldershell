@@ -43,6 +43,7 @@
     </plurals>
     <string name="admin_title">Admin</string>
     <string name="admin_wait">Please wait …</string>
+    <string name="admin_jump_title">Jump to</string>
     <string name="admin_section_device">Device and restrictions</string>
     <string name="admin_section_apps">Apps</string>
     <!-- Section heading; admin_area_volume is the category in the status card. -->
