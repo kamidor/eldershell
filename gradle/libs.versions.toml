@@ -6,6 +6,7 @@ activityCompose = "1.13.0"
 junit = "4.13.2"
 androidxTestExtJunit = "1.3.0"
 androidxTestRunner = "1.7.0"
+espresso = "3.7.0"
 # ktlint itself (Maven group io.github.ktlint.core since 2.0) and the Gradle plugin that runs it. The pre-commit hook
 # uses pkgs.ktlint from the Nix shell and warns if its version differs from this one.
 ktlint = "2.0.0"
@@ -22,6 +23,7 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

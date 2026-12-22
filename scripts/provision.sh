@@ -192,20 +192,25 @@ count_users() {
 }
 
 # Classifies `dpm list-owners` output on stdin for our admin component. Fixed-string matching only.
-# Prints ours (our device owner, nothing else), none ("no owners"), other (any profile owner or other device
-# owner), or unknown (anything unparseable).
+# The last line must be "exit=<status>" of the command. Prints ours (our device owner, nothing else), none, other (any
+# profile owner or other device owner), or unknown (anything unparseable). None is "no owners" on Android 15 and no
+# output at all on Android 17. Without "exit=0" everything is unknown.
 classify_owners() {
   awk -v want="admin=$ADMIN_COMPONENT," '
-    /^[[:space:]]*no owners[[:space:]]*$/ { none = 1; next }
+    { last = $0 }
+    /^[[:space:]]*(no owners)?[[:space:]]*$/ || $0 == "exit=0" { next }
     index($0, "admin=") {
       if (index($0, "ProfileOwner")) { other++ }
       else if (index($0, want) && index($0, "DeviceOwner")) { ours++ }
       else { other++ }
+      next
     }
+    { unread++ }
     END {
-      if (other > 0) print "other"
+      if (last != "exit=0") print "unknown"
+      else if (other > 0) print "other"
       else if (ours > 0) print "ours"
-      else if (none) print "none"
+      else if (!unread) print "none"
       else print "unknown"
     }
   '
@@ -393,9 +398,9 @@ owner_state() {
     echo none
     return 0
   fi
-  owners=$(adb_dev shell dpm list-owners 2>&1) || die "'dpm list-owners' failed:
+  owners=$(adb_dev shell 'dpm list-owners; echo "exit=$?"' 2>&1) || die "'dpm list-owners' failed:
 $owners"
-  state=$(tr -d '\r' <<<"$owners" | classify_owners)
+  state=$(tr -d '\r' <<<"$owners" | classify_owners) || die "The output of 'dpm list-owners' could not be evaluated."
   if [[ $state == unknown ]]; then
     die "The output of 'dpm list-owners' is not readable:
 $owners"

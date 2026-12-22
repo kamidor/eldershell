@@ -250,21 +250,25 @@ device_time() {
 # Prints ours, none, other or unknown for `dpm list-owners` (fixed-string matching, as in provision.sh).
 owner_state() {
   local owners
-  owners=$(dev dpm list-owners) || {
+  owners=$(dev 'dpm list-owners; echo "exit=$?"') || {
     echo unknown
     return 0
   }
   awk -v want="admin=$ADMIN_COMPONENT," '
-    /^[[:space:]]*no owners[[:space:]]*$/ { none = 1; next }
+    { last = $0 }
+    /^[[:space:]]*(no owners)?[[:space:]]*$/ || $0 == "exit=0" { next }
     index($0, "admin=") {
       if (index($0, "ProfileOwner")) { other++ }
       else if (index($0, want) && index($0, "DeviceOwner")) { ours++ }
       else { other++ }
+      next
     }
+    { unread++ }
     END {
-      if (other > 0) print "other"
+      if (last != "exit=0") print "unknown"
+      else if (other > 0) print "other"
       else if (ours > 0) print "ours"
-      else if (none) print "none"
+      else if (!unread) print "none"
       else print "unknown"
     }
   ' <<<"$owners"
@@ -3011,7 +3015,7 @@ end_report_logcat() {
 # file. Never prints the file's lines.
 report_logcat_mark() {
   dev log -p i -t ElderShellAcceptance "$1" >/dev/null || return 1
-  poll 30 1 grep -qF "$1" "$REPORT_LOGCAT_FILE"
+  poll 30 1 grep -qxF -- "$1" "$REPORT_LOGCAT_FILE"
 }
 
 stop_report_logcat() {
@@ -3307,8 +3311,14 @@ check_reports() {
       problems+=("e: the logcat capture does not hold the credential save: credentials in logcat not searched")
     else
       local status=0
-      leaked=$(grep -cF -e "$REPORT_TOKEN" -e "${REPORT_TOKEN#*:}" -e "$REPORT_CHAT" -e "${REPORT_CHAT#-}" "$REPORT_LOGCAT_FILE") || status=$?
-      if [[ $status -gt 1 || ! $leaked =~ ^[0-9]+$ ]]; then
+      # Android 17's adbd logs every shell command, so also this script's own report_credentials broadcast: only that
+      # line is left out.
+      leaked=$(awk -v a="${REPORT_TOKEN#*:}" -v b="$REPORT_TOKEN" -v c="${REPORT_CHAT#-}" '
+        index($0, "adbd service requested ") == 1 && index($0, "DebugReportReceiver -a report_credentials ") { next }
+        index($0, a) || index($0, b) || index($0, c) { n++ }
+        END { print n + 0 }
+      ' "$REPORT_LOGCAT_FILE") || status=$?
+      if [[ $status -ne 0 || ! $leaked =~ ^[0-9]+$ ]]; then
         problems+=("e: the logcat capture could not be searched")
       elif [[ $leaked -ne 0 ]]; then
         problems+=("e: $leaked logcat lines with a test credential")

@@ -22,7 +22,7 @@ removal of the Device Owner, the provisioning script.
 - An install over adb brings up a prompt on the phone ("Install via USB") that must be tapped by hand, so
   unattended adb installs do not work there.
 
-**Samsung Galaxy A18**: not tested yet.
+**Samsung Galaxy A17 5G**: not tested yet.
 
 Not tested on a real phone, in particular:
 

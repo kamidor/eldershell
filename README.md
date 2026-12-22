@@ -83,7 +83,7 @@ phone and on the Android 15 emulator (see [Status](#status)). To build it, see [
   script. An acceptance script checks the Device Owner features there; there are also JVM unit tests and
   instrumented tests.
 - The Telegram reports have not been tested against the real Bot API.
-- A second model, a **Samsung Galaxy A18**, is planned and not tested yet.
+- A second model, a **Samsung Galaxy A17 5G**, is planned and not tested yet.
 
 The full list is in [What is tested and what is not](docs/testing.md#what-is-tested-and-what-is-not) and
 [Known gaps](docs/testing.md#known-gaps).

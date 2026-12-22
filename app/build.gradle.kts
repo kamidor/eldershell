@@ -268,6 +268,8 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    // Only raises the version Compose brings along: 3.5.0 does not run on Android 17.
+    androidTestImplementation(libs.androidx.test.espresso.core)
 }
 
 /**

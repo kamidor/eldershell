@@ -19,10 +19,11 @@
 
       # Keep these in sync with the Gradle build (compileSdk, buildToolsVersion).
       buildToolsVersion = "36.0.0";
-      # 35 = Android 15, which the target phone runs. 36 = compile SDK.
+      # 35 = Android 15, which the target phone runs. 36 = compile SDK. 37.0 = Android 17, only for its emulator image.
       platformVersions = [
         "35"
         "36"
+        "37.0"
       ];
 
       androidComposition = pkgs.androidenv.composeAndroidPackages {
