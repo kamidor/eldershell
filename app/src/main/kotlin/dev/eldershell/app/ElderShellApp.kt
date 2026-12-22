@@ -61,6 +61,9 @@ class ElderShellApp : Application() {
         // The automatic report's jobs follow the switch; an important event a crashed process left is picked up.
         // Background only; before the first unlock it does nothing (the unlock broadcast follows).
         dev.eldershell.app.report.ReportWork.onProcessStart(this)
+        // ANRs and native crashes of earlier processes into the event log (recorded and reported, never counted as
+        // crashes); after the report's start hook, which an important entry asks for a check. Background only.
+        dev.eldershell.app.diag.ProcessExitWork.recordLater(this)
     }
 
     /**

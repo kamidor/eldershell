@@ -23,6 +23,8 @@ class ImportantEventsTest {
                 EventKind.GUARD_SETUP_FAILED,
                 EventKind.UPDATE_BAD_VERSION,
                 EventKind.UPDATE_FAILED,
+                EventKind.ANR,
+                EventKind.NATIVE_CRASH,
             ),
             alerting.toSet(),
         )

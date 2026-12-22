@@ -30,9 +30,16 @@ class StartOrderTest {
             "CacheReportFiles.deleteLater(",
             "UpdateWork.onProcessStart(",
             "ReportWork.onProcessStart(",
+            "ProcessExitWork.recordLater(",
         )) {
             assertTrue("$work before the crash recorder", recorder < at(work))
         }
+    }
+
+    @Test
+    fun earlierExitsAreRecordedAfterTheReportStartHook() {
+        // An important entry asks the automatic report for a check, which does nothing before its start hook.
+        assertTrue(at("ReportWork.onProcessStart(") < at("ProcessExitWork.recordLater("))
     }
 
     @Test

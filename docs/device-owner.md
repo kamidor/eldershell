@@ -123,7 +123,8 @@ If the app crashed repeatedly at start while it is the fixed home screen and saf
 unusable. Therefore 3 crashes of the same app version within 2 minutes, without a restart between them, lift the
 settings restrictions and the fixed home screen, already on the third crash. Crashes of an older version do not count
 against a new one. Only crashes from an uncaught Kotlin/Java exception count; native crashes, "App not responding" (ANR)
-and being killed for low memory do not.
+and being killed for low memory do not. Native crashes and ANRs are recorded in the event log at the next start of
+the app (and alert over Telegram, see [Reports](reports.md#what-is-sent-and-when)), but never count here.
 
 Device Owner, the uninstall and "Force stop" blocks and the granted permissions stay in place. The device values (see
 [Device values](administration.md#device-values)) are neither written nor reset during the escape. The admin area

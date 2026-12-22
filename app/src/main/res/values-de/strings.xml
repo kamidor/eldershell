@@ -346,6 +346,8 @@
     <string name="event_update_bad_version">Update als fehlerhaft markiert</string>
     <string name="event_pin_prompt_off">PIN-Abfrage ausgeschaltet</string>
     <string name="event_pin_prompt_on">PIN-Abfrage eingeschaltet</string>
+    <string name="event_anr">App reagiert nicht (ANR)</string>
+    <string name="event_native_crash">Nativer Absturz</string>
 
     <string name="admin_release">Device Owner abgeben</string>
     <string name="admin_release_pin_title">PIN erneut eingeben</string>

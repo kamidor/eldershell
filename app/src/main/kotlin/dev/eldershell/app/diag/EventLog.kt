@@ -50,6 +50,12 @@ enum class EventKind {
     UPDATE_BAD_VERSION,
     PIN_PROMPT_OFF,
     PIN_PROMPT_ON,
+
+    /** An earlier process was ended as not responding; recorded at the next start (see [ProcessExitRecorder]). */
+    ANR,
+
+    /** An earlier process ended in a native crash; recorded at the next start (see [ProcessExitRecorder]). */
+    NATIVE_CRASH,
 }
 
 /**

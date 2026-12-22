@@ -33,9 +33,9 @@ for the Bot API, never against the real one.
 
 ## What is sent, and when
 
-- **Alert**, soon after important events (a crash, the crash-loop escape, a volume guard that could not start, a version
-  marked faulty, a failed update): one line per event, at most 20. Everything else in the event log waits for the report
-  file. A burst becomes one alert; alerts normally come at least 15 minutes apart and at most 10 within 24 hours, after
+- **Alert**, soon after important events (a crash, also a native crash or an ANR seen at the next start, the crash-loop
+  escape, a volume guard that could not start, a version marked faulty, a failed update): one line per event, at most
+  20. Everything else in the event log waits for the report file. A burst becomes one alert; alerts normally come at least 15 minutes apart and at most 10 within 24 hours, after
   which they pause while the alive notice goes on.
 - **Alive notice**, about once a week: "ElderShell alive <time>", the app version, whether the volume guard runs,
   the battery level, the deviations of "Device status", the last phone start and the number of new log entries. A

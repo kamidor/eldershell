@@ -22,6 +22,8 @@ object ImportantEvents {
         EventKind.GUARD_SETUP_FAILED,
         EventKind.UPDATE_BAD_VERSION,
         EventKind.UPDATE_FAILED,
+        EventKind.ANR,
+        EventKind.NATIVE_CRASH,
     )
 
     /** These may pass the alert cool-down once per boot (never the daily cap): the phone lost its protection. */

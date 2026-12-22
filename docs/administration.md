@@ -205,8 +205,9 @@ grants is assumed from experience, not documented.
 
 ## Event log
 
-The app keeps the last 50 events: crashes, the crash-loop escape, maintenance mode, failures of the volume guard and
-of restrictions, app updates and the self-update's steps, phone starts, a changed admin PIN (never the PIN itself)
+The app keeps the last 50 events: crashes (native crashes and "App not responding" (ANR) are recorded at the
+next start of the app), the crash-loop escape, maintenance mode, failures of the volume guard and of restrictions,
+app updates and the self-update's steps, phone starts, a changed admin PIN (never the PIN itself)
 and its prompt switched on or off, every settings change with old -> new, and the removal of the Device Owner. To
 see them: admin area -> Diagnostics -> "Events", newest first. Besides the log there is an archive of the last 2000
 entries; "Clear all events" empties both.

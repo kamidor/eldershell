@@ -395,6 +395,8 @@
     <string name="event_update_bad_version">Update marked as faulty</string>
     <string name="event_pin_prompt_off">PIN prompt switched off</string>
     <string name="event_pin_prompt_on">PIN prompt switched on</string>
+    <string name="event_anr">App not responding (ANR)</string>
+    <string name="event_native_crash">Native crash</string>
 
     <!-- Device Owner release -->
     <string name="admin_release">Remove Device Owner</string>
