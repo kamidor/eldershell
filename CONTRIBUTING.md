@@ -19,7 +19,7 @@ nix develop -c ./gradlew testDebugUnitTest              # JVM unit tests
 nix develop -c ./gradlew check                          # acceptance command: unit tests, lint, ktlint, scripts
 nix develop -c ./gradlew ktlintFormat                   # fix the Kotlin formatting where ktlint can
 nix develop -c ./gradlew compileDebugAndroidTestKotlin  # compile the instrumented tests without a device
-ANDROID_SERIAL=emulator-5554 nix develop -c ./gradlew connectedDebugAndroidTest   # instrumented tests (oma35)
+nix develop -c bash scripts/ui-tests.sh                 # instrumented tests on oma35, restores the emulator afterwards
 nix develop -c bash scripts/acceptance.sh --serial emulator-5556 --apk app/build/outputs/apk/debug/app-debug.apk
 nix develop -c ./gradlew checkScripts                   # bash -n and shellcheck on scripts/*.sh and scripts/hooks/*
 ```
@@ -34,8 +34,9 @@ nix develop -c ./gradlew checkScripts                   # bash -n and shellcheck
   and shellcheck on the staged files only; it never changes files).
 - Run only one Gradle build at a time on a machine (parallel builds share the Gradle daemon and the build
   directory); serialise them, for example with `flock` on a lock file.
-- `connectedDebugAndroidTest` installs the app and changes app state on the device. Afterwards restore the test
-  emulator: install the debug APK again (`adb -s <serial> install -r -t ...`), grant `READ_CONTACTS`, `CALL_PHONE`,
+- `connectedDebugAndroidTest` installs the app and changes app state on the device. `scripts/ui-tests.sh` runs it
+  on oma35 and restores the emulator by itself (it refuses any other device). Without the script, afterwards restore
+  the test emulator: install the debug APK again (`adb -s <serial> install -r -t ...`), grant `READ_CONTACTS`, `CALL_PHONE`,
   `POST_NOTIFICATIONS`, `READ_PHONE_STATE` and `READ_CALL_LOG` with `pm grant`, set the home app with
   `cmd package set-home-activity dev.eldershell.app/.HomeActivity`, and reset the per-device settings and the app
   locale.

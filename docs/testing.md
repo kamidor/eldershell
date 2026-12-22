@@ -138,6 +138,21 @@ a release APK (only the testOnly debug APK can be removed again via adb), the re
 and factory reset and safe mode (the restrictions are only read as set, not tried out). The Telegram check does not
 prove the coalescing wait exactly and checks only part of the state after the reset.
 
+## Instrumented tests on oma35
+
+`scripts/ui-tests.sh` runs `connectedDebugAndroidTest` on `emulator-5554` after checking that it is the AVD `oma35`
+(any other device is left alone), and restores the emulator afterwards, also after a failure: the debug APK again, the
+five permissions, ElderShell as the home app, the per-device settings (debug hook `settings_reset`) and the app's
+language. Its exit status is the test result (3: tests passed, restore failed).
+
+```sh
+nix develop -c bash scripts/ui-tests.sh
+nix develop -c bash scripts/ui-tests.sh -- -Pandroid.testInstrumentationRunnerArguments.class=dev.eldershell.app.update.SessionInstallerTest
+```
+
+The tests never place a call and never make the emulator Device Owner. What needs a Device Owner (the silent install
+commit, the receivers' enforcing path) is checked by the acceptance script instead.
+
 ## Known gaps
 
 - In the quick settings (status bar), mobile data can still be turned on and off despite the restrictions
