@@ -36,7 +36,7 @@ import dev.eldershell.app.apps.AppLabel
 import dev.eldershell.app.apps.ManagedAppsStore
 import dev.eldershell.app.apps.ResolvedAppButton
 import dev.eldershell.app.apps.SystemManagedAppsBackend
-import dev.eldershell.app.apps.appStartIntent
+import dev.eldershell.app.apps.openApp
 import dev.eldershell.app.apps.resolveAppButtons
 import dev.eldershell.app.apps.resolveHomeAppButton
 import dev.eldershell.app.apps.resolveManagedApps
@@ -212,17 +212,8 @@ class HomeActivity : ComponentActivity() {
                     ReturnHomeSignals.ownAction()
                     Caller.start(this, it)
                 },
-                onLaunchApp = {
-                    ReturnHomeSignals.ownAction()
-                    try {
-                        startActivity(appStartIntent(this, it))
-                    } catch (e: ActivityNotFoundException) {
-                        refresh()
-                    } catch (e: Exception) {
-                        // SecurityException and the like: a launcher must not crash because an app misbehaves.
-                        Log.w("ElderShell", "start of ${intentTarget(it)} failed (${e.javaClass.simpleName})")
-                    }
-                },
+                onLaunchApp = { launchApp(it, homeButton = false) },
+                onLaunchHomeApp = { launchApp(it, homeButton = true) },
                 onOpenSystemApp = {
                     ReturnHomeSignals.ownAction()
                     try {
@@ -527,6 +518,19 @@ class HomeActivity : ComponentActivity() {
         if (essential.all(::isGranted)) needsSettings = false
         refreshAppButtons()
         reloadKey++
+    }
+
+    /** A tap on an app button ([homeButton]: the home page's), opened as [openApp] decides. */
+    private fun launchApp(intent: Intent, homeButton: Boolean) {
+        ReturnHomeSignals.ownAction()
+        try {
+            openApp(this, intent, homeButton)?.let(::startActivity)
+        } catch (e: ActivityNotFoundException) {
+            refresh()
+        } catch (e: Exception) {
+            // SecurityException and the like: a launcher must not crash because an app misbehaves.
+            Log.w("ElderShell", "start of ${intentTarget(intent)} failed (${e.javaClass.simpleName})")
+        }
     }
 
     /**

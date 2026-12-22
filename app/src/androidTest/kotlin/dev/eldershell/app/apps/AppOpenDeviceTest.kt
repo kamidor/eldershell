@@ -148,10 +148,34 @@ class AppOpenDeviceTest {
     @Test
     fun anOngoingCallNotificationBringsTheAppBackAsItWasLeft() {
         leaveFixtureDeep()
+        // Also with one conversation waiting: the call comes first.
+        fixture(Fixture.ACTION_MESSAGE, id = 1, shortcut = "chat-1")
         fixture(Fixture.ACTION_CALL, id = 50)
-        waitUntil("call notification seen") { notifications().size == 1 }
+        waitUntil("notifications seen") { notifications().size == 2 }
         backHome()
         tapAppButton()
         expectStack("Deeper", "Start")
+    }
+
+    @Test
+    fun oneConversationIsOpenedDirectly() {
+        leaveFixtureDeep()
+        fixture(Fixture.ACTION_MESSAGE, id = 1, shortcut = "chat-1")
+        waitUntil("message seen") { notifications().size == 1 }
+        backHome()
+        tapAppButton()
+        // The notification's content intent: the conversation screen comes up on the app's task.
+        expectStack("Chat", "Deeper", "Start")
+    }
+
+    @Test
+    fun twoConversationsStartTheAppFresh() {
+        leaveFixtureDeep()
+        fixture(Fixture.ACTION_MESSAGE, id = 1, shortcut = "chat-1")
+        fixture(Fixture.ACTION_MESSAGE, id = 2, tag = "chat")
+        waitUntil("messages seen") { notifications().size == 2 }
+        backHome()
+        tapAppButton()
+        expectStack("Start")
     }
 }

@@ -7,8 +7,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * What the marker of the home page's app button needs to know about one active notification. Content (title, text, people) is never read.
- * [groupKey] is `StatusBarNotification.getGroupKey()`, [category] `Notification.category`.
+ * What the marker of the home page's app button and a tap on an app button need to know about one active
+ * notification. Content (title, text, people) is never read.
+ * [groupKey] is `StatusBarNotification.getGroupKey()`, [category] `Notification.category`; [messagingStyle] whether it
+ * uses `Notification.MessagingStyle` (its template name only); [conversation] see
+ * [dev.eldershell.app.apps.conversationKeyOf]; [key] and [postTime] are the `StatusBarNotification`'s.
  */
 data class NotificationFacts(
     val packageName: String,
@@ -17,6 +20,10 @@ data class NotificationFacts(
     val groupSummary: Boolean,
     val groupKey: String?,
     val category: String? = null,
+    val messagingStyle: Boolean = false,
+    val conversation: String = "",
+    val key: String = "",
+    val postTime: Long = 0,
 )
 
 /**

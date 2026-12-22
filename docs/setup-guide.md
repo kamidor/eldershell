@@ -157,7 +157,8 @@ connected, add the serial from `adb devices` at the end. What the script checks:
 your organization" (on the Android 15 emulator at the bottom of the quick settings, after swiping down twice; other
 phones may show it elsewhere).
 *If not:* see section 9. Two warnings do not stop the setup: without notification access only the app button marker
-is missing (allow it later with "Open notification access" in the admin area); if `WRITE_SECURE_SETTINGS` or
+and the direct opening of a single conversation are missing, and an app's ongoing call is seen only through the
+phone's call state (allow it later with "Open notification access" in the admin area); if `WRITE_SECURE_SETTINGS` or
 `WRITE_SETTINGS` is not granted, the admin area shows those device values as "permission missing" and the app does
 not set them (Xiaomi: turn on "USB debugging (Security settings)", section 5, and run the command the warning names).
 

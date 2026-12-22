@@ -78,6 +78,8 @@ private val CONTACTS_RETRY_DELAYS_MILLIS = longArrayOf(1_000, 2_000, 4_000, 8_00
  * @param adminBackend policy and guard access of the admin screen; @param pinChecker shared so that the attempt
  *   throttle survives leaving and re-entering the PIN screen.
  * @param homeSignal incremented when a HOME intent arrives while the activity is alive.
+ * @param onLaunchApp a button on the Apps page; @param onLaunchHomeApp the home page's app button (the same unless
+ *   given).
  * @param favouriteOrder turns the alphabetical favourites into the remembered home screen order.
  * @param callLog source of the missed-call markers; @param callLogKey changes when the call log changed.
  * @param appMarker whether the home app button (Signal) has new notifications.
@@ -101,6 +103,7 @@ fun AppRoot(
     onOpenSystemApp: (Intent) -> Boolean,
     adminBackend: AdminBackend,
     pinChecker: PinChecker,
+    onLaunchHomeApp: (Intent) -> Unit = onLaunchApp,
     managedApps: ManagedAppsBackend = NoManagedApps,
     favouriteOrder: FavouriteOrder = FavouriteOrder.Alphabetical,
     onManagedAppsChanged: () -> Unit = {},
@@ -329,7 +332,7 @@ fun AppRoot(
                         onAllContacts = { screen = Screen.AllContacts },
                         onDialPad = { screen = Screen.DialPad },
                         onApps = { screen = Screen.Apps },
-                        onLaunchApp = onLaunchApp,
+                        onLaunchApp = onLaunchHomeApp,
                         // Read at the press, so a switch changed in the admin area applies at once.
                         onAdminGesture = {
                             screen = if (pinNeeded(pinChecker::pinAsked)) Screen.Pin else Screen.Admin

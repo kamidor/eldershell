@@ -69,7 +69,8 @@ read) or they are swiped away. With another app on the button it reads "<name> Â
 tested with Signal only.
 
 For this the app has a notification listener that only checks whether the app on the button has notifications (and,
-when an app is opened, whether it shows an ongoing call); it neither reads nor stores their content. The app cannot give itself this access, not even as Device Owner. `scripts/provision.sh`
+when an app is opened, whether it shows an ongoing call and which conversations its messages belong to, see
+[Opening apps](#opening-apps)); it neither reads nor stores their content. The app cannot give itself this access, not even as Device Owner. `scripts/provision.sh`
 grants it; by hand it is under Settings > Apps > Special app access > Notification access (the admin area has
 "Open notification access"). Without access the button looks as before, and Diagnostics in the admin area says so.
 
@@ -86,6 +87,12 @@ list), not at the screen where it was left. During a call, or while the app show
 afresh but opened as Android opens it by itself (usually as it was left), so a running call screen is not closed; the
 same happens when the phone cannot tell whether a call is going on. The ongoing call of an app is seen through the notification listener (see [Signal](#signal)); without
 notification access only the phone's own call state counts.
+
+When the app on the home page's button has unread messages from exactly one conversation (for example one Signal
+chat), the button opens that conversation directly, as a tap on its notification would. With messages from several
+conversations, or none, it opens the start screen as above. Only message notifications count, not ongoing ones
+("Signal is running") or calls. The Apps page always opens the start screen. Without notification access, or if the
+conversation cannot be opened, the button opens the start screen.
 
 ## Behind the scenes
 

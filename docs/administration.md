@@ -18,7 +18,7 @@ missing Device Owner appear as a notice, not as a deviation. Under the card a ro
 - **Device and restrictions:** Device Owner yes/no, each restriction with expected and actual state and a "managed"
   switch and "Maintenance mode" with the remaining time.
 - **Apps:** "Manage apps" and shortcuts to the Play Store, Settings, the Phone and Contacts apps and the notification
-  access list (for the app button marker).
+  access list (for the app button marker and for opening a single conversation directly).
 - **Volume:** the volume guard's state, the minimum volumes, "Protect call volume", "Restart volume guard".
 - **Configuration:** "Change PIN", "Ask for PIN", "App on the home page", the switches listed under Per-device
   settings, the "Please charge" threshold, "Export settings", "Import settings", and "Fixed values" that only a new
@@ -42,8 +42,10 @@ Selected apps that are no longer installed stay in the list so they can be remov
 
 **App on the home page** picks the app of the home page's app button from the launchable apps; Signal is the default.
 The button shows the app's own name, or the name stored when it was chosen if the app is missing (then the button is
-greyed out). The marker and the default block of uninstall, force stop and clear data follow the chosen app. The
-marker rule is tested with Signal only.
+greyed out). The marker, the direct opening of a single conversation (see
+[Opening apps](user-guide.md#opening-apps)) and the default block of uninstall, force stop and clear data follow the
+chosen app. The marker rule is tested with Signal only; the direct opening was tested on the emulator with a test app
+only, not with Signal.
 
 After leaving the area, or if the app goes to the background during a PIN check, the PIN is asked again (if the
 prompt is on). Contacts are edited in the system's Contacts app ("Open Contacts app"); the app reloads them when it

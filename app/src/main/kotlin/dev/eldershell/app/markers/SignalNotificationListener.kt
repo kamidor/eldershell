@@ -9,13 +9,15 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import dev.eldershell.app.DebugHooks
+import dev.eldershell.app.apps.conversationKeyOf
 import dev.eldershell.app.settings.settingsForCaller
 
 /**
  * Tracks only whether the home page's app ([markerPackageOf]: Signal unless another app was chosen) has active
  * message notifications and publishes that to
- * [AppNotificationMarker]. Reads package, flags, category and group key of the notifications, never their content,
- * and stores nothing. A tap on an app button also reads them ([activeNotificationsOf]). Notification access cannot be self-granted; `scripts/provision.sh` grants it.
+ * [AppNotificationMarker]. Reads package, flags, category, group key, template, shortcut ID, tag and ID of the
+ * notifications, never their content, and stores nothing. A tap on an app button also reads them
+ * ([activeNotificationsOf]) and may send one's content intent. Notification access cannot be self-granted; `scripts/provision.sh` grants it.
  */
 class SignalNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
@@ -74,6 +76,7 @@ class SignalNotificationListener : NotificationListenerService() {
 
     companion object {
         private const val TAG = "ElderShellMarker"
+        private val MESSAGING_STYLE = Notification.MessagingStyle::class.java.name
 
         /** The connected instance; only its readings reach [AppNotificationMarker]. */
         private val source = ConnectedSource<SignalNotificationListener>(AppNotificationMarker::set)
@@ -125,6 +128,10 @@ class SignalNotificationListener : NotificationListenerService() {
                 groupSummary = flags and Notification.FLAG_GROUP_SUMMARY != 0,
                 groupKey = sbn.groupKey,
                 category = sbn.notification?.category,
+                messagingStyle = sbn.notification?.extras?.getString(Notification.EXTRA_TEMPLATE) == MESSAGING_STYLE,
+                conversation = conversationKeyOf(sbn.notification?.shortcutId, sbn.tag, sbn.id),
+                key = sbn.key,
+                postTime = sbn.postTime,
             )
         }
     }
