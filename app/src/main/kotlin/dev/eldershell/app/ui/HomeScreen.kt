@@ -40,10 +40,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -370,6 +372,7 @@ internal fun ClockHeader(
     // The clock is the first thing to give way when space is short: it grows with the system font scale
     // only a little, so the buttons and tiles below keep their room.
     val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1.15f))) {
         Column(
             modifier = Modifier
@@ -384,6 +387,8 @@ internal fun ClockHeader(
                             true
                         }
                         if (released == null) {
+                            // A short tick tells the person who holds the clock that the hold was recognised.
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onLongPress()
                             waitForUpOrCancellation()
                         }

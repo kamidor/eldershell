@@ -5,8 +5,9 @@ admin PIN, the device values the app keeps and the event log.
 
 ## Home page and admin area
 
-The admin area has no visible hint on the home page. To open it, hold the clock for 3 seconds, then enter the PIN
-(unless the PIN prompt is switched off, see [Setting the admin PIN](#setting-the-admin-pin)). It looks like a
+The admin area has no visible hint on the home page. To open it, hold the clock for 3 seconds (a short vibration
+confirms the hold), then enter the PIN (unless the PIN prompt is switched off, see
+[Setting the admin PIN](#setting-the-admin-pin)). It looks like a
 normal Android settings page.
 
 At the top, the "Device status" card counts the deviations and names them, or reports "Everything as configured".
