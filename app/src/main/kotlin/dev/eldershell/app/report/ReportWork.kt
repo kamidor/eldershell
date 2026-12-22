@@ -467,6 +467,8 @@ class ReportJobService : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean = try {
         val control = controls.start(params.jobId)
+        // A process woken only for this job: the volume guard comes back too (see GuardFromJob).
+        dev.eldershell.app.guard.GuardFromJob.ensure(this, "report job")
         ReportWork.runJob(this, params.jobId, control) { jobFinished(params, false) }
         true
     } catch (t: Throwable) {

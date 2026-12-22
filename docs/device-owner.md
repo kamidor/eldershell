@@ -65,7 +65,9 @@ defaults are in `Config.kt`.
 - During a call (ringing, conversation, VoIP) the volume guard does nothing except guard the call volume (below).
   Afterwards it checks again at once.
 - It reacts to volume, ringer and "Do Not Disturb" changes at once and also checks every 30 seconds. It starts by
-  itself after a reboot (also before the first unlock) and after app updates.
+  itself after a reboot (also before the first unlock) and after app updates. If the system ended it and did not
+  restart it, it comes back with the home page or, as Device Owner and outside the crash-loop escape, when the
+  app's report or update job runs (not after a failed start of the guard in the same phone start).
 - Media and alarm volume are never touched.
 
 **Call volume:** so that an accidental "volume down" during a call does not mute it, the volume guard raises the call

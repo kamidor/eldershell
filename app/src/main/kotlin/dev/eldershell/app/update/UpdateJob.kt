@@ -19,6 +19,8 @@ class UpdateJobService : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean = try {
         val control = controls.start(params.jobId)
+        // A process woken only for this job: the volume guard comes back too (see GuardFromJob).
+        dev.eldershell.app.guard.GuardFromJob.ensure(this, "update job")
         if (params.jobId == EscapeEndScheduler.JOB_ID) {
             UpdateWork.checkEscapeEnd(this, control) { finish(params) }
         } else {
