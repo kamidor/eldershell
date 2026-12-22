@@ -68,8 +68,8 @@ While Signal shows at least one notification, the button reads "Signal · new" a
 read) or they are swiped away. With another app on the button it reads "<name> · new" by the same rule, which is
 tested with Signal only.
 
-For this the app has a notification listener that only checks whether the app on the button has notifications; it
-neither reads nor stores their content. The app cannot give itself this access, not even as Device Owner. `scripts/provision.sh`
+For this the app has a notification listener that only checks whether the app on the button has notifications (and,
+when an app is opened, whether it shows an ongoing call); it neither reads nor stores their content. The app cannot give itself this access, not even as Device Owner. `scripts/provision.sh`
 grants it; by hand it is under Settings > Apps > Special app access > Notification access (the admin area has
 "Open notification access"). Without access the button looks as before, and Diagnostics in the admin area says so.
 
@@ -78,6 +78,14 @@ grants it; by hand it is under Settings > Apps > Special app access > Notificati
 The "Apps" button opens a page that first shows the fixed entries (camera, gallery), then the apps the caretaker
 added under "Manage apps", in the order they were added. New entries go to the end, so existing buttons never move.
 An added app that is no longer installed stays as a greyed-out button.
+
+## Opening apps
+
+The app button on the home page and the buttons on the Apps page open the app at its start screen (Signal: the chat
+list), not at the screen where it was left. During a call, or while the app shows an ongoing call, the app is not started
+afresh but opened as Android opens it by itself (usually as it was left), so a running call screen is not closed; the
+same happens when the phone cannot tell whether a call is going on. The ongoing call of an app is seen through the notification listener (see [Signal](#signal)); without
+notification access only the phone's own call state counts.
 
 ## Behind the scenes
 

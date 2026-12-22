@@ -14,8 +14,8 @@ import dev.eldershell.app.settings.settingsForCaller
 /**
  * Tracks only whether the home page's app ([markerPackageOf]: Signal unless another app was chosen) has active
  * message notifications and publishes that to
- * [AppNotificationMarker]. Reads package, flags and group key of the notifications, never their content, and
- * stores nothing. Notification access cannot be self-granted; `scripts/provision.sh` grants it.
+ * [AppNotificationMarker]. Reads package, flags, category and group key of the notifications, never their content,
+ * and stores nothing. A tap on an app button also reads them ([activeNotificationsOf]). Notification access cannot be self-granted; `scripts/provision.sh` grants it.
  */
 class SignalNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
@@ -105,6 +105,17 @@ class SignalNotificationListener : NotificationListenerService() {
             }
         }
 
+        /**
+         * The active notifications of [packageName], read now from the connected listener; null if no listener is
+         * connected (no notification access) or the read fails. Main thread (a tap). Never throws.
+         */
+        fun activeNotificationsOf(packageName: String): List<StatusBarNotification>? = try {
+            source.current()?.activeNotifications?.filter { it.packageName == packageName }
+        } catch (t: Throwable) {
+            Log.w(TAG, "activeNotifications for a tap failed (${t.javaClass.simpleName})")
+            null
+        }
+
         fun factsOf(sbn: StatusBarNotification): NotificationFacts {
             val flags = sbn.notification?.flags ?: 0
             return NotificationFacts(
@@ -113,6 +124,7 @@ class SignalNotificationListener : NotificationListenerService() {
                 foregroundService = flags and Notification.FLAG_FOREGROUND_SERVICE != 0,
                 groupSummary = flags and Notification.FLAG_GROUP_SUMMARY != 0,
                 groupKey = sbn.groupKey,
+                category = sbn.notification?.category,
             )
         }
     }

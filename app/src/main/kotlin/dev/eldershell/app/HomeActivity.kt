@@ -36,6 +36,7 @@ import dev.eldershell.app.apps.AppLabel
 import dev.eldershell.app.apps.ManagedAppsStore
 import dev.eldershell.app.apps.ResolvedAppButton
 import dev.eldershell.app.apps.SystemManagedAppsBackend
+import dev.eldershell.app.apps.appStartIntent
 import dev.eldershell.app.apps.resolveAppButtons
 import dev.eldershell.app.apps.resolveHomeAppButton
 import dev.eldershell.app.apps.resolveManagedApps
@@ -214,7 +215,7 @@ class HomeActivity : ComponentActivity() {
                 onLaunchApp = {
                     ReturnHomeSignals.ownAction()
                     try {
-                        startActivity(it)
+                        startActivity(appStartIntent(this, it))
                     } catch (e: ActivityNotFoundException) {
                         refresh()
                     } catch (e: Exception) {

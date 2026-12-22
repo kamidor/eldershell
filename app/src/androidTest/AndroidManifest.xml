@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The test APK doubles as the chosen app of the home page's app button in AppOpenDeviceTest: a launcher entry, a
+     deeper screen, a conversation screen and a receiver that posts the notifications (dev.eldershell.app.fixture). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <activity
+            android:name="dev.eldershell.app.fixture.Fixture$Start"
+            android:exported="true"
+            android:label="Fixture App">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="dev.eldershell.app.fixture.Fixture$Deeper"
+            android:exported="true" />
+        <activity
+            android:name="dev.eldershell.app.fixture.Fixture$Chat"
+            android:exported="false" />
+        <!-- Exported: the test (ElderShell's process, another uid) sends it explicit broadcasts. Test APK only. -->
+        <receiver
+            android:name="dev.eldershell.app.fixture.Fixture$Notifier"
+            android:exported="true"
+            tools:ignore="ExportedReceiver" />
+    </application>
+</manifest>
