@@ -50,8 +50,8 @@ fun policyState(context: Context) = PolicyState(
  *
  * All mutating operations on the core policy (restrictions, HOME, uninstall and user-control blocks, own grants,
  * maintenance, escape) hold one short process-wide lock, so a guard tick cannot re-apply a policy in the middle of a
- * release that then gives up Device Owner. [status] is read-only and takes no lock. Everything but [enforceCore] and
- * [tryEnforce] belongs off the main thread. Other apps' visibility and notifications are never touched (see
+ * release that then gives up Device Owner. [status] is read-only and takes no lock. Everything but [enforceCore]
+ * (`HomeActivity.onCreate`) belongs off the main thread. Other apps' visibility and notifications are never touched (see
  * [OldAppPolicyCleanup] for what an earlier version left).
  */
 class PolicyApplier(context: Context) {
@@ -105,7 +105,10 @@ class PolicyApplier(context: Context) {
         return status().map { if (it.id in failed) it.copy(state = PolicyResult.State.FAILED) else it }
     }
 
-    /** [enforceCore] unless another operation holds the lock; then null. For the guard tick on the main thread. */
+    /**
+     * [enforceCore] unless another operation holds the lock; then null. For the guard's tick and start (on the
+     * receivers' thread), which must not wait behind a release or another pass.
+     */
     fun tryEnforce(): Set<String>? {
         if (!lock.tryLock()) return null
         return try {

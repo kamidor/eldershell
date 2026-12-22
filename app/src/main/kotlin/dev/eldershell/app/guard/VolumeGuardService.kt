@@ -22,7 +22,9 @@ import android.provider.Settings
 import android.util.Log
 import dev.eldershell.app.DebugHooks
 import dev.eldershell.app.R
+import dev.eldershell.app.policy.Coalescer
 import dev.eldershell.app.policy.PolicyApplier
+import dev.eldershell.app.policy.ReceiverWork
 import dev.eldershell.app.settings.DeviceSettingsStore
 import dev.eldershell.app.settings.settingsForCaller
 import kotlinx.coroutines.MainScope
@@ -34,8 +36,9 @@ import kotlinx.coroutines.launch
  * Keeps the ringer audible: raises ring and notification volume to the configured minimum, sets the ringer back
  * to normal and lifts DND (see [VolumeDecision]). Never touches music or alarm volume, and does nothing while
  * a call rings or is active, except keeping the call volume up ([CallVolumeGuard]).
- * All work runs on the main thread; every platform call is guarded, because this app
- * is the pinned launcher and must not crash.
+ * All work runs on the main thread except the policy pass of the tick and the start, which goes to the receivers'
+ * thread ([ReceiverWork.serial]); every platform call is guarded, because this app is the pinned launcher and must
+ * not crash.
  */
 class VolumeGuardService : Service() {
     private val handler = Handler(Looper.getMainLooper())
@@ -86,15 +89,30 @@ class VolumeGuardService : Service() {
     }
     private val reactiveCheck = Runnable { check(tick = false) }
     private val callRecheck = Runnable { check(tick = false) }
+
+    /**
+     * The core policy pass (about 20 Binder calls) on the receivers' thread, never on the main thread, and never two at
+     * once: a request while one waits joins it, one while it runs queues a single next pass ([Coalescer]). It also
+     * ends an expired maintenance window. Skipped for this round if a release, maintenance switch or admin apply holds
+     * the policy lock; the next tick tries again.
+     */
+    private val enforcer by lazy {
+        Coalescer<String>("guard enforce", ReceiverWork.serial, { first, _ -> first }) { what ->
+            if (policy.tryEnforce() == null) Log.i(GUARD_TAG, "$what: policy busy, enforce skipped")
+        }
+    }
+
+    private fun enforceInBackground(what: String) {
+        try {
+            enforcer.submit(what)
+        } catch (t: Throwable) {
+            Log.w(GUARD_TAG, "enforce from $what not queued", t)
+        }
+    }
+
     private val tick = object : Runnable {
         override fun run() {
-            try {
-                // Also ends an expired maintenance window. Skipped this round if a release, maintenance switch or
-                // admin apply holds the policy lock: the main thread must not wait for it.
-                if (policy.tryEnforce() == null) Log.i(GUARD_TAG, "tick: policy busy, enforce skipped")
-            } catch (t: Throwable) {
-                Log.w(GUARD_TAG, "enforce from tick failed", t)
-            }
+            enforceInBackground("tick")
             check(tick = true)
             handler.postDelayed(this, TICK_MILLIS)
         }
@@ -152,12 +170,8 @@ class VolumeGuardService : Service() {
             registerTriggers(registrationProblems)
             handler.postDelayed(tick, TICK_MILLIS)
             // At once rather than at the first tick: e.g. a maintenance window that expired while the guard was not
-            // running. Skipped if the policy lock is held, like the tick.
-            try {
-                if (policy.tryEnforce() == null) Log.i(GUARD_TAG, "start: policy busy, enforce skipped")
-            } catch (t: Throwable) {
-                Log.w(GUARD_TAG, "enforce at start failed", t)
-            }
+            // running. In the background and skipped if the policy lock is held, like the tick.
+            enforceInBackground("start")
         }
         safely("record start") {
             record.clearForegroundFailure()

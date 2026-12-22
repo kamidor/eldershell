@@ -69,8 +69,8 @@ data class Watermark(val seq: Long, val repeats: Int, val firstWallMillis: Long)
  *   does not hold).
  * @property alertTimes when the alerts of the last 24 h were sent, oldest first.
  * @property bypassBoot the boot in which an urgent kind last passed the cool-down; -1: none.
- * @property lastAliveAt when the last alive notice was accepted or refused (key `last_daily_at`, kept from when it was
- *   daily, so a stored state stays readable).
+ * @property lastAliveAt when the last alive notice was accepted or refused (key `last_daily_at`, the name it has had
+ *   since the first version, so a stored state stays readable).
  * @property documentOwed the report document is owed (after an alert, or an alive notice accepted without a readable
  *   status or log) and has not gone out yet. A changed deviation set owes nothing: it is looked at in each run.
  * @property reportedDeviations the fingerprint of the deviations of the status the last report document Telegram
@@ -240,8 +240,8 @@ class KeyValueReportStateStore(private val store: KeyValueStore) : ReportStateSt
         const val FILE = "report_state"
         const val SWITCH_ON = "switch_on"
 
-        // The alive notice's time ([ReportState.lastAliveAt]); the key keeps its name from when the notice was daily,
-        // so a state stored by an earlier version stays readable.
+        // The alive notice's time ([ReportState.lastAliveAt]); the key keeps the name it has had since the first
+        // version, so a state stored by an earlier version stays readable.
         const val LAST_DAILY_AT = "last_daily_at"
         const val LAST_REPORT_AT = "last_report_at"
         const val REPORT_SEQ = "last_report_seq"

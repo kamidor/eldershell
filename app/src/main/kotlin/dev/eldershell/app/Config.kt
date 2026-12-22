@@ -159,7 +159,7 @@ object Config {
     const val TELEGRAM_MAX_MESSAGE_CHARS = 3_800
     const val TELEGRAM_MAX_CAPTION_CHARS = 1_000
 
-    /** Automatic reports to the Telegram chat (weekly, after important events): off until the caretaker sets it up. */
+    /** Automatic reports to the Telegram chat (daily, after important events): off until the caretaker sets it up. */
     const val TELEGRAM_REPORTS_ENABLED = false
 
     /** Automatic reports: an alert waits this long after the newest important event, so a burst becomes one alert. */
@@ -173,10 +173,10 @@ object Config {
     const val REPORT_ALERT_WINDOW_MILLIS = 24 * 60 * 60_000L
 
     /**
-     * Automatic reports: the alive notice (a weekly sign of life) is due this long after the last one: 7 days less one
-     * hour of slack, so the periodic job (every 6 h, flex 1 h) does not push it a whole run later each week.
+     * Automatic reports: the alive notice (a daily sign of life) is due this long after the last one: 24 hours less one
+     * hour of slack, so the periodic job (every 6 h, flex 1 h) does not push it a whole run later each day.
      */
-    const val REPORT_ALIVE_PERIOD_MILLIS = (7 * 24 - 1) * 60 * 60_000L
+    const val REPORT_ALIVE_PERIOD_MILLIS = (24 - 1) * 60 * 60_000L
 
     /**
      * Automatic reports: at least this long between two attempts (accepted or refused) of a report document sent only

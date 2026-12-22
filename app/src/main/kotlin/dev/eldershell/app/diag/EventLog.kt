@@ -356,9 +356,9 @@ class EventLog(
 
     /**
      * Result of one enforce run: items that newly failed and items that work again get one event each run. An
-     * unchanged result touches only memory, because the guard tick calls this on the main thread (the one exception
-     * is a background write of entries taken over from an unreadable phase, see [unstored]; after a failed write only
-     * once the cool-down has passed, see [retryDue]). [checked] tells
+     * unchanged result touches only memory, because every guard tick and `HomeActivity.onCreate` (main thread) call
+     * this (the one exception is a background write of entries taken over from an unreadable phase, see [unstored];
+     * after a failed write only once the cool-down has passed, see [retryDue]). [checked] tells
      * which ids the run covered: a partial run (without settings, enforce skips some items) keeps the earlier state
      * of every other id, so it neither reports them as recovered nor forgets that they failed.
      */

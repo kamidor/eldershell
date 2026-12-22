@@ -171,6 +171,9 @@ class ReportRunnerTest {
         now += millis
     }
 
+    /** What went out apart from the alive notices, which a test running over a day also sees. */
+    private fun documents() = target.sent.filter { it != "ALIVE" }
+
     /** The first run sends the alive notice (no deviations: no document); afterwards only what the test does counts. */
     private fun settled(): ReportRunner {
         assertEquals(ReportOutcome.Kind.SENT, run().kind)
@@ -461,8 +464,8 @@ class ReportRunnerTest {
     @Test
     fun theDailyCapPausesAlertsButNotTheAliveNotice() {
         settled()
-        // The alerts begin 23 h before the alive notice is due, so it falls due while they pause.
-        val first = start + Config.REPORT_ALIVE_PERIOD_MILLIS - 23 * hour
+        // The alerts begin 20 h before the alive notice is due, so it falls due while they pause.
+        val first = start + Config.REPORT_ALIVE_PERIOD_MILLIS - 20 * hour
         now = first
         repeat(Config.REPORT_MAX_ALERTS) {
             record(EventKind.CRASH, "c$it")
@@ -481,7 +484,7 @@ class ReportRunnerTest {
             Config.REPORT_ALERT_WINDOW_MILLIS - Config.REPORT_MAX_ALERTS * Config.REPORT_ALERT_COOLDOWN_MILLIS,
             paused.nextRunMillis,
         )
-        // The alive notice still goes out (a week after the first one), without a document (no deviation).
+        // The alive notice still goes out (a day after the first one), without a document (no deviation).
         now = start + Config.REPORT_ALIVE_PERIOD_MILLIS
         run()
         assertEquals(listOf("ALIVE"), target.sent)
@@ -883,10 +886,10 @@ class ReportRunnerTest {
         assertTrue(target.texts[0].contains("new events: unknown"))
     }
 
-    // The weekly alive notice and when the document goes.
+    // The daily alive notice and when the document goes.
 
     @Test
-    fun theAliveNoticeIsDueOnceAWeek() {
+    fun theAliveNoticeIsDueOnceADay() {
         settled()
         // The periodic job's rhythm: nothing before the period is over ...
         repeat(((Config.REPORT_ALIVE_PERIOD_MILLIS - 1) / (6 * hour)).toInt()) {
@@ -901,7 +904,7 @@ class ReportRunnerTest {
         assertEquals(ReportOutcome.Kind.SENT, run().kind)
         assertEquals(listOf("ALIVE"), target.sent)
         assertEquals(now, r.state().lastAliveAt)
-        assertEquals(7 * 24 * hour - hour, Config.REPORT_ALIVE_PERIOD_MILLIS)
+        assertEquals(24 * hour - hour, Config.REPORT_ALIVE_PERIOD_MILLIS)
     }
 
     @Test
@@ -921,9 +924,9 @@ class ReportRunnerTest {
         assertEquals(ReportOutcome.Kind.SENT, run().kind)
         assertEquals(listOf("DOC"), target.sent)
         assertEquals(ReportRunner.deviationPrint(listOf("policy:x")), r.state().reportedDeviations)
-        // Unchanged for two weeks (also in another order, or twice): only the notices.
+        // Unchanged for two days (also in another order, or twice): only the notices.
         target.sent.clear()
-        repeat(2 * 7 * 4) {
+        repeat(2 * 4) {
             deviations = if (it % 2 == 0) listOf("policy:x") else listOf("policy:x", "policy:x")
             advance(6 * hour)
             run()
@@ -935,7 +938,7 @@ class ReportRunnerTest {
             deviations = set
             advance(6 * hour)
             run()
-            assertEquals(listOf("DOC"), target.sent)
+            assertEquals(listOf("DOC"), documents())
             assertEquals(ReportRunner.deviationPrint(set), r.state().reportedDeviations)
         }
         assertEquals("", r.state().reportedDeviations)
@@ -1190,7 +1193,7 @@ class ReportRunnerTest {
         complete = true
         advance(6 * hour)
         run()
-        assertEquals(listOf("DOC", "IMPORTANT_EVENTS", "DOC", "DOC"), target.sent)
+        assertEquals(listOf("DOC", "IMPORTANT_EVENTS", "DOC", "DOC"), documents())
         assertEquals(ReportRunner.deviationPrint(listOf("volume:ring", "policy:x")), r.state().reportedDeviations)
     }
 
@@ -1211,7 +1214,7 @@ class ReportRunnerTest {
         run()
         advance(6 * hour)
         run()
-        assertEquals(listOf("DOC", "DOC"), target.sent)
+        assertEquals(listOf("DOC", "DOC"), documents())
         assertEquals(9L, r.state().reportedIdentity)
         // No deviation: a new chat gets nothing for (b).
         deviations = emptyList()
@@ -1313,8 +1316,9 @@ class ReportRunnerTest {
             attempts += now
             if (attempts.size % 2 == 1) target.script += SendResult.Rejected("http_400")
         }
-        // A different set at every run, a run every hour for two days (periodic and one-shot runs alike).
-        repeat(48) {
+        // A different set at every run, a run every hour for 22 hours, before the next alive notice is due (periodic
+        // and one-shot runs alike).
+        repeat(22) {
             deviations = listOf("policy:$it")
             // A hook (unlock, a new entry) does not ask for a run for it: only a run looks at it.
             assertEquals(ReportOutcome.Kind.NOTHING_DUE, runBlocking { r.check() }.kind)
@@ -1325,13 +1329,13 @@ class ReportRunnerTest {
         }
         target.onSend = {}
         assertEquals(listOf("DOC"), target.sent.distinct())
-        // The first at hour 1, then one every spacing up to hour 48 (the spacing is whole hours: runs are hourly).
+        // The first at hour 1, then one every spacing up to hour 22 (the spacing is whole hours: runs are hourly).
         val spacing = Config.REPORT_DEVIATION_SPACING_MILLIS
         assertEquals(0L, spacing % hour)
-        assertEquals((47 * hour / spacing + 1).toInt(), attempts.size)
+        assertEquals((21 * hour / spacing + 1).toInt(), attempts.size)
         attempts.zipWithNext().forEach { (a, b) -> assertEquals(spacing, b - a) }
         assertEquals(4 * hour, Config.REPORT_DEVIATION_SPACING_MILLIS)
-        assertEquals(12, attempts.size)
+        assertEquals(6, attempts.size)
     }
 
     @Test

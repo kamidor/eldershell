@@ -591,7 +591,7 @@
     <string name="admin_device_value_sos_off_confirm">The app then no longer keeps Emergency SOS off. If it is on in the phone\'s settings, pressing the power button five times quickly can call the emergency services by accident. Emergency numbers can be dialled either way. Let go of it?</string>
     <string name="admin_device_value_power_off_confirm">The app then no longer makes the power button end a call. Let go of it?</string>
     <string name="admin_section_reports">Reports</string>
-    <string name="admin_telegram_hint">Sends your own Telegram chat a short sign of life about once a week, and the detailed report after important events or when the device status deviations change.</string>
+    <string name="admin_telegram_hint">Sends your own Telegram chat a short sign of life about once a day, and the detailed report after important events or when the device status deviations change.</string>
     <string name="admin_telegram_bot">Telegram bot</string>
     <string name="admin_telegram_bot_configured">Bot token %1$s · Chat ID %2$s</string>
     <string name="admin_telegram_bot_not_set_up">Not set up</string>

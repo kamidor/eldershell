@@ -108,7 +108,7 @@ data class ReportOutcome(
 }
 
 /**
- * Automatic reporting to one [ReportTarget]: decides what to send now (an alert after important events, the weekly
+ * Automatic reporting to one [ReportTarget]: decides what to send now (an alert after important events, the daily
  * alive notice, the report document), sends it and keeps the state ([ReportState]). Plain Kotlin: settings, call
  * state, events, report and clocks come in as functions. One instance per process, the only writer of its state
  * store: the state is read once and then kept in memory, so a store that refuses writes (full disk) never makes this
@@ -145,7 +145,7 @@ data class ReportOutcome(
  *   [Config.REPORT_ESCAPE_RECHECK_MILLIS]). The alert mark is set to everything in the log at the first observation
  *   with a readable log ([ReportState.baselineOwed] until then), without an alert; later entries alert as usual. The
  *   alive notice and the document go out as usual (the notice at once unless one went out within its period).
- * - Alive notice: every [Config.REPORT_ALIVE_PERIOD_MILLIS] (weekly), a sign of life. After an alert: the notice
+ * - Alive notice: every [Config.REPORT_ALIVE_PERIOD_MILLIS] (daily), a sign of life. After an alert: the notice
  *   first, then the document.
  * - Document: it goes out in a run (a) when it is owed ([ReportState.documentOwed], kept until it goes out, also when
  *   it cannot be built): after an alert, when the log has entries since the last document, or after an alive notice
@@ -192,7 +192,7 @@ data class ReportOutcome(
  * - The event log's snapshot is taken under this runner's lock; a log recovery inside it (bounded waits and a
  *   synchronous write) holds up a send's commit, the switch-off and the lease for that time.
  * - (b) sees only the status at the runs that look at it: a deviation present only between them, or while sending was
- *   stopped, backing off or deferred (a call, held back), brings no document; the weekly notice lists what is present
+ *   stopped, backing off or deferred (a call, held back), brings no document; the daily notice lists what is present
  *   then. A later document for another reason (an alert) shows it if it is still present.
  * - A policy item whose state could not be read counts as a deviation, not as an incomplete status.
  * - A fingerprint stored by a version before the identity was kept (or with an unknown identity) never compares as

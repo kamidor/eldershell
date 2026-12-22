@@ -35,11 +35,11 @@ for the Bot API, never against the real one.
 
 - **Alert**, soon after important events (a crash, also a native crash or an ANR seen at the next start, the crash-loop
   escape, a volume guard that could not start, a version marked faulty, a failed update): one line per event, at most
-  20. Everything else in the event log waits for the report file. A burst becomes one alert; alerts normally come at least 15 minutes apart and at most 10 within 24 hours, after
-  which they pause while the alive notice goes on.
-- **Alive notice**, about once a week: "ElderShell alive <time>", the app version, whether the volume guard runs,
+  20. Everything else in the event log waits for the report file. A burst becomes one alert; alerts normally come at
+  least 15 minutes apart and at most 10 within 24 hours, after which they pause while the alive notice goes on.
+- **Alive notice**, about once a day: "ElderShell alive <time>", the app version, whether the volume guard runs,
   the battery level, the deviations of "Device status", the last phone start and the number of new log entries. A
-  notice missing for well over a week means something is wrong: the phone is off, has had no allowed network, the
+  notice missing for well over a day means something is wrong: the phone is off, has had no allowed network, the
   app does not run, or sending fails ("Telegram status" says why, and is worth a look in between).
 - **Report file**, built like "Share events" (status and event log), with the status lines as its caption. It goes out
   after an alert, when the deviations in "Device status" (other than Telegram's own) change (checked about every 6

@@ -234,7 +234,7 @@ that lower the protection ask first ("Please confirm"). Worth a look:
 
 ### Step 11a: Telegram reports (optional)
 
-The phone can send a weekly sign of life, alerts and status reports to your own Telegram chat. It is off by default
+The phone can send a daily sign of life, alerts and status reports to your own Telegram chat. It is off by default
 and nothing needs it. **Telegram can read these messages** (the chat is not end-to-end encrypted). In the admin area
 under "Reports": "Telegram bot" (bot token and chat ID), "Send test message", then "Send reports via Telegram".
 
