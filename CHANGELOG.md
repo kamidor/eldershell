@@ -2,6 +2,13 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
+## 0.4.0 (9) - 2026-12-22
+
+- The app button and the Apps page open an app at its start screen (Signal: the chat list) instead of where it was
+  left. During a call the app opens as it was left, so the call stays reachable.
+- When the app on the home page has new messages from exactly one chat, its button opens that chat directly
+  (needs notification access, as the marker does).
+
 ## 0.3.0 (8) - 2026-12-22
 
 - ANRs and native crashes of the app are recorded in the event log and reported over Telegram. They do not count
