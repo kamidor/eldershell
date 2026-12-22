@@ -102,8 +102,8 @@ The script never does a factory reset, removes no accounts and changes no settin
 ### Xiaomi: manual steps (MOSTLY NOT TESTED)
 
 This list is a guess from general knowledge about MIUI/HyperOS. On a Redmi Note 13 4G (HyperOS) the debug build was
-made Device Owner via adb, and the adb install prompt below was seen; the other steps were not checked one by one,
-and provisioning with the release build was not tried. Names and order of the menus may differ.
+made Device Owner via adb, and the adb install prompt below was seen; the release build (0.2.0) was set up there
+once. The other steps were not checked one by one. Names and order of the menus may differ.
 
 - [ ] Before the reset: sign out of the Mi account (this also turns off "Find device") and remove the Google and
   any other account. Otherwise the phone may ask for that account after the reset (activation lock, factory reset

@@ -164,7 +164,7 @@ object ReportWork {
     /** The settings were loaded, changed or imported: the switch and "Only over Wi-Fi" reach the jobs. */
     fun settingsChanged(context: Context) = onProcessStart(context)
 
-    /** The credentials were saved or cleared (step 3's admin screen). */
+    /** The credentials were saved or cleared in the admin area. */
     fun credentialsChanged(context: Context) = onProcessStart(context)
 
     /**

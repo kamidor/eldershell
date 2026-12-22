@@ -11,7 +11,7 @@ import java.io.File
  * Silent install of the own package through a [PackageInstaller] session (Device Owner only: otherwise Android asks
  * the user, and the app never shows that prompt). [prepare] writes the APK into a new session; the caller persists the
  * pending install and then calls [commit]. The result comes to [UpdateStatusReceiver]; on a self-update Android kills
- * the process and the new version resolves the result (see `UpdateMachine.recover`). Every method may throw.
+ * the process and the new version resolves the result (see [Updater.recover]). Every method may throw.
  */
 class SessionInstaller(private val context: Context) {
     private val installer: PackageInstaller get() = context.packageManager.packageInstaller

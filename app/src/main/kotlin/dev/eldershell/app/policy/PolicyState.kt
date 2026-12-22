@@ -287,8 +287,6 @@ class PolicyState(store: KeyValueStore, clock: BootClock, private val maxDuratio
         mapOf(AUTO_END_AT to record.atMillis, AUTO_END_FROM to record.fromVersion, AUTO_END_TO to record.toVersion),
     )
 
-    fun clearAutoEnd(): Boolean = store.remove(AUTO_END_AT, AUTO_END_FROM, AUTO_END_TO)
-
     private companion object {
         const val DEADLINE = "maintenance_deadline_elapsed"
         const val BOOT = "maintenance_boot_count"

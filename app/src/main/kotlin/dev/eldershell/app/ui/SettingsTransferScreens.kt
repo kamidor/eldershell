@@ -87,41 +87,45 @@ private fun refusalText(refused: SettingsTransfer.Parsed.Refused): String {
     }
 }
 
-/** The name of a setting as its row in the admin area calls it. */
+/** The name of a setting as its row in the admin area calls it; an unknown key as it is. */
 @Composable
-fun settingLabel(key: String): String = when {
+fun settingLabel(key: String): String = settingLabelRes(key)?.map { stringResource(it) }?.joinToString(", ") ?: key
+
+/** The texts of [settingLabel], joined by a comma; null for a key without a name. */
+internal fun settingLabelRes(key: String): List<Int>? = when {
     key.startsWith(SettingsCodec.MANAGED_PREFIX) ->
-        stringResource(PolicyApplier.restrictionLabel(key.removePrefix(SettingsCodec.MANAGED_PREFIX)))
+        listOf(PolicyApplier.restrictionLabel(key.removePrefix(SettingsCodec.MANAGED_PREFIX)))
     else -> when (key) {
-        SettingsCodec.KEY_MIN_RING -> stringResource(R.string.admin_config_min_ring)
-        SettingsCodec.KEY_MIN_NOTIFICATION -> stringResource(R.string.admin_config_min_notification)
-        SettingsCodec.KEY_CONFIRM_CALL -> stringResource(R.string.admin_config_confirm_call)
-        SettingsCodec.KEY_MISSED_CALLS -> stringResource(R.string.admin_config_missed_calls)
-        SettingsCodec.KEY_SIGNAL_MARKER -> stringResource(R.string.admin_config_signal_marker)
-        SettingsCodec.KEY_UNINSTALL_ADD -> stringResource(R.string.admin_import_uninstall_add)
-        SettingsCodec.KEY_UNINSTALL_REMOVE -> stringResource(R.string.admin_import_uninstall_remove)
-        SettingsCodec.KEY_PROTECT_CALL_VOLUME -> stringResource(R.string.admin_config_call_volume)
-        SettingsCodec.KEY_CALL_TARGET -> stringResource(R.string.admin_config_call_volume_target)
-        SettingsCodec.KEY_CALL_FLOOR -> stringResource(R.string.admin_config_call_volume_floor)
-        SettingsCodec.KEY_LOW_BATTERY -> stringResource(R.string.admin_config_low_battery)
-        SettingsCodec.KEY_CONTACT_PHOTOS -> stringResource(R.string.admin_config_contact_photos)
-        SettingsCodec.KEY_HIDE_SIM -> stringResource(R.string.admin_config_hide_sim)
-        SettingsCodec.KEY_RETURN_HOME -> stringResource(R.string.admin_config_return_home)
-        SettingsCodec.KEY_UPDATE_CHANNEL -> stringResource(R.string.admin_update_channel)
-        SettingsCodec.KEY_UPDATE_DELAY -> stringResource(R.string.admin_update_delay)
-        SettingsCodec.KEY_UPDATE_WINDOW_START ->
-            stringResource(R.string.admin_update_window) + ", " + stringResource(R.string.admin_update_window_start)
-        SettingsCodec.KEY_UPDATE_WINDOW_END ->
-            stringResource(R.string.admin_update_window) + ", " + stringResource(R.string.admin_update_window_end)
-        SettingsCodec.KEY_ONLY_UNMETERED -> stringResource(R.string.admin_update_only_wifi)
-        SettingsCodec.KEY_KEEP_SOS_OFF -> stringResource(R.string.admin_device_value_sos)
-        SettingsCodec.KEY_KEEP_POWER_ENDS_CALL -> stringResource(R.string.admin_device_value_power)
-        SettingsCodec.KEY_KEEP_ROTATE_OFF -> stringResource(R.string.admin_device_value_rotate)
-        SettingsCodec.KEY_FONT_SCALE -> stringResource(R.string.admin_device_value_font)
-        SettingsCodec.KEY_TELEGRAM_REPORTS -> stringResource(R.string.admin_config_telegram_reports)
-        SettingsCodec.KEY_HOME_APP_PACKAGE -> stringResource(R.string.admin_home_app)
-        SettingsCodec.KEY_HOME_APP_NAME -> stringResource(R.string.admin_home_app_name)
-        else -> key
+        SettingsCodec.KEY_MIN_RING -> listOf(R.string.admin_config_min_ring)
+        SettingsCodec.KEY_MIN_NOTIFICATION -> listOf(R.string.admin_config_min_notification)
+        SettingsCodec.KEY_CONFIRM_CALL -> listOf(R.string.admin_config_confirm_call)
+        SettingsCodec.KEY_MISSED_CALLS -> listOf(R.string.admin_config_missed_calls)
+        SettingsCodec.KEY_SIGNAL_MARKER -> listOf(R.string.admin_config_signal_marker)
+        SettingsCodec.KEY_UNINSTALL_ADD -> listOf(R.string.admin_import_uninstall_add)
+        SettingsCodec.KEY_UNINSTALL_REMOVE -> listOf(R.string.admin_import_uninstall_remove)
+        SettingsCodec.KEY_PROTECT_CALL_VOLUME -> listOf(R.string.admin_config_call_volume)
+        SettingsCodec.KEY_CALL_TARGET -> listOf(R.string.admin_config_call_volume_target)
+        SettingsCodec.KEY_CALL_FLOOR -> listOf(R.string.admin_config_call_volume_floor)
+        SettingsCodec.KEY_LOW_BATTERY -> listOf(R.string.admin_config_low_battery)
+        SettingsCodec.KEY_CONTACT_PHOTOS -> listOf(R.string.admin_config_contact_photos)
+        SettingsCodec.KEY_HIDE_SIM -> listOf(R.string.admin_config_hide_sim)
+        SettingsCodec.KEY_RETURN_HOME -> listOf(R.string.admin_config_return_home)
+        SettingsCodec.KEY_UPDATE_CHANNEL -> listOf(R.string.admin_update_channel)
+        SettingsCodec.KEY_UPDATE_DELAY -> listOf(R.string.admin_update_delay)
+        SettingsCodec.KEY_UPDATE_WINDOW_START -> listOf(
+            R.string.admin_update_window,
+            R.string.admin_update_window_start,
+        )
+        SettingsCodec.KEY_UPDATE_WINDOW_END -> listOf(R.string.admin_update_window, R.string.admin_update_window_end)
+        SettingsCodec.KEY_ONLY_UNMETERED -> listOf(R.string.admin_update_only_wifi)
+        SettingsCodec.KEY_KEEP_SOS_OFF -> listOf(R.string.admin_device_value_sos)
+        SettingsCodec.KEY_KEEP_POWER_ENDS_CALL -> listOf(R.string.admin_device_value_power)
+        SettingsCodec.KEY_KEEP_ROTATE_OFF -> listOf(R.string.admin_device_value_rotate)
+        SettingsCodec.KEY_FONT_SCALE -> listOf(R.string.admin_device_value_font)
+        SettingsCodec.KEY_TELEGRAM_REPORTS -> listOf(R.string.admin_config_telegram_reports)
+        SettingsCodec.KEY_HOME_APP_PACKAGE -> listOf(R.string.admin_home_app)
+        SettingsCodec.KEY_HOME_APP_NAME -> listOf(R.string.admin_home_app_name)
+        else -> null
     }
 }
 

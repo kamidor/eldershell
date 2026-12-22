@@ -111,8 +111,8 @@ class SerialWork(private val executor: Executor) {
 }
 
 /**
- * One [RunControl] per job id: the update job and the escape-end job share [UpdateJobService], and stopping one
- * must not give up the other's run. Each start gets a new control, so a new start never revives a stopped run.
+ * One [RunControl] per job id, for a job service that runs several jobs (updates, reports): stopping one must not
+ * give up the other's run. Each start gets a new control, so a new start never revives a stopped run.
  * Plain Kotlin.
  */
 class JobControls {

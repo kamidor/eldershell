@@ -15,8 +15,8 @@ removal of the Device Owner, the provisioning script.
   the volume guard running and the restrictions applied.
 - Tried by hand: the return to the home screen after an answered call (the home screen comes back).
 - Tested: the signed release build (0.2.0) as Device Owner and home screen, with the volume guard running and the
-  restrictions applied; one self-update from the real GitHub Releases (0.2.0 to 0.2.2, "Beta", on the charger)
-  installed by itself at night.
+  restrictions applied; two self-updates from the real GitHub Releases ("Beta") installed by themselves, the first
+  at night on the charger (0.2.0 to 0.2.2).
 - Not yet verified: export and import of the settings.
 - A "Do Not Disturb" set to "Priority" was not lifted (see [Volume guard](device-owner.md#volume-guard)).
 - An install over adb brings up a prompt on the phone ("Install via USB") that must be tapped by hand, so
