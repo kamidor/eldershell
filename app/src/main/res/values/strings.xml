@@ -103,7 +103,7 @@
     <string name="admin_policy_on">active</string>
     <string name="admin_policy_off">not active</string>
     <string name="admin_policy_unreadable">unreadable</string>
-    <string name="admin_escape_banner">Crash escape: after repeated crashes, the fixed home screen and most restrictions were lifted so the phone stays usable. Updates to a newer version still install. The restrictions stay off until “Turn restrictions back on”, or until a newer version installed by the update has run 48 hours without a crash: then they come back by themselves.</string>
+    <string name="admin_escape_banner">Crash escape: after repeated crashes the fixed home screen and most restrictions are lifted. They come back with “Turn restrictions back on”, or by themselves once a newer version installed by an update has run 48 hours without a crash.</string>
     <string name="admin_escape_auto_ended">The crash escape ended by itself on %1$s: version %3$d (installed by the update, 48 hours without a crash) replaced the crashing version %2$d, and the restrictions are on again.</string>
     <string name="admin_escape_button">Turn restrictions back on</string>
     <string name="admin_maintenance">Maintenance mode</string>
@@ -569,7 +569,7 @@
     <string name="admin_device_value_keep">Keep this value</string>
     <string name="admin_device_value_not_managed">the app leaves the phone\'s value alone</string>
     <string name="admin_device_value_no_owner">only set as Device Owner</string>
-    <string name="admin_device_value_permission_missing">permission missing, nothing is set. Give it once from a computer: %1$s</string>
+    <string name="admin_device_value_permission_missing">permission missing, nothing is set. Grant it once on a computer with adb (see the guide, “Device values”): %1$s</string>
     <string name="admin_device_value_unreadable">this app version cannot read the value back; it sets it to %1$s at the next check</string>
     <string name="admin_device_value_unreadable_written">set to %1$s by the app; this app version cannot read it back</string>
     <string name="admin_device_value_unreadable_failed">this app version cannot read the value back, and setting it failed: %1$s. Tried again after an hour.</string>

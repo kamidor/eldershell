@@ -83,7 +83,7 @@
     <string name="admin_policy_on">aktiv</string>
     <string name="admin_policy_off">nicht aktiv</string>
     <string name="admin_policy_unreadable">nicht lesbar</string>
-    <string name="admin_escape_banner">Notausstieg: Nach wiederholten Abstürzen wurden der feste Startbildschirm und die meisten Sperren aufgehoben, damit das Telefon bedienbar bleibt. Updates auf eine neuere Version werden weiter installiert. Die Sperren bleiben aus bis „Sperren wieder einschalten“ oder bis eine neuere, per Update installierte Version 48 Stunden ohne Absturz gelaufen ist: Dann kommen sie von selbst zurück.</string>
+    <string name="admin_escape_banner">Notausstieg: Nach wiederholten Abstürzen sind der feste Startbildschirm und die meisten Sperren aufgehoben. Sie kommen mit „Sperren wieder einschalten“ zurück, oder von selbst, wenn eine per Update installierte neuere Version 48 Stunden ohne Absturz gelaufen ist.</string>
     <string name="admin_escape_auto_ended">Der Notausstieg endete von selbst am %1$s: Version %3$d (per Update installiert, 48 Stunden ohne Absturz) hat die abstürzende Version %2$d ersetzt, die Sperren sind wieder an.</string>
     <string name="admin_escape_button">Sperren wieder einschalten</string>
     <string name="admin_maintenance">Wartungsmodus</string>
@@ -188,7 +188,7 @@
     <string name="admin_config_signal_marker">App-Knopf bei neuen Nachrichten markieren</string>
     <string name="admin_home_app">App auf der Startseite</string>
     <string name="admin_home_app_name">Name der App auf der Startseite</string>
-    <string name="admin_home_app_default">%1$s (Standard)</string>
+    <string name="admin_home_app_default">%1$s (Voreinstellung)</string>
     <string name="admin_home_app_hint">Der App-Knopf auf der Startseite öffnet diese App. Deinstallieren, Beenden erzwingen und Daten löschen sind dann für sie gesperrt statt für die bisherige.</string>
     <string name="admin_config_low_battery">Hinweis „Bitte aufladen“ unter</string>
     <string name="admin_config_telegram_reports">Berichte per Telegram senden</string>
@@ -249,7 +249,7 @@
     <string name="admin_import_changed_meanwhile">Die Einstellungen dieses Telefons haben sich inzwischen geändert. Es wurde nichts importiert; die Liste zeigt jetzt die Änderungen gegenüber den aktuellen Einstellungen. Bitte noch einmal prüfen.</string>
     <string name="admin_import_unmanaged_lifted">Nicht verwaltet heißt: Die App hebt diese Sperre auf diesem Telefon auf und lässt sie aufgehoben.</string>
     <string name="admin_import_uninstall_add">Zusätzlich vor Deinstallieren, Beenden erzwingen und Daten löschen geschützte Apps</string>
-    <string name="admin_import_uninstall_remove">Standard-Apps nicht mehr vor Deinstallieren, Beenden erzwingen und Daten löschen geschützt</string>
+    <string name="admin_import_uninstall_remove">Voreingestellte Apps nicht mehr vor Deinstallieren, Beenden erzwingen und Daten löschen geschützt</string>
     <string name="admin_import_managed">verwaltet</string>
 
     <string name="admin_perm_contacts">Kontakte lesen</string>
@@ -383,7 +383,7 @@
 
     <string name="guard_channel_name">Lautstärke-Wächter</string>
     <string name="guard_notification_title">Lautstärke-Wächter läuft</string>
-    <!-- Updates (Admin-Bereich). Technisch heißen die Kanäle stable / beta / off. -->
+    <!-- Updates (Verwaltung). Technisch heißen die Kanäle stable / beta / off. -->
     <string name="admin_section_updates">Updates</string>
     <string name="admin_update_source">Update-Quelle</string>
     <string name="admin_update_source_none">Keine in diesem Build: Updates sind aus</string>
@@ -511,7 +511,7 @@
     <string name="admin_device_value_keep">Diesen Wert halten</string>
     <string name="admin_device_value_not_managed">die App lässt den Wert des Telefons, wie er ist</string>
     <string name="admin_device_value_no_owner">wird nur als Device Owner gesetzt</string>
-    <string name="admin_device_value_permission_missing">Berechtigung fehlt, nichts wird gesetzt. Einmal vom Computer aus erteilen: %1$s</string>
+    <string name="admin_device_value_permission_missing">Berechtigung fehlt, nichts wird gesetzt. Einmal am Computer per adb erteilen (siehe Anleitung, „Device values“): %1$s</string>
     <string name="admin_device_value_unreadable">diese App-Version kann den Wert nicht zurücklesen; sie setzt ihn bei der nächsten Prüfung auf %1$s</string>
     <string name="admin_device_value_unreadable_failed">diese App-Version kann den Wert nicht zurücklesen, und das Setzen ist fehlgeschlagen: %1$s. Neuer Versuch nach einer Stunde.</string>
     <string name="admin_device_value_unreadable_paused">diese App-Version kann den Wert nicht zurücklesen; er wird nach dem Wartungsmodus wieder auf %1$s gesetzt</string>
@@ -523,9 +523,9 @@
     <string name="admin_device_value_keeps_changing">etwas ändert ihn immer wieder: bis zu einer Stunde in Ruhe gelassen</string>
     <string name="admin_device_value_power_hangup">beendet den Anruf</string>
     <string name="admin_device_value_power_screen_off">schaltet den Bildschirm aus</string>
-    <string name="admin_device_value_not_set">nicht gesetzt (Vorgabe des Telefons)</string>
+    <string name="admin_device_value_not_set">nicht gesetzt (Voreinstellung des Telefons)</string>
     <string name="admin_device_value_rotate_turned">%1$s, Bildschirm gedreht</string>
-    <string name="admin_device_value_font_hint">Die Textgröße in allen Apps, auch auf dem Startbildschirm. „Nicht verwaltet“ lässt die Einstellung des Telefons, wie sie ist. Eine Änderung schließt den Admin-Bereich (die Bildschirme werden neu aufgebaut); danach den Startbildschirm ansehen: alles muss noch Platz haben.</string>
+    <string name="admin_device_value_font_hint">Die Textgröße in allen Apps, auch auf dem Startbildschirm. „Nicht verwaltet“ lässt die Einstellung des Telefons, wie sie ist. Eine Änderung schließt die Verwaltung (die Bildschirme werden neu aufgebaut); danach den Startbildschirm ansehen: alles muss noch Platz haben.</string>
     <string name="admin_device_value_sos_off_confirm">Die App hält Notfall-SOS dann nicht mehr ausgeschaltet. Ist es in den Einstellungen des Telefons an, kann fünfmaliges schnelles Drücken der Ein/Aus-Taste versehentlich den Notruf wählen. Notrufnummern sind in jedem Fall wählbar. Trotzdem freigeben?</string>
     <string name="admin_device_value_power_off_confirm">Die App sorgt dann nicht mehr dafür, dass die Ein/Aus-Taste einen Anruf beendet. Trotzdem freigeben?</string>
     <string name="admin_section_reports">Berichte</string>
