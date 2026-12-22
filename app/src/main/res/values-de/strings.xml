@@ -438,7 +438,7 @@
     <string name="admin_update_last_error">Letzter Fehler</string>
     <string name="admin_update_bad">Fehlerhafte Version</string>
     <string name="admin_update_bad_value">Version %1$s, die installierte, ist nach ihrem Update wiederholt abgestürzt und als fehlerhaft markiert: Sie wird nie wieder installiert. Sie bleibt auf dem Telefon, bis eine neuere Version sie ersetzt: Android kann nicht zur vorigen Version zurück.</string>
-    <string name="admin_update_given_up">Nach je 3 fehlgeschlagenen Versuchen aufgegeben und übersprungen: %1$s. Andere Versionen werden weiter versucht.</string>
+    <string name="admin_update_given_up">Nach wiederholten Fehlern aufgegeben und übersprungen: %1$s. Andere Versionen werden weiter versucht.</string>
     <string name="admin_update_probation">Version %1$s ist bis %2$s auf Probe: Stürzt sie wiederholt ab, wird sie als fehlerhaft markiert.</string>
     <string name="admin_update_check_now">Jetzt nach Updates suchen</string>
     <string name="admin_update_now">Jetzt aktualisieren</string>

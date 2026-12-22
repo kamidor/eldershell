@@ -496,7 +496,7 @@
     <string name="admin_update_last_error">Last error</string>
     <string name="admin_update_bad">Faulty version</string>
     <string name="admin_update_bad_value">Version %1$s, the installed one, crashed repeatedly after its update and is marked as faulty: it is never installed again. It stays on the phone until a newer version replaces it: Android cannot go back to the previous version.</string>
-    <string name="admin_update_given_up">Given up after 3 failed attempts each, and skipped: %1$s. Other versions are still tried.</string>
+    <string name="admin_update_given_up">Given up after repeated failures, and skipped: %1$s. Other versions are still tried.</string>
     <string name="admin_update_probation">Version %1$s is on trial until %2$s: if it crashes repeatedly, it is marked as faulty.</string>
     <string name="admin_update_check_now">Check for updates now</string>
     <string name="admin_update_now">Update now</string>
