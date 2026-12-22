@@ -28,7 +28,9 @@ nix develop -c ./gradlew ktlintFormat         # fix the Kotlin formatting where 
   columns, trailing commas);
 - the Kotlin compiler with warnings as errors, also for the release code and the instrumented tests (compiled, not
   run);
-- `bash -n` and shellcheck on `scripts/*.sh` and `scripts/hooks/*` (Gradle task `checkScripts`).
+- `bash -n` and shellcheck on `scripts/*.sh` and `scripts/hooks/*` (Gradle task `checkScripts`);
+- that the newest `CHANGELOG.md` entry (`## <versionName> (<versionCode>) - <date>`) is the version in
+  `app/build.gradle.kts` (`ReleaseConsistencyTest`): a version raise needs its changelog entry in the same change.
 
 On GitHub the same command runs for every pull request and every push to `main` (`.github/workflows/check.yml`),
 there without Nix: the runner brings Java, the Android SDK and shellcheck.

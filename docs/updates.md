@@ -99,14 +99,16 @@ Without the transitional release, a move needs a visit to every phone.
 3. Optional: attach `eldershell-<versionCode>.apk.sha256` containing the SHA-256 in hex (the output of `sha256sum`
    is fine).
    Steps 2 and 3 on the command line, with GitHub's `gh` from the Nix shell (once: `gh auth login`):
-   `gh release create v0.3.0 eldershell-7.apk eldershell-7.apk.sha256 --notes "..."`.
+   `gh release create v0.3.0 eldershell-7.apk eldershell-7.apk.sha256 --notes-file notes.md`.
 4. Mark it as pre-release (`--prerelease`) to reach only phones on "Beta"; otherwise phones on "Stable"
    install it after their waiting time (at the next installation time after that).
 
 `scripts/release.sh` does the build of step 1 after the commit: it builds the APK, checks it (signed with the same
 key as an earlier release, version, size, not a debug build, not the default PIN, the update repository, built from
-the commit) and stores it with its checksum. It publishes nothing; it prints the commands for the tag and for steps 2
-to 4. `scripts/release.sh --help` lists the options.
+the commit) and stores it with its checksum, and writes the release notes (the text of the version's CHANGELOG.md section) next
+to it as `eldershell-<versionCode>.notes.md`. It publishes nothing; it prints the commands for the tag and for steps 2
+to 4, with `--notes-file`. `./gradlew check` fails if the newest CHANGELOG.md entry is not the version in
+`app/build.gradle.kts`. `scripts/release.sh --help` lists the options.
 
 With the default waiting time a stable release reaches the phones 7 to 8 days after publication. A stable release
 that turns out faulty cannot be undone on phones that already installed it: publish it as pre-release first and test

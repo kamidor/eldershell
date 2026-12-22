@@ -360,6 +360,13 @@ tasks.withType<Test>().configureEach {
         inputs.dir(layout.projectDirectory.dir("src/main/kotlin"))
             .withPathSensitivity(PathSensitivity.RELATIVE)
             .withPropertyName("mainKotlinSources")
+        // ReleaseConsistencyTest compares CHANGELOG.md with the version above.
+        inputs.file(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName("changelog")
+        inputs.file(layout.projectDirectory.file("build.gradle.kts"))
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName("buildFile")
     }
     if (name == "testReleaseUnitTest") {
         filter {

@@ -220,11 +220,18 @@ cp --no-clobber "$BUILT" "$OUT_DIR/$APK_NAME"
 ) || die "$OUT_DIR/$APK_NAME.sha256 appeared during the build: it is not overwritten."
 stored_is_checked || die "$OUT_DIR/$APK_NAME is not the APK that was just checked (did it appear during the build?)."
 echo "Built and checked: $OUT_DIR/$APK_NAME ($VERSION_NAME, versionCode $VERSION_CODE, commit $COMMIT)."
+NOTES_FILE="$OUT_DIR/eldershell-$VERSION_CODE.notes.md"
+if [[ -e $NOTES_FILE ]]; then
+  echo "Release notes: $NOTES_FILE exists already and is not overwritten; check that it is this version's text."
+else
+  release_notes >"$NOTES_FILE"
+  echo "Release notes of $VERSION_NAME written to $NOTES_FILE (the text of its CHANGELOG.md section)."
+fi
 cat <<EOF
 Nothing was tagged, pushed or published. To publish (docs/updates.md, "Publishing a release"):
   git tag -s $TAG -m "ElderShell $VERSION_NAME" $COMMIT
   git push origin main $TAG
   gh release create $TAG --repo $REPOSITORY --verify-tag --prerelease --title "ElderShell $VERSION_NAME" \\
-    --notes "..." $(printf '%q' "$OUT_DIR/$APK_NAME") $(printf '%q' "$OUT_DIR/$APK_NAME.sha256")
+    --notes-file $(printf '%q' "$NOTES_FILE") $(printf '%q' "$OUT_DIR/$APK_NAME") $(printf '%q' "$OUT_DIR/$APK_NAME.sha256")
 Leave out --prerelease for a release that phones on "Stable" install too.
 EOF
