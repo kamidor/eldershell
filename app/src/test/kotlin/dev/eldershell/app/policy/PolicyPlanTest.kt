@@ -48,6 +48,39 @@ class PolicyPlanTest {
         assertEquals(emptyList<String>(), p.permissionsUnwanted)
     }
 
+    /** Every combination of settings (managed, not managed, unknown), lifted and the state read from the device. */
+    @Test
+    fun restrictionsAreSetClearedOrLeft() {
+        val key = Restrictions.AIRPLANE_MODE
+        val managed = plan()
+        val unmanaged = plan(defaults.copy(unmanagedRestrictions = setOf(key)))
+        val unknown = plan(null)
+        val set = setOf(key)
+        val notSet = setOf(Restrictions.SAFE_BOOT)
+        val unread: Set<String>? = null
+
+        fun check(expected: RestrictionStep, p: PolicyPlan, lifted: Boolean, current: Set<String>?) = assertEquals(
+            "managed=${p.restrictions[key]} lifted=$lifted current=$current",
+            expected,
+            p.restrictionStep(key, lifted, current),
+        )
+
+        check(RestrictionStep.LEAVE, managed, lifted = false, current = set)
+        check(RestrictionStep.SET, managed, lifted = false, current = notSet)
+        check(RestrictionStep.SET, managed, lifted = false, current = unread)
+        check(RestrictionStep.CLEAR, unmanaged, lifted = false, current = set)
+        check(RestrictionStep.LEAVE, unmanaged, lifted = false, current = notSet)
+        check(RestrictionStep.CLEAR, unmanaged, lifted = false, current = unread)
+        // Settings not loaded yet: neither set nor cleared on a guess.
+        for (current in listOf(set, notSet, unread)) check(RestrictionStep.LEAVE, unknown, lifted = false, current)
+        // Maintenance mode and the escape lift whatever the settings say, also when they are unknown.
+        for (p in listOf(managed, unmanaged, unknown)) {
+            check(RestrictionStep.CLEAR, p, lifted = true, current = set)
+            check(RestrictionStep.LEAVE, p, lifted = true, current = notSet)
+            check(RestrictionStep.CLEAR, p, lifted = true, current = unread)
+        }
+    }
+
     @Test
     fun unmanagedRestrictionsAreMarked() {
         val p = plan(defaults.copy(unmanagedRestrictions = setOf(Restrictions.FACTORY_RESET, Restrictions.SAFE_BOOT)))

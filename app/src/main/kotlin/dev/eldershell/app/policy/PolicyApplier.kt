@@ -176,7 +176,6 @@ class PolicyApplier(context: Context) {
         syncMaintenanceAlarm()
         val escaped = state.isEscaped()
         val restrictionsOff = escaped || state.isMaintenanceActive()
-        // Unknown current state (read failed): add/clear unconditionally, both are idempotent.
         val current = try {
             readRestrictions()
         } catch (e: Exception) {
@@ -185,16 +184,10 @@ class PolicyApplier(context: Context) {
         }
         for (key in Restrictions.USER_RESTRICTIONS) {
             attempt(PolicyIds.restriction(key)) {
-                val isSet = current?.contains(key)
-                // Unknown settings (main thread before the preload): lifting is always safe, adding waits.
-                val managed = plan.restrictions[key]
-                val wanted = !restrictionsOff && managed == true
-                when {
-                    !wanted && (restrictionsOff || managed == false) && isSet != false -> dpm.clearUserRestriction(
-                        admin,
-                        key,
-                    )
-                    wanted && isSet != true -> dpm.addUserRestriction(admin, key)
+                when (plan.restrictionStep(key, restrictionsOff, current)) {
+                    RestrictionStep.SET -> dpm.addUserRestriction(admin, key)
+                    RestrictionStep.CLEAR -> dpm.clearUserRestriction(admin, key)
+                    RestrictionStep.LEAVE -> Unit
                 }
             }
         }

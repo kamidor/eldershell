@@ -3,6 +3,9 @@ package dev.eldershell.app.policy
 import dev.eldershell.app.Config
 import dev.eldershell.app.settings.DeviceSettings
 
+/** What an enforce does with one restriction ([PolicyPlan.restrictionStep]). */
+enum class RestrictionStep { SET, CLEAR, LEAVE }
+
 /**
  * What the Device Owner wants right now, from one settings snapshot. Pure and immutable: [PolicyApplier] builds a
  * fresh plan for every enforce, status and release, so a changed setting takes effect on the next call. The crash-loop
@@ -42,6 +45,22 @@ data class PolicyPlan(
     val settingsKnown: Boolean get() = restrictions.isNotEmpty()
 
     fun isManaged(restriction: String): Boolean = restrictions[restriction] ?: true
+
+    /**
+     * What an enforce does with [restriction]. [lifted]: maintenance mode or the crash-loop escape holds every
+     * restriction off. [current]: the restrictions set on this admin; null if they could not be read, then it is set or
+     * cleared unconditionally (both are idempotent). Unknown settings (main thread before the preload): lifting is
+     * always safe, setting waits.
+     */
+    fun restrictionStep(restriction: String, lifted: Boolean, current: Set<String>?): RestrictionStep {
+        val managed = restrictions[restriction]
+        val isSet = current?.contains(restriction)
+        return when {
+            lifted || managed == false -> if (isSet == false) RestrictionStep.LEAVE else RestrictionStep.CLEAR
+            managed == true -> if (isSet == true) RestrictionStep.LEAVE else RestrictionStep.SET
+            else -> RestrictionStep.LEAVE
+        }
+    }
 
     /**
      * The own grants to set back to DEFAULT when they read as fixed: [permissionsUnwanted] plus every runtime
