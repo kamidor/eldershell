@@ -31,6 +31,7 @@ class UpdateFailureReasonsTest {
         put("checksum_mismatch", true)
         put("checksum_unreadable", true)
         for (status in 1..8) put("install_status_$status", status in setOf(4, 5, 7))
+        put("install_status_missing", false)
         // The asset (APK or checksum file): gone or not what the release says counts; the network never does.
         for (prefix in listOf("download_", "checksum_")) {
             for (code in HTTP_CODES) put("${prefix}http_$code", code == 404 || code == 410)

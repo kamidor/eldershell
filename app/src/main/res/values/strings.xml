@@ -540,7 +540,7 @@
     <string name="admin_update_failure_phone">an error on the phone</string>
     <string name="admin_update_outcome_needs_check">Not installed: a new check is needed first. Tap “Check for updates now”, then try again.</string>
     <string name="admin_update_outcome_changed">Not installed: the available version changed meanwhile. Look at the new one and confirm again.</string>
-    <string name="admin_update_outcome_given_up">Not installed: this version failed 3 times and is skipped.</string>
+    <string name="admin_update_outcome_given_up">Not installed: this version failed repeatedly and is skipped.</string>
     <string name="admin_update_outcome_too_soon">The last check was less than a minute ago: try again in a minute.</string>
     <string name="admin_update_outcome_rate_limited">GitHub allows no check right now: try again after %1$s.</string>
     <string name="admin_update_outcome_rate_limited_later">GitHub allows no check right now: try again later.</string>

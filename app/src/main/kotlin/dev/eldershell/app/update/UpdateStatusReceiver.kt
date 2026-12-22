@@ -13,8 +13,8 @@ import android.util.Log
 class UpdateStatusReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         try {
-            // No status at all reads as the generic STATUS_FAILURE, which never counts against the version itself.
-            val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+            // No status at all is its own reason; it counts like STATUS_FAILURE (Updater.isGenericInstallFailure).
+            val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, Updater.STATUS_MISSING)
             val session = intent.getIntExtra(EXTRA_SESSION, -1)
             Log.i(UPDATE_TAG, "install status session=$session status=$status")
             val pending = goAsync()

@@ -1,6 +1,7 @@
 package dev.eldershell.app.update
 
 import android.content.pm.PackageInstaller
+import dev.eldershell.app.Config
 import dev.eldershell.app.diag.EventKind
 import dev.eldershell.app.net.JsonException
 import dev.eldershell.app.policy.BootClock
@@ -83,7 +84,10 @@ data class UpdateStatus(
     val lastErrorAt: Long?,
     val lastBlocked: String?,
     val badVersions: List<Long>,
-    /** Versions above the installed one given up after [Updater.MAX_ATTEMPTS] failures of their own; ascending. */
+    /**
+     * Versions above the installed one given up after [Updater.MAX_ATTEMPTS] failures of their own or
+     * [Updater.MAX_GENERIC_FAILURES] generic install failures; ascending.
+     */
     val givenUp: List<Long>,
     /** The version on trial; only ever the installed one. */
     val probationCode: Long?,
@@ -119,7 +123,8 @@ data class UpdateStatus(
  * is due only at its normal time (hours later), so a phone with a narrow nightly window of Wi-Fi and install
  * conditions gets about one download attempt per night while something keeps stopping it.
  * Only failures of the candidate itself count as attempts ([countsAsAttempt]); a version whose own failures reach
- * [MAX_ATTEMPTS] is given up (that version only; see [GIVEN_UP_VERSIONS]).
+ * [MAX_ATTEMPTS] is given up (that version only; see [GIVEN_UP_VERSIONS]). The installer's generic error is counted
+ * apart ([isGenericInstallFailure]) and gives a version up after [MAX_GENERIC_FAILURES].
  *
  * Not thread-safe: one thread only (`UpdateWork`), except [status] (the admin area's refresh), whose only writes are
  * the probation's, under the probation lock. Never throws: every failure ends in a stored, visible state.
@@ -286,6 +291,10 @@ class Updater(
                 filesAfterRecover(unlocked)
                 fail(code, "user_action")
             }
+            STATUS_MISSING -> {
+                filesAfterRecover(unlocked)
+                fail(code, "install_status_missing")
+            }
             else -> {
                 filesAfterRecover(unlocked)
                 fail(code, "install_status_$status")
@@ -413,7 +422,7 @@ class Updater(
         if (stored == identity) return
         // Also without a stored identity: a build before this record may have left bookkeeping of its own.
         // Never the safety state (BAD, CRASHED_VERSION, the probation of the installed version).
-        store.remove(GIVEN_UP_VERSIONS, ATTEMPT_COUNTS, RELEASES, ETAG)
+        store.remove(GIVEN_UP_VERSIONS, ATTEMPT_COUNTS, GENERIC_FAILURE_COUNTS, RELEASES, ETAG)
         // A probation of another version (one replaced another way, e.g. `adb install -r`) protects nothing any more.
         // Under the probation lock, only for its read and write (the version was read before): the crash handler
         // waits for it only briefly and writes only the installed version's probation.
@@ -923,27 +932,47 @@ class Updater(
             0L
         }
         var note = "not_counted"
-        if (code > 0 && (counts ?: countsAsAttempt(reason)) && code in givenUp()) {
+        val counted = code > 0 && (counts ?: countsAsAttempt(reason))
+        val generic = code > 0 && !counted && isGenericInstallFailure(reason)
+        if ((counted || generic) && code in givenUp()) {
             // A manual retry of a given-up version ("Update now") failed again: it stays given up, nothing is counted.
             note = "given_up"
-        } else if (code > 0 && (counts ?: countsAsAttempt(reason))) {
-            // Kept in the order of their last failure: at the cap the one that failed longest ago goes.
-            val counts = LinkedHashMap(attemptCounts().filterKeys { it > installed })
-            val attempts = (counts.remove(code) ?: 0) + 1
+        } else if (counted) {
+            val attempts = countFailure(values, ATTEMPT_COUNTS, MAX_ATTEMPTS, code, installed)
             note = "attempt=$attempts/$MAX_ATTEMPTS"
-            if (attempts >= MAX_ATTEMPTS) {
-                values[GIVEN_UP_VERSIONS] =
-                    encodeCodes(capped(givenUp().filter { it > installed } + code))
-                note += " given_up"
-            } else {
-                counts[code] = attempts
-            }
-            values[ATTEMPT_COUNTS] = encodeCounts(counts)
+            if (attempts >= MAX_ATTEMPTS) note += " given_up"
+        } else if (generic) {
+            val failures = countFailure(values, GENERIC_FAILURE_COUNTS, MAX_GENERIC_FAILURES, code, installed)
+            note = "generic=$failures/$MAX_GENERIC_FAILURES"
+            if (failures >= MAX_GENERIC_FAILURES) note += " given_up"
         }
         val stored = store.putAll(values)
         store.remove(SESSION)
         if (stored) event(EventKind.UPDATE_FAILED, "$code $reason $note") else logWarning("update: failure not stored")
         return stored
+    }
+
+    /**
+     * Adds a failure of [code] to the counts under [key] (into [values]) and returns the new count; at [limit] the
+     * version is given up instead. Kept in the order of their last failure: at the cap the one that failed longest ago
+     * goes.
+     */
+    private fun countFailure(
+        values: MutableMap<String, Any>,
+        key: String,
+        limit: Long,
+        code: Long,
+        installed: Long,
+    ): Long {
+        val counts = LinkedHashMap(parseCounts(string(key), limit).filterKeys { it > installed })
+        val failures = (counts.remove(code) ?: 0) + 1
+        if (failures >= limit) {
+            values[GIVEN_UP_VERSIONS] = encodeCodes(capped(givenUp().filter { it > installed } + code))
+        } else {
+            counts[code] = failures
+        }
+        values[key] = encodeCounts(counts)
+        return failures
     }
 
     private fun resolveInstall(unlocked: Boolean) {
@@ -975,6 +1004,9 @@ class Updater(
                 LAST_RESULT to "installed:$code",
                 LAST_RESULT_AT to now,
                 ATTEMPT_COUNTS to encodeCounts(attemptCounts().filterKeys { it > code }),
+                GENERIC_FAILURE_COUNTS to encodeCounts(
+                    parseCounts(string(GENERIC_FAILURE_COUNTS), MAX_GENERIC_FAILURES).filterKeys { it > code },
+                ),
                 GIVEN_UP_VERSIONS to encodeCodes(givenUp().filter { it > code }),
             )
             // Read before the lock: the boot count is a Binder call, and the crash handler waits for the lock only
@@ -1135,6 +1167,12 @@ class Updater(
 
     companion object {
         const val MAX_ATTEMPTS = 3L
+
+        /** Generic install failures ([isGenericInstallFailure]) that give a version up. */
+        const val MAX_GENERIC_FAILURES = Config.UPDATE_MAX_GENERIC_INSTALL_FAILURES
+
+        /** Read by [UpdateStatusReceiver] when a status broadcast carries no status (no PackageInstaller status). */
+        const val STATUS_MISSING = Int.MIN_VALUE
         const val HOUR = 60L * 60 * 1000
         const val INSTALL_TIMEOUT_MILLIS = 20L * 60 * 1000
 
@@ -1208,14 +1246,18 @@ class Updater(
          * [MAX_TRACKED] entries (the oldest goes).
          */
         const val ATTEMPT_COUNTS = "attempt_counts"
+
+        /** Generic install failures per versionCode, in the format and order of [ATTEMPT_COUNTS]. */
+        const val GENERIC_FAILURE_COUNTS = "generic_failure_counts"
         const val MAX_TRACKED = 20
 
         /**
          * Whether a failure says something about the candidate itself (the same bytes would fail again on a healthy
          * phone and network): a hash or verification refusal, an interrupted verification (the verifier itself may
          * kill the process on a hostile APK) and an install status that judges the APK. Network, storage, process
-         * death during the download, cancelled runs and the phone's own errors (also the installer's generic
-         * STATUS_FAILURE) do not count: they only wait for the next check.
+         * death during the download, cancelled runs and the phone's own errors do not count: they only wait for the
+         * next check. The installer's generic error does not count either; it has its own, higher bound
+         * ([isGenericInstallFailure]).
          */
         fun countsAsAttempt(reason: String): Boolean = when {
             reason == "verify_installed_unreadable" || reason.startsWith("verify_error:") -> false
@@ -1247,8 +1289,20 @@ class Updater(
             "checksum_too_large",
         )
 
-        // Not the generic STATUS_FAILURE (also what a missing status is read as, see UpdateStatusReceiver): Android
-        // uses it for errors of the phone itself as well, which must not give up a good version.
+        /**
+         * The installer's generic error: STATUS_FAILURE, or a status broadcast without a status. Android reports it for
+         * errors of the phone itself as well as of the APK, so it is not an attempt ([countsAsAttempt]); a version is
+         * given up only after [MAX_GENERIC_FAILURES] of them, so a release that always fails this way is not downloaded
+         * every night forever.
+         */
+        fun isGenericInstallFailure(reason: String): Boolean = reason in GENERIC_INSTALL_FAILURES
+
+        private val GENERIC_INSTALL_FAILURES = setOf(
+            "install_status_${PackageInstaller.STATUS_FAILURE}",
+            "install_status_missing",
+        )
+
+        // Not the generic STATUS_FAILURE: see isGenericInstallFailure.
         private val CANDIDATE_INSTALL_STATUSES = setOf(
             PackageInstaller.STATUS_FAILURE_INVALID,
             PackageInstaller.STATUS_FAILURE_CONFLICT,
@@ -1265,13 +1319,15 @@ class Updater(
         /** At most [MAX_TRACKED], the last ones (the most recent) kept. */
         fun capped(codes: List<Long>): List<Long> = codes.distinct().takeLast(MAX_TRACKED)
 
-        fun parseCounts(value: String?): Map<Long, Long> = value.orEmpty().split(',').mapNotNull { entry ->
-            val parts = entry.split(':')
-            val code = parts.getOrNull(0)?.trim()?.toLongOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
-            val count = parts.getOrNull(1)?.trim()?.toLongOrNull()?.takeIf { it in 1 until MAX_ATTEMPTS }
-                ?: return@mapNotNull null
-            code to count
-        }.toMap()
+        /** Counts from 1 to below [limit]; anything else is dropped. */
+        fun parseCounts(value: String?, limit: Long = MAX_ATTEMPTS): Map<Long, Long> =
+            value.orEmpty().split(',').mapNotNull { entry ->
+                val parts = entry.split(':')
+                val code = parts.getOrNull(0)?.trim()?.toLongOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+                val count = parts.getOrNull(1)?.trim()?.toLongOrNull()?.takeIf { it in 1 until limit }
+                    ?: return@mapNotNull null
+                code to count
+            }.toMap()
 
         /** In the map's order; at most [MAX_TRACKED], the last ones kept. */
         fun encodeCounts(counts: Map<Long, Long>): String =
@@ -1301,7 +1357,7 @@ class Updater(
         /** The String keys of the store; the legacy keys are in neither set (see [RestoringStore]). */
         private val STRING_KEYS = setOf(
             PHASE, ETAG, RELEASES, LAST_CHECK_RESULT, LAST_CHECK_LOGGED, LAST_RESULT, LAST_ERROR, LAST_BLOCKED, BAD,
-            GIVEN_UP_VERSIONS, ATTEMPT_COUNTS, STATE_IDENTITY,
+            GIVEN_UP_VERSIONS, ATTEMPT_COUNTS, GENERIC_FAILURE_COUNTS, STATE_IDENTITY,
         )
 
         private val LONG_KEYS = setOf(

@@ -419,7 +419,8 @@ object UpdateWork {
         Updater.ETAG, Updater.RELEASES, Updater.LAST_CHECK_AT, Updater.LAST_CHECK_RESULT, Updater.LAST_CHECK_LOGGED,
         Updater.NEXT_CHECK_AT, Updater.FAIL_LEVEL, Updater.SERVER_DATE, Updater.SERVER_ELAPSED, Updater.SERVER_BOOT,
         Updater.LAST_RESULT, Updater.LAST_RESULT_AT, Updater.LAST_ERROR, Updater.LAST_ERROR_AT, Updater.LAST_BLOCKED,
-        Updater.BAD, Updater.GIVEN_UP_VERSIONS, Updater.ATTEMPT_COUNTS, Updater.FILES_PENDING, Updater.LAST_CHECK_BOOT,
+        Updater.BAD, Updater.GIVEN_UP_VERSIONS, Updater.ATTEMPT_COUNTS, Updater.GENERIC_FAILURE_COUNTS,
+        Updater.FILES_PENDING, Updater.LAST_CHECK_BOOT,
         Updater.STATE_IDENTITY, Updater.CRASHED_VERSION, *UpdateProbation.KEYS,
     )
 }

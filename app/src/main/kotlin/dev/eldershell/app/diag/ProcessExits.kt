@@ -116,7 +116,11 @@ object ProcessExitWork {
             val app = context.applicationContext ?: context
             ReceiverWork.serial.execute {
                 try {
-                    ProcessExitRecorder(DeviceProtectedStore(app, "process_exits"), Events::record).handle(read(app))
+                    // Each entry is on disk before this returns: the mark is stored first, so an entry still
+                    // queued when this process dies would be lost for good.
+                    ProcessExitRecorder(DeviceProtectedStore(app, "process_exits")) { kind, message ->
+                        Events.record(kind, message, sync = true)
+                    }.handle(read(app))
                 } catch (t: Throwable) {
                     logWarning("process exits: check failed (${t.javaClass.simpleName})")
                 }

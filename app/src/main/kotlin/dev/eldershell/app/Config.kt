@@ -288,6 +288,13 @@ object Config {
     const val UPDATE_BATTERY_MIN_PERCENT = 30
 
     /**
+     * The installer's generic error (STATUS_FAILURE, or no status at all) gives a version up after this many failures.
+     * It is the phone's error as often as the APK's, so it is counted apart from the failures of the candidate itself
+     * and with a higher bound; each failure needs a new check first, so this takes several nights.
+     */
+    const val UPDATE_MAX_GENERIC_INSTALL_FAILURES = 5L
+
+    /**
      * The one app button on the home page with its default app. Its layout is fixed: never add further buttons there.
      * Another app can be chosen per device (`DeviceSettings.homeAppPackage`).
      */

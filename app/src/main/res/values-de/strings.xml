@@ -482,7 +482,7 @@
     <string name="admin_update_failure_phone">ein Fehler auf dem Telefon</string>
     <string name="admin_update_outcome_needs_check">Nicht installiert: Erst ist eine neue Suche nötig. Auf „Jetzt nach Updates suchen“ tippen, dann noch einmal versuchen.</string>
     <string name="admin_update_outcome_changed">Nicht installiert: Die verfügbare Version hat sich inzwischen geändert. Die neue ansehen und noch einmal bestätigen.</string>
-    <string name="admin_update_outcome_given_up">Nicht installiert: Diese Version ist 3-mal fehlgeschlagen und wird übersprungen.</string>
+    <string name="admin_update_outcome_given_up">Nicht installiert: Diese Version ist mehrmals fehlgeschlagen und wird übersprungen.</string>
     <string name="admin_update_outcome_too_soon">Die letzte Suche ist weniger als eine Minute her: in einer Minute noch einmal versuchen.</string>
     <string name="admin_update_outcome_rate_limited">GitHub erlaubt gerade keine Suche: ab %1$s noch einmal versuchen.</string>
     <string name="admin_update_outcome_rate_limited_later">GitHub erlaubt gerade keine Suche: später noch einmal versuchen.</string>

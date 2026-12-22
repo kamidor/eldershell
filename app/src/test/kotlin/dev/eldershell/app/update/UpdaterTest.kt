@@ -444,24 +444,69 @@ class UpdaterTest {
     }
 
     @Test
-    fun theGenericInstallFailureNeverGivesAVersionUp() {
-        // STATUS_FAILURE (also a status broadcast without a status) is the phone's error as often as the APK's.
-        serve(releaseJson(3))
+    fun theGenericInstallFailureGivesAVersionUpOnlyAfterItsOwnBound() {
+        // STATUS_FAILURE (also a status broadcast without a status) is the phone's error as often as the APK's: no
+        // attempt, but a version that always fails this way is given up after its own, higher bound.
+        assertTrue(Updater.isGenericInstallFailure("install_status_${PackageInstaller.STATUS_FAILURE}"))
+        assertTrue(Updater.isGenericInstallFailure("install_status_missing"))
+        assertFalse(Updater.isGenericInstallFailure("install_status_${PackageInstaller.STATUS_FAILURE_INVALID}"))
+        val max = Updater.MAX_GENERIC_FAILURES
+        fun failUntilGivenUp(u: Updater, code: Long) {
+            for (failures in 1..max) {
+                assertEquals(UpdateOutcome(Kind.COMMITTED, "$code"), u.runScheduled())
+                if (failures == 1L) {
+                    u.onInstallStatus(77, Updater.STATUS_MISSING, unlocked = true)
+                    assertEquals("failed:$code:install_status_missing", stored(Updater.LAST_RESULT))
+                } else {
+                    u.onInstallStatus(77, PackageInstaller.STATUS_FAILURE, unlocked = true)
+                    assertEquals(
+                        "failed:$code:install_status_${PackageInstaller.STATUS_FAILURE}",
+                        stored(Updater.LAST_RESULT),
+                    )
+                }
+                assertNull(stored(Updater.ATTEMPT_COUNTS))
+                if (failures < max) {
+                    assertTrue(events.last().second.endsWith("generic=$failures/$max"))
+                    assertEquals("$code:$failures", stored(Updater.GENERIC_FAILURE_COUNTS))
+                    assertEquals(emptyList<Long>(), u.status().givenUp)
+                }
+                advance(UpdateBackoff.CHECK_INTERVAL + UpdateBackoff.JITTER)
+            }
+            assertTrue(events.last().second.endsWith("generic=$max/$max given_up"))
+            assertEquals("", stored(Updater.GENERIC_FAILURE_COUNTS))
+            assertEquals(listOf(code), u.status().givenUp)
+        }
+        serve(releaseJson(4), releaseJson(3))
         ops.commitInstalls = false
         val u = updater()
-        repeat(4) {
-            assertEquals(Kind.COMMITTED, u.runScheduled().kind)
-            u.onInstallStatus(77, PackageInstaller.STATUS_FAILURE, unlocked = true)
-            assertEquals("failed:3:install_status_${PackageInstaller.STATUS_FAILURE}", stored(Updater.LAST_RESULT))
-            assertTrue(events.last().second.endsWith("not_counted"))
-            advance(UpdateBackoff.CHECK_INTERVAL + UpdateBackoff.JITTER)
-        }
-        assertNull(stored(Updater.ATTEMPT_COUNTS))
-        assertEquals(emptyList<Long>(), u.status().givenUp)
-        // A status that judges the APK still counts.
-        assertEquals(Kind.COMMITTED, u.runScheduled().kind)
-        u.onInstallStatus(77, PackageInstaller.STATUS_FAILURE_INVALID, unlocked = true)
-        assertTrue(events.last().second.endsWith("attempt=1/3"))
+        failUntilGivenUp(u, 4)
+        // The lower version is installed instead; its install drops the counts of versions up to it.
+        store.values[Updater.GENERIC_FAILURE_COUNTS] = "3:2,5:1"
+        ops.calls.clear()
+        assertEquals(UpdateOutcome(Kind.COMMITTED, "3"), u.runScheduled())
+        assertFalse(ops.calls.contains("download:4"))
+        ops.installed = 3
+        u.onInstallStatus(77, PackageInstaller.STATUS_SUCCESS, unlocked = true)
+        assertEquals("installed:3", stored(Updater.LAST_RESULT))
+        assertEquals("5:1", stored(Updater.GENERIC_FAILURE_COUNTS))
+
+        // A single release: not tried again by the scheduled run, but "Update now" may; a generic failure of that
+        // manual try counts nothing.
+        store = FakeStore()
+        ops.installed = 2
+        serve(releaseJson(3))
+        val v = updater()
+        failUntilGivenUp(v, 3)
+        ops.calls.clear()
+        assertEquals(Kind.NOTHING, v.runScheduled().kind)
+        assertFalse(ops.calls.any { it.startsWith("download") })
+        assertEquals(3, v.status().retry?.versionCode)
+        advance(Updater.MANUAL_CHECK_MAX_AGE_MILLIS + UpdateBackoff.MINUTE)
+        assertEquals(UpdateOutcome(Kind.COMMITTED, "3"), v.updateNow(3))
+        v.onInstallStatus(77, PackageInstaller.STATUS_FAILURE, unlocked = true)
+        assertTrue(events.last().second.endsWith("install_status_${PackageInstaller.STATUS_FAILURE} given_up"))
+        assertEquals("", stored(Updater.GENERIC_FAILURE_COUNTS))
+        assertEquals(listOf(3L), v.status().givenUp)
     }
 
     @Test
@@ -561,7 +606,8 @@ class UpdaterTest {
     /** What a run held back by the network rule must leave as it was: back-off, attempts, errors, results. */
     private val bookkeeping = listOf(
         Updater.LAST_CHECK_AT, Updater.LAST_CHECK_RESULT, Updater.LAST_CHECK_BOOT, Updater.NEXT_CHECK_AT,
-        Updater.FAIL_LEVEL, Updater.CHECKED_SINCE_ATTEMPT, Updater.ATTEMPT_COUNTS, Updater.GIVEN_UP_VERSIONS,
+        Updater.FAIL_LEVEL, Updater.CHECKED_SINCE_ATTEMPT, Updater.ATTEMPT_COUNTS, Updater.GENERIC_FAILURE_COUNTS,
+        Updater.GIVEN_UP_VERSIONS,
         Updater.LAST_RESULT, Updater.LAST_ERROR, Updater.ETAG, Updater.RELEASES, Updater.PHASE,
     )
 

@@ -49,6 +49,7 @@ class UpdaterStoredContractTest {
         "LEGACY_GIVEN_UP" to "given_up_through",
         "GIVEN_UP_VERSIONS" to "given_up_versions",
         "ATTEMPT_COUNTS" to "attempt_counts",
+        "GENERIC_FAILURE_COUNTS" to "generic_failure_counts",
         "FILES_PENDING" to "files_pending",
         "STATE_IDENTITY" to "state_identity",
     )
@@ -110,6 +111,7 @@ class UpdaterStoredContractTest {
             "LEGACY_GIVEN_UP" to Updater.LEGACY_GIVEN_UP,
             "GIVEN_UP_VERSIONS" to Updater.GIVEN_UP_VERSIONS,
             "ATTEMPT_COUNTS" to Updater.ATTEMPT_COUNTS,
+            "GENERIC_FAILURE_COUNTS" to Updater.GENERIC_FAILURE_COUNTS,
             "FILES_PENDING" to Updater.FILES_PENDING,
             "STATE_IDENTITY" to Updater.STATE_IDENTITY,
             "IDLE" to Updater.IDLE,
