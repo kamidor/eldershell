@@ -274,6 +274,17 @@ is_owner() {
   [[ $(owner_state) == ours ]]
 }
 
+# Like owner_state, but asks again for up to 30 seconds while the answer is unknown (a timed-out query).
+owner_state_settled() {
+  local state deadline=$((SECONDS + 30))
+  while :; do
+    state=$(owner_state)
+    if [[ $state != unknown || $SECONDS -ge $deadline ]]; then break; fi
+    sleep 2
+  done
+  printf '%s\n' "$state"
+}
+
 # User restrictions in force for user 0 as the system sees them ("Effective restrictions" of `dumpsys user`).
 effective_restrictions() {
   local out
@@ -693,8 +704,13 @@ build_gone() {
 
 cleanup() {
   local status=$?
-  trap - EXIT INT TERM USR1
-  if [[ -n $WATCHDOG_PID ]]; then kill "$WATCHDOG_PID" 2>/dev/null || true; fi
+  trap - EXIT INT TERM
+  # The watchdog may fire any time: ignore its signal first, then stop and reap it.
+  trap '' USR1
+  if [[ -n $WATCHDOG_PID ]]; then
+    kill "$WATCHDOG_PID" 2>/dev/null || true
+    wait "$WATCHDOG_PID" 2>/dev/null || true
+  fi
   stop_build
   restore_default_apk
   if [[ $CHECKS_STARTED -eq 0 ]]; then
@@ -770,11 +786,14 @@ cleanup() {
   # Back to N after the self-update (12b), before the Device Owner goes: N+1 is not testOnly, and only a testOnly
   # Device Owner can be removed. A debug build may go down with -d.
   restore_n || status=1
+  # A query that timed out (unknown) is not "no owner": ask again for a while, and try the removal if still unknown.
+  local gate
+  gate=$(owner_state_settled)
   if [[ $KEEP -eq 1 ]]; then
-    info "--keep: Device Owner stays ($(owner_state))."
-  elif is_owner; then
+    info "--keep: Device Owner stays ($gate)."
+  elif [[ $gate == ours || $gate == unknown ]]; then
     dev dpm remove-active-admin "$ADMIN_COMPONENT" || true
-    if is_owner; then
+    if [[ $(owner_state_settled) == ours ]]; then
       # dpm removes only a testOnly owner (for example N+1 installed late): the app can release itself.
       info "dpm could not remove the Device Owner; releasing it through the app (debug hook release)."
       hook release '^release: ' || true
@@ -800,7 +819,13 @@ cleanup() {
   fi
   if [[ $KEEP -eq 0 ]]; then
     local owners
-    owners=$(owner_state)
+    owners=$(owner_state_settled)
+    if [[ $owners == ours ]]; then
+      info "Device Owner still set; removing it once more."
+      dev dpm remove-active-admin "$ADMIN_COMPONENT" || true
+      poll 15 1 not_owner || true
+      owners=$(owner_state_settled)
+    fi
     if [[ $owners == none ]]; then
       info "Device Owner removed: dpm list-owners reports no owner."
     else
@@ -838,7 +863,7 @@ find_build_tool() {
 check_apk_test_only() {
   local aapt2 badging
   aapt2=$(find_build_tool aapt2) || die "aapt2 not found. Please run it in the Nix shell: nix develop -c scripts/acceptance.sh"
-  badging=$("$aapt2" dump badging "$APK" 2>/dev/null) || die "The APK could not be read: $APK"
+  badging=$(timeout -k 5 120 "$aapt2" dump badging "$APK" 2>/dev/null) || die "The APK could not be read: $APK"
   grep -q "^testOnly='" <<<"$badging" ||
     die "The APK is not testOnly (release build?): $APK. A Device Owner set with it could not be removed again. Aborted, nothing was changed."
 }
@@ -2323,7 +2348,7 @@ installed_is() {
 apk_code() {
   local aapt2
   aapt2=$(find_build_tool aapt2) || return 1
-  "$aapt2" dump badging "$1" 2>/dev/null | sed -n "s/^package: .* versionCode='\([0-9]*\)'.*/\1/p"
+  timeout -k 5 120 "$aapt2" dump badging "$1" 2>/dev/null | sed -n "s/^package: .* versionCode='\([0-9]*\)'.*/\1/p"
 }
 
 # Prepares, once, in WORK_DIR: n.apk (the provisioned APK, for the restore), n1.apk (N+1: --update-apk, or built here
@@ -2399,10 +2424,10 @@ prepare_update_apks() {
     UPDATE_PREP_ERROR="apksigner not found"
     return 1
   }
-  if ! keytool -genkeypair -keystore "$WORK_DIR/throwaway.p12" -storetype PKCS12 -storepass throwaway \
+  if ! timeout -k 5 120 keytool -genkeypair -keystore "$WORK_DIR/throwaway.p12" -storetype PKCS12 -storepass throwaway \
     -keypass throwaway -alias throwaway -keyalg RSA -keysize 2048 -validity 2 \
     -dname "CN=ElderShell acceptance throwaway key" >/dev/null 2>&1 ||
-    ! "$apksigner" sign --ks "$WORK_DIR/throwaway.p12" --ks-pass pass:throwaway --key-pass pass:throwaway \
+    ! timeout -k 5 120 "$apksigner" sign --ks "$WORK_DIR/throwaway.p12" --ks-pass pass:throwaway --key-pass pass:throwaway \
       --out "$WORK_DIR/wrong-key.apk" "$WORK_DIR/n1.apk" >/dev/null 2>&1; then
     UPDATE_PREP_ERROR="the wrongly signed APK could not be made"
     return 1

@@ -38,11 +38,11 @@ class CallVolumeGuardTest {
     }
 
     @Test
-    fun aCheckOnTheMainThreadStartsTheSettingsPreloadAndStillDoesNothing() {
+    fun aCheckOnTheMainThreadOutsideACallDoesNothing() {
         assumeTrue("the emulator is in a call", am.mode == AudioManager.MODE_NORMAL)
         val rechecks = mutableListOf<Long>()
         val guard = CallVolumeGuard(app) { rechecks += it }
-        // The first read on the main thread has no settings yet (null) and asks for the preload: no action.
+        // Outside a call nothing is done on the main thread either: no recheck, no state change.
         instrumentation.runOnMainSync { guard.check(am, SystemClock.elapsedRealtime()) }
         instrumentation.runOnMainSync { guard.check(am, SystemClock.elapsedRealtime()) }
         assertEquals(emptyList<Long>(), rechecks)

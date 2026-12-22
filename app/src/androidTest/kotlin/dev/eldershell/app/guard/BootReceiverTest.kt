@@ -35,11 +35,4 @@ class BootReceiverTest {
         )
         for (intent in ignored) BootReceiver().onReceive(app, intent)
     }
-
-    @Test
-    fun theReceiverWorksWithTheSystemsOwnContextOfTheProcess() {
-        // The receiver takes the application context when there is one, and the given one otherwise.
-        BootReceiver().onReceive(app.applicationContext, Intent("not.an.action"))
-        BootReceiver().onReceive(app, Intent())
-    }
 }

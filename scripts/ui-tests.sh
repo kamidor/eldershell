@@ -21,7 +21,7 @@ GRADLE_TIMEOUT=3000
 
 usage() {
   cat <<'EOF'
-Usage: scripts/ui-tests.sh [--timeout <seconds>] [-- <more Gradle arguments>]
+Usage: scripts/ui-tests.sh [--timeout <seconds>] [-- -Pandroid.testInstrumentationRunnerArguments.class=<filter>]
 
 Runs ./gradlew connectedDebugAndroidTest on emulator-5554, which must be the AVD oma35 (checked first; any other
 device is never touched), and restores oma35 afterwards, also after a failure or Ctrl+C: reinstalls the debug APK,
@@ -31,6 +31,8 @@ app and resets the per-device settings and the app's language. Best run in the N
   nix develop -c bash scripts/ui-tests.sh -- -Pandroid.testInstrumentationRunnerArguments.class=dev.eldershell.app.AppRootTest
 
   --timeout <s>   limit of the Gradle run (default: 3000)
+  --              the only accepted argument after it is a class filter (class, class#method, comma separated);
+                  other Gradle tasks and options, device selection included, are rejected
   -h, --help      this help
 
 Start the emulator first (headless, see docs/testing.md, "Emulators") and run only one task against it at a time.
@@ -68,6 +70,10 @@ while [[ $# -gt 0 ]]; do
     --)
       shift
       gradle_args=("$@")
+      for arg in "${gradle_args[@]}"; do
+        [[ $arg =~ ^-Pandroid\.testInstrumentationRunnerArguments\.class=[A-Za-z0-9_.#,]+$ ]] ||
+          die "Argument not allowed after --: $arg (only -Pandroid.testInstrumentationRunnerArguments.class=<filter>)."
+      done
       break
       ;;
     *)
@@ -130,7 +136,7 @@ reset_settings() {
   dev am broadcast -n "$DEBUG_RECEIVER" -a settings_reset >/dev/null || return 1
   for _ in 1 2 3 4 5 6 7 8 9 10; do
     log=$(dev logcat -d -v raw -T "$since" -s ElderShellPolicy:I) || log=""
-    if grep -q '^settings_reset: ' <<<"$log"; then return 0; fi
+    if grep -q '^settings_reset: stored=true ' <<<"$log"; then return 0; fi
     sleep 1
   done
   return 1
@@ -158,6 +164,23 @@ restore() {
   exit "$status"
 }
 trap restore EXIT
-trap 'exit 130' INT TERM
 
-timeout -k 30 "$GRADLE_TIMEOUT" env ANDROID_SERIAL="$SERIAL" ./gradlew connectedDebugAndroidTest "${gradle_args[@]}"
+# timeout puts Gradle in its own process group, so a terminal Ctrl+C does not reach it: run it in the background and
+# stop it from the trap, then the EXIT trap restores the emulator.
+gradle_pid=""
+stop_gradle() {
+  trap - INT TERM
+  if [[ -n $gradle_pid ]]; then
+    kill -TERM "$gradle_pid" 2>/dev/null || true
+    for _ in $(seq 1 30); do
+      kill -0 "$gradle_pid" 2>/dev/null || break
+      sleep 1
+    done
+    kill -KILL "$gradle_pid" 2>/dev/null || true
+  fi
+  exit 130
+}
+trap stop_gradle INT TERM
+timeout -k 30 "$GRADLE_TIMEOUT" env ANDROID_SERIAL="$SERIAL" ./gradlew connectedDebugAndroidTest "${gradle_args[@]}" &
+gradle_pid=$!
+wait "$gradle_pid"

@@ -1,7 +1,8 @@
 package dev.eldershell.app
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -47,7 +48,9 @@ class ReleaseConsistencyTest {
         val text = "# Changelog\n\n## 0.3.0 (8) - 2027-01-02\n\n- text ## 1.0 (9) - 2027-01-03\n## Unreleased\n" +
             "## 0.2.0 (2) - 2026-12-20\n"
         assertEquals(listOf(Entry("0.3.0", 8, "2027-01-02"), Entry("0.2.0", 2, "2026-12-20")), changelogEntries(text))
-        assertNull(changelogEntries("## 0.3.0 (8)\n").firstOrNull())
+        // A heading that starts like a version but is malformed is an error, not a missing entry.
+        assertThrows(AssertionError::class.java) { changelogEntries("## 0.3.0 (8)\n") }
+        assertThrows(AssertionError::class.java) { changelogEntries("## 0.3.0 (8) - TBD\n## 0.2.0 (2) - 2026-12-20\n") }
     }
 
     private fun builtVersion(gradle: String): Pair<String, Int> {
@@ -57,11 +60,15 @@ class ReleaseConsistencyTest {
         return name!!.groupValues[1] to code!!.groupValues[1].toInt()
     }
 
-    private fun changelogEntries(text: String): List<Entry> =
-        Regex("""^## (\S+) \((\d+)\) - (\d{4}-\d{2}-\d{2})$""", RegexOption.MULTILINE)
-            .findAll(text)
-            .map { Entry(it.groupValues[1], it.groupValues[2].toInt(), it.groupValues[3]) }
-            .toList()
+    /** Every heading that starts with a digit is a version heading and must have the exact format. */
+    private fun changelogEntries(text: String): List<Entry> {
+        val strict = Regex("""^(\S+) \((\d+)\) - (\d{4}-\d{2}-\d{2})$""")
+        return Regex("""^## (\d.*)$""", RegexOption.MULTILINE).findAll(text).map {
+            val match = strict.matchEntire(it.groupValues[1])
+            assertNotNull("malformed CHANGELOG.md heading: ${it.value}", match)
+            Entry(match!!.groupValues[1], match.groupValues[2].toInt(), match.groupValues[3])
+        }.toList()
+    }
 
     /** A file below the module directory: the working directory is the module (Gradle) or the repository root. */
     private fun read(path: String): String {

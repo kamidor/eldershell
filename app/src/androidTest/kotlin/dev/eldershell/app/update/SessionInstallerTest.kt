@@ -43,6 +43,11 @@ class SessionInstallerTest {
         assertFalse("session $id still listed: ${installer.ownSessions()}", id in installer.ownSessions())
     }
 
+    /** The bytes the session holds as base.apk. */
+    private fun stagedBytes(id: Int): ByteArray = packageInstaller.openSession(id).use { session ->
+        session.openRead("base.apk").use { it.readBytes() }
+    }
+
     private fun installedCode() = app.packageManager.getPackageInfo(app.packageName, 0).longVersionCode
 
     @Test
@@ -56,6 +61,7 @@ class SessionInstallerTest {
             assertNotNull(info)
             assertEquals(app.packageName, info!!.appPackageName)
             assertEquals(apk.length(), info.size)
+            assertTrue("the staged bytes differ from the APK", stagedBytes(id).contentEquals(apk.readBytes()))
             assertFalse(info.isCommitted)
             // Prepared, not committed: nothing has been installed.
             assertEquals(codeBefore, installedCode())
@@ -69,10 +75,12 @@ class SessionInstallerTest {
     }
 
     @Test
-    fun anApkOfAnotherPackageIsOnlyRefusedAtTheCommit() {
-        // The session is bound to the own package; whether the written file fits is the system's check at commit.
-        val id = installer.prepare(fixture("other_package"))
+    fun anApkOfAnotherPackageIsStillPreparedAsASessionOfTheOwnPackage() {
+        // Only prepared here, never committed: whether the file fits the package is the system's check at commit.
+        val apk = fixture("other_package")
+        val id = installer.prepare(apk)
         try {
+            assertTrue(stagedBytes(id).contentEquals(apk.readBytes()))
             assertEquals(app.packageName, packageInstaller.getSessionInfo(id)!!.appPackageName)
         } finally {
             installer.abandon(id)
