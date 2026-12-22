@@ -32,22 +32,23 @@ data class ApkFacts(
 
 /**
  * The rule an APK must pass before it is handed to the installer. Pure. Returns null if [candidate] may replace
- * [installed], else the reason id. Stricter than Android on purpose: any change of the signing certificates is
+ * [installed], else the problem. Stricter than Android on purpose: any change of the signing certificates is
  * refused, also a key rotation that Android would accept (v3 lineage), and a debuggable or testOnly APK is refused
  * unless the installed build is one too (so a debug build can be tested, a release build never gets a debug one).
  */
 object ApkCheck {
-    fun check(candidate: ApkFacts?, installed: ApkFacts, expectedVersionCode: Long?): String? = when {
-        candidate == null -> "unparseable"
-        candidate.packageName != installed.packageName -> "package"
-        expectedVersionCode != null && candidate.versionCode != expectedVersionCode -> "version_mismatch"
-        candidate.versionCode <= installed.versionCode -> "not_newer"
-        candidate.signers.isEmpty() || installed.signers.isEmpty() -> "unsigned"
-        candidate.multipleSigners != installed.multipleSigners || candidate.signers != installed.signers -> "signer"
-        candidate.history != installed.history -> "signer_lineage"
-        candidate.debuggable && !installed.debuggable -> "debuggable"
-        candidate.testOnly && !installed.testOnly -> "test_only"
-        repositoryProblem(candidate.updateRepository, installed) -> "repository"
+    fun check(candidate: ApkFacts?, installed: ApkFacts, expectedVersionCode: Long?): ApkProblem? = when {
+        candidate == null -> ApkProblem.UNPARSEABLE
+        candidate.packageName != installed.packageName -> ApkProblem.PACKAGE
+        expectedVersionCode != null && candidate.versionCode != expectedVersionCode -> ApkProblem.VERSION_MISMATCH
+        candidate.versionCode <= installed.versionCode -> ApkProblem.NOT_NEWER
+        candidate.signers.isEmpty() || installed.signers.isEmpty() -> ApkProblem.UNSIGNED
+        candidate.multipleSigners != installed.multipleSigners || candidate.signers != installed.signers ->
+            ApkProblem.SIGNER
+        candidate.history != installed.history -> ApkProblem.SIGNER_LINEAGE
+        candidate.debuggable && !installed.debuggable -> ApkProblem.DEBUGGABLE
+        candidate.testOnly && !installed.testOnly -> ApkProblem.TEST_ONLY
+        repositoryProblem(candidate.updateRepository, installed) -> ApkProblem.REPOSITORY
         else -> null
     }
 
@@ -67,7 +68,7 @@ object ApkCheck {
     }
 
     /** [check] without the debuggable, testOnly and repository rules: what is checked before reading the manifest. */
-    fun identityProblem(candidate: ApkFacts?, installed: ApkFacts, expectedVersionCode: Long?): String? = check(
+    fun identityProblem(candidate: ApkFacts?, installed: ApkFacts, expectedVersionCode: Long?): ApkProblem? = check(
         candidate?.copy(debuggable = false, testOnly = false, updateRepository = installed.updateRepository),
         installed,
         expectedVersionCode,
@@ -112,16 +113,16 @@ class ApkVerifier(private val context: Context) {
     }
 
     /**
-     * Null if [apk] may be installed over this app, else the reason id. The manifest is read only once package,
+     * Null if [apk] may be installed over this app, else why not. The manifest is read only once package,
      * versionCode and signers passed (an APK signed with another key is never parsed by this app's own code).
      */
-    fun verify(apk: File, expectedVersionCode: Long?): String? = try {
-        val installed = installedFacts() ?: return "installed_unreadable"
+    fun verify(apk: File, expectedVersionCode: Long?): VerifyFailure? = try {
+        val installed = installedFacts() ?: return VerifyFailure.InstalledUnreadable
         val candidate = platformFacts(apk)
         ApkCheck.identityProblem(candidate, installed, expectedVersionCode)
             ?: ApkCheck.check(withManifestFlags(apk, candidate!!), installed, expectedVersionCode)
     } catch (t: Throwable) {
-        "error:${t.javaClass.simpleName}"
+        VerifyFailure.Threw(t)
     }
 
     private fun facts(info: PackageInfo?): ApkFacts? {

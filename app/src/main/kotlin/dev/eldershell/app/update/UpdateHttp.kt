@@ -46,7 +46,7 @@ class UpdateEndpoint(val base: String, val repository: String) {
  * carry reason ids only (HTTP status, exception class), never response text. Blocking: background thread only.
  *
  * Every connection is opened on the caller's [NetworkRoute], whose rule is asked before every connection (every
- * redirect hop) and between the blocks of every body; a request it stops fails with [NETWORK_STOPPED] plus the
+ * redirect hop) and between the blocks of every body; a request it stops fails with [RequestFailure.NetworkStopped] and the
  * route's reason id, which the updater counts as waiting, not as a failure.
  */
 class UpdateHttp(
@@ -65,23 +65,23 @@ class UpdateHttp(
 
         /** 429, or 403 with no requests left; [retryAfterMillis] from `Retry-After` or `X-RateLimit-Reset`. */
         data class RateLimited(val retryAfterMillis: Long?) : ListResult
-        data class Failed(val reason: String) : ListResult
+        data class Failed(val failure: RequestFailure) : ListResult
     }
 
     sealed interface DownloadResult {
         data class Ok(val sha256: String) : DownloadResult
-        data class Failed(val reason: String) : DownloadResult
+        data class Failed(val failure: RequestFailure) : DownloadResult
     }
 
     /** A small asset (the checksum file): its text, or the reason id why not (the same ids as a download). */
     sealed interface SmallResult {
         data class Ok(val text: String) : SmallResult
-        data class Failed(val reason: String) : SmallResult
+        data class Failed(val failure: RequestFailure) : SmallResult
     }
 
     fun fetchReleases(etag: String?, route: NetworkRoute = DefaultRoute): ListResult {
         val url = endpoint.releasesUrl
-        if (!policy.allows(url)) return ListResult.Failed("refused_url")
+        if (!policy.allows(url)) return ListResult.Failed(RequestFailure.RefusedUrl)
         var conn: HttpURLConnection? = null
         return try {
             conn = open(url, ACCEPT_JSON, route)
@@ -98,7 +98,7 @@ class UpdateHttp(
                         beforeRead = { stopIfHeld(route) },
                         atEnd = { stopIfHeldNow(route) },
                     )
-                        ?: return ListResult.Failed(stoppedOr("too_large", route))
+                        ?: return ListResult.Failed(stoppedOr(RequestFailure.TooLarge, route))
                     ListResult.Ok(
                         String(bytes, Charsets.UTF_8),
                         conn.getHeaderField("ETag")?.takeIf { ETAG.matches(it) },
@@ -108,7 +108,7 @@ class UpdateHttp(
                 code == HttpURLConnection.HTTP_NOT_MODIFIED -> ListResult.NotModified(date)
                 code == HTTP_TOO_MANY || (code == HttpURLConnection.HTTP_FORBIDDEN && rateLimitExhausted(conn)) ->
                     ListResult.RateLimited(retryAfter(conn, date))
-                else -> ListResult.Failed(stoppedOr("http_$code", route))
+                else -> ListResult.Failed(stoppedOr(RequestFailure.Http(code), route))
             }
         } catch (t: Throwable) {
             ListResult.Failed(failure(t, route))
@@ -130,16 +130,24 @@ class UpdateHttp(
         route: NetworkRoute = DefaultRoute,
         cancelled: () -> Boolean = { false },
     ): DownloadResult {
-        if (size !in 1..ReleaseJson.MAX_APK_BYTES) return DownloadResult.Failed("size")
+        if (size !in 1..ReleaseJson.MAX_APK_BYTES) return DownloadResult.Failed(RequestFailure.Size)
         var conn: HttpURLConnection? = null
         var ok = false
         try {
             conn = openFollowing(endpoint.assetUrl(assetId), route)
-                ?: return DownloadResult.Failed(stoppedOr("refused_redirect", route))
+                ?: return DownloadResult.Failed(stoppedOr(RequestFailure.RefusedRedirect, route))
             val code = conn.responseCode
-            if (code != HttpURLConnection.HTTP_OK) return DownloadResult.Failed(stoppedOr("http_$code", route))
+            if (code !=
+                HttpURLConnection.HTTP_OK
+            ) {
+                return DownloadResult.Failed(stoppedOr(RequestFailure.Http(code), route))
+            }
             val announced = conn.contentLengthLong
-            if (announced >= 0 && announced != size) return DownloadResult.Failed(stoppedOr("size_mismatch", route))
+            if (announced >= 0 &&
+                announced != size
+            ) {
+                return DownloadResult.Failed(stoppedOr(RequestFailure.SizeMismatch, route))
+            }
             val digest = MessageDigest.getInstance("SHA-256")
             var total = 0L
             FileOutputStream(target).use { out ->
@@ -147,12 +155,12 @@ class UpdateHttp(
                     val buffer = ByteArray(BUFFER_BYTES)
                     while (true) {
                         // The route first: a stop that comes with the run's own time limit is still the network's.
-                        route.problem()?.let { return DownloadResult.Failed(NETWORK_STOPPED + it) }
-                        if (cancelled()) return DownloadResult.Failed("cancelled")
+                        route.problem()?.let { return DownloadResult.Failed(RequestFailure.NetworkStopped(it)) }
+                        if (cancelled()) return DownloadResult.Failed(RequestFailure.Cancelled)
                         val n = input.read(buffer)
                         if (n < 0) break
                         total += n
-                        if (total > size) return DownloadResult.Failed(stoppedOr("too_large", route))
+                        if (total > size) return DownloadResult.Failed(stoppedOr(RequestFailure.TooLarge, route))
                         digest.update(buffer, 0, n)
                         out.write(buffer, 0, n)
                     }
@@ -161,7 +169,7 @@ class UpdateHttp(
                 out.fd.sync()
             }
             // A stream that ended early: also how a connection the route disconnected may end.
-            if (total != size) return DownloadResult.Failed(stoppedOr("truncated", route))
+            if (total != size) return DownloadResult.Failed(stoppedOr(RequestFailure.Truncated, route))
             ok = true
             return DownloadResult.Ok(digest.digest().joinToString("") { "%02x".format(it) })
         } catch (t: Throwable) {
@@ -181,9 +189,13 @@ class UpdateHttp(
         var conn: HttpURLConnection? = null
         return try {
             conn = openFollowing(endpoint.assetUrl(assetId), route)
-                ?: return SmallResult.Failed(stoppedOr("refused_redirect", route))
+                ?: return SmallResult.Failed(stoppedOr(RequestFailure.RefusedRedirect, route))
             val code = conn.responseCode
-            if (code != HttpURLConnection.HTTP_OK) return SmallResult.Failed(stoppedOr("http_$code", route))
+            if (code !=
+                HttpURLConnection.HTTP_OK
+            ) {
+                return SmallResult.Failed(stoppedOr(RequestFailure.Http(code), route))
+            }
             val deadline = System.nanoTime() + smallDeadlineMillis * 1_000_000
             val bytes = readBounded(
                 conn.inputStream,
@@ -192,7 +204,7 @@ class UpdateHttp(
                 beforeRead = { stopIfHeld(route) },
                 atEnd = { stopIfHeldNow(route) },
             )
-                ?: return SmallResult.Failed(stoppedOr("too_large", route))
+                ?: return SmallResult.Failed(stoppedOr(RequestFailure.TooLarge, route))
             SmallResult.Ok(String(bytes, Charsets.US_ASCII))
         } catch (t: Throwable) {
             SmallResult.Failed(failure(t, route))
@@ -251,24 +263,24 @@ class UpdateHttp(
         route.problemNow()?.let { throw NetworkStopped(it) }
     }
 
-    /** The reason id of a request that threw: the route's, if its rule stopped it (or holds it back now). */
-    private fun failure(t: Throwable, route: NetworkRoute): String {
-        if (t is NetworkStopped) return NETWORK_STOPPED + t.reason
-        return stoppedOr("io:${t.javaClass.simpleName}", route)
+    /** The failure of a request that threw: the route's, if its rule stopped it (or holds it back now). */
+    private fun failure(t: Throwable, route: NetworkRoute): RequestFailure {
+        if (t is NetworkStopped) return RequestFailure.NetworkStopped(t.reason)
+        return stoppedOr(RequestFailure.Threw(t), route)
     }
 
     /**
-     * [reason] of a request that did not succeed, unless the route was stopped (or its network is held back now,
+     * [failure] of a request that did not succeed, unless the route was stopped (or its network is held back now,
      * looked at afresh): then the route's reason. A disconnect by the route may end a request in any of these ways
      * (an exception, an early end of the body, no answer, no redirect target), not only by an exception.
      */
-    private fun stoppedOr(reason: String, route: NetworkRoute): String {
+    private fun stoppedOr(failure: RequestFailure, route: NetworkRoute): RequestFailure {
         val held = try {
             route.problemNow()
         } catch (e: Throwable) {
             null
         }
-        return if (held != null) NETWORK_STOPPED + held else reason
+        return if (held != null) RequestFailure.NetworkStopped(held) else failure
     }
 
     private fun rateLimitExhausted(conn: HttpURLConnection) =

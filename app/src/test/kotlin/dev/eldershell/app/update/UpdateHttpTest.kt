@@ -132,17 +132,17 @@ class UpdateHttpTest {
         val limited = client().fetchReleases(null) as UpdateHttp.ListResult.RateLimited
         assertTrue(limited.retryAfterMillis!! in 1_780_000..1_801_000)
         handler = { ex -> reply(ex, 403, "{}") }
-        assertEquals(UpdateHttp.ListResult.Failed("http_403"), client().fetchReleases(null))
+        assertEquals(UpdateHttp.ListResult.Failed(RequestFailure.Http(403)), client().fetchReleases(null))
         handler = { ex -> reply(ex, 500, "oops") }
-        assertEquals(UpdateHttp.ListResult.Failed("http_500"), client().fetchReleases(null))
+        assertEquals(UpdateHttp.ListResult.Failed(RequestFailure.Http(500)), client().fetchReleases(null))
     }
 
     @Test
     fun oversizeListIsRefused() {
         handler = { ex -> reply(ex, 200, ByteArray((UpdateHttp.MAX_LIST_BYTES + 1).toInt()) { ' '.code.toByte() }) }
-        assertEquals(UpdateHttp.ListResult.Failed("too_large"), client().fetchReleases(null))
+        assertEquals(UpdateHttp.ListResult.Failed(RequestFailure.TooLarge), client().fetchReleases(null))
         handler = { ex -> reply(ex, 200, ByteArray((UpdateHttp.MAX_LIST_BYTES + 1).toInt()), length = 0) }
-        assertEquals(UpdateHttp.ListResult.Failed("too_large"), client().fetchReleases(null))
+        assertEquals(UpdateHttp.ListResult.Failed(RequestFailure.TooLarge), client().fetchReleases(null))
     }
 
     @Test
@@ -152,21 +152,24 @@ class UpdateHttpTest {
             reply(ex, 200, "[]")
         }
         val r = client(readTimeout = 300).fetchReleases(null) as UpdateHttp.ListResult.Failed
-        assertEquals("io:SocketTimeoutException", r.reason)
+        assertEquals(RequestFailure.Threw("SocketTimeoutException"), r.failure)
     }
 
     @Test
     fun releasePolicyRefusesPlainHttpWithoutConnecting() {
         assertEquals(
-            UpdateHttp.ListResult.Failed("refused_url"),
+            UpdateHttp.ListResult.Failed(RequestFailure.RefusedUrl),
             client(TransportPolicy.RELEASE).fetchReleases(null),
         )
         val target = tmp.newFile()
         assertEquals(
-            UpdateHttp.DownloadResult.Failed("refused_redirect"),
+            UpdateHttp.DownloadResult.Failed(RequestFailure.RefusedRedirect),
             client(TransportPolicy.RELEASE).download(7, apk.size.toLong(), target),
         )
-        assertEquals(UpdateHttp.SmallResult.Failed("refused_redirect"), client(TransportPolicy.RELEASE).fetchSmall(8))
+        assertEquals(
+            UpdateHttp.SmallResult.Failed(RequestFailure.RefusedRedirect),
+            client(TransportPolicy.RELEASE).fetchSmall(8),
+        )
         assertTrue(requests.isEmpty())
         assertFalse(target.exists())
     }
@@ -196,15 +199,24 @@ class UpdateHttpTest {
         val target = tmp.newFile()
         // A length header other than the API's size: the asset's fault.
         assetServer { reply(it, 200, apk) }
-        assertEquals(UpdateHttp.DownloadResult.Failed("size_mismatch"), client().download(7, apk.size + 1L, target))
+        assertEquals(
+            UpdateHttp.DownloadResult.Failed(RequestFailure.SizeMismatch),
+            client().download(7, apk.size + 1L, target),
+        )
         assertFalse(target.exists())
         // Streamed without a length: longer than announced by the API is the asset's fault; a stream that ends
         // early may be the network's and has its own reason.
         assetServer { reply(it, 200, apk, length = 0) }
-        assertEquals(UpdateHttp.DownloadResult.Failed("too_large"), client().download(7, apk.size - 1L, target))
-        assertEquals(UpdateHttp.DownloadResult.Failed("truncated"), client().download(7, apk.size + 1L, target))
+        assertEquals(
+            UpdateHttp.DownloadResult.Failed(RequestFailure.TooLarge),
+            client().download(7, apk.size - 1L, target),
+        )
+        assertEquals(
+            UpdateHttp.DownloadResult.Failed(RequestFailure.Truncated),
+            client().download(7, apk.size + 1L, target),
+        )
         assertFalse(target.exists())
-        assertEquals(UpdateHttp.DownloadResult.Failed("size"), client().download(7, 0, target))
+        assertEquals(UpdateHttp.DownloadResult.Failed(RequestFailure.Size), client().download(7, 0, target))
     }
 
     @Test
@@ -218,16 +230,16 @@ class UpdateHttpTest {
             handler = { ex -> reply(ex, 302, "", mapOf("Location" to location)) }
             assertEquals(
                 location,
-                UpdateHttp.DownloadResult.Failed("refused_redirect"),
+                UpdateHttp.DownloadResult.Failed(RequestFailure.RefusedRedirect),
                 client().download(7, 10, target),
             )
         }
         handler = { ex -> reply(ex, 302, "") }
-        assertEquals(UpdateHttp.DownloadResult.Failed("refused_redirect"), client().download(7, 10, target))
+        assertEquals(UpdateHttp.DownloadResult.Failed(RequestFailure.RefusedRedirect), client().download(7, 10, target))
         // A redirect loop ends after three hops.
         requests.clear()
         handler = { ex -> reply(ex, 302, "", mapOf("Location" to "$base/again")) }
-        assertEquals(UpdateHttp.DownloadResult.Failed("refused_redirect"), client().download(7, 10, target))
+        assertEquals(UpdateHttp.DownloadResult.Failed(RequestFailure.RefusedRedirect), client().download(7, 10, target))
         assertEquals(4, requests.size)
     }
 
@@ -236,7 +248,7 @@ class UpdateHttpTest {
         assetServer { reply(it, 200, apk) }
         val target = tmp.newFile()
         assertEquals(
-            UpdateHttp.DownloadResult.Failed("cancelled"),
+            UpdateHttp.DownloadResult.Failed(RequestFailure.Cancelled),
             client().download(7, apk.size.toLong(), target) { true },
         )
         assertFalse(target.exists())
@@ -245,12 +257,12 @@ class UpdateHttpTest {
     @Test
     fun smallAssetIsBoundedAndSaysWhyNot() {
         handler = { ex -> reply(ex, 200, "a".repeat(2000)) }
-        assertEquals(UpdateHttp.SmallResult.Failed("too_large"), client().fetchSmall(8))
+        assertEquals(UpdateHttp.SmallResult.Failed(RequestFailure.TooLarge), client().fetchSmall(8))
         handler = { ex -> reply(ex, 200, "abc") }
         assertEquals(UpdateHttp.SmallResult.Ok("abc"), client().fetchSmall(8))
         for (code in listOf(404, 410, 503)) {
             handler = { ex -> reply(ex, code, "abc") }
-            assertEquals(UpdateHttp.SmallResult.Failed("http_$code"), client().fetchSmall(8))
+            assertEquals(UpdateHttp.SmallResult.Failed(RequestFailure.Http(code)), client().fetchSmall(8))
         }
     }
 
@@ -265,7 +277,7 @@ class UpdateHttpTest {
                 reply(ex, 302, "", mapOf("Location" to "$base/elsewhere"))
             }
         }
-        assertEquals(UpdateHttp.ListResult.Failed("http_302"), client().fetchReleases(null))
+        assertEquals(UpdateHttp.ListResult.Failed(RequestFailure.Http(302)), client().fetchReleases(null))
         assertFalse(followed)
     }
 
@@ -273,11 +285,11 @@ class UpdateHttpTest {
     fun theChecksumRefusesForeignRedirectsAndLoops() {
         handler = { ex -> reply(ex, 302, "", mapOf("Location" to "https://evil.example/x")) }
         assertEquals(
-            UpdateHttp.SmallResult.Failed("refused_redirect"),
+            UpdateHttp.SmallResult.Failed(RequestFailure.RefusedRedirect),
             client(TransportPolicy.forBase(base)).fetchSmall(8),
         )
         handler = { ex -> reply(ex, 302, "", mapOf("Location" to "$base/again")) }
-        assertEquals(UpdateHttp.SmallResult.Failed("refused_redirect"), client().fetchSmall(8))
+        assertEquals(UpdateHttp.SmallResult.Failed(RequestFailure.RefusedRedirect), client().fetchSmall(8))
     }
 
     /** Sends [chunks] bytes, one every [gapMillis] (each read well within the read timeout). */
@@ -307,8 +319,11 @@ class UpdateHttpTest {
             smallDeadlineMillis = 300,
         )
         val started = System.nanoTime()
-        assertEquals(UpdateHttp.ListResult.Failed("io:TimeoutException"), slow.fetchReleases(null))
-        assertEquals(UpdateHttp.SmallResult.Failed("io:TimeoutException"), slow.fetchSmall(8, maxBytes = 1_000))
+        assertEquals(UpdateHttp.ListResult.Failed(RequestFailure.Threw("TimeoutException")), slow.fetchReleases(null))
+        assertEquals(
+            UpdateHttp.SmallResult.Failed(RequestFailure.Threw("TimeoutException")),
+            slow.fetchSmall(8, maxBytes = 1_000),
+        )
         assertTrue((System.nanoTime() - started) / 1_000_000 < 1_500)
     }
 
@@ -328,7 +343,7 @@ class UpdateHttpTest {
         }
     }
 
-    private val stopped = UpdateHttp.NETWORK_STOPPED + NetworkUse.WAITS_FOR_UNMETERED
+    private val stopped = RequestFailure.NetworkStopped(NetworkUse.WAITS_FOR_UNMETERED)
 
     @Test
     fun everyRequestAndEveryRedirectHopGoesOverTheRoute() {
@@ -419,7 +434,7 @@ class UpdateHttpTest {
         // Without a stop the same answers are what they are.
         assertEquals("[{", (client().fetchReleases(null, FakeRoute()) as UpdateHttp.ListResult.Ok).body)
         handler = { ex -> reply(ex, 502, "") }
-        assertEquals(UpdateHttp.ListResult.Failed("http_502"), client().fetchReleases(null, FakeRoute()))
+        assertEquals(UpdateHttp.ListResult.Failed(RequestFailure.Http(502)), client().fetchReleases(null, FakeRoute()))
     }
 
     @Test
@@ -431,7 +446,7 @@ class UpdateHttpTest {
             client().download(7, apk.size.toLong(), target, FakeRoute(stopAtAsk = 3)) { true },
         )
         assertEquals(
-            UpdateHttp.DownloadResult.Failed("cancelled"),
+            UpdateHttp.DownloadResult.Failed(RequestFailure.Cancelled),
             client().download(7, apk.size.toLong(), target, FakeRoute()) { true },
         )
     }
@@ -479,7 +494,7 @@ class UpdateHttpTest {
         stopper.start()
         val result = client().download(7, apk.size.toLong(), target, route)
         stopper.join()
-        assertEquals(UpdateHttp.DownloadResult.Failed(UpdateHttp.NETWORK_STOPPED + NetworkUse.NO_NETWORK), result)
+        assertEquals(UpdateHttp.DownloadResult.Failed(RequestFailure.NetworkStopped(NetworkUse.NO_NETWORK)), result)
         assertTrue((System.nanoTime() - started) / 1_000_000 < 2_500)
         assertFalse(target.exists())
     }
@@ -516,7 +531,7 @@ class UpdateHttpTest {
                 look = { if (looks++ == 0) null else NetworkUse.WAITS_FOR_UNMETERED },
                 nowMillis = { 0L },
             )
-            val stopped = UpdateHttp.NETWORK_STOPPED + NetworkUse.WAITS_FOR_UNMETERED
+            val stopped = RequestFailure.NetworkStopped(NetworkUse.WAITS_FOR_UNMETERED)
             if (request == "list") {
                 assertEquals(request, UpdateHttp.ListResult.Failed(stopped), client().fetchReleases(null, route))
             } else {

@@ -24,9 +24,9 @@ import kotlin.concurrent.withLock
  * began, nothing is tried again before a new successful check (at most one download per check). Limit: the next check
  * is due only at its normal time (hours later), so a phone with a narrow nightly window of Wi-Fi and install
  * conditions gets about one download attempt per night while something keeps stopping it.
- * Only failures of the candidate itself count as attempts ([countsAsAttempt]); a version whose own failures reach
+ * Only failures of the candidate itself count as attempts ([FailureWeight.ATTEMPT]); a version whose own failures reach
  * [MAX_ATTEMPTS] is given up (that version only; see [GIVEN_UP_VERSIONS]). The installer's generic error is counted
- * apart ([isGenericInstallFailure]) and gives a version up after [MAX_GENERIC_FAILURES].
+ * apart ([FailureWeight.GENERIC]) and gives a version up after [MAX_GENERIC_FAILURES].
  *
  * Not thread-safe: one thread only (`UpdateWork`), except [status] (the admin area's refresh), whose only writes are
  * the probation's, under the probation lock. Never throws: every failure ends in a stored, visible state.
@@ -137,7 +137,7 @@ class Updater(
     ): Boolean {
         val stopped = phase == VERIFYING && unlocked && present == false
         filesAfterRecover(unlocked)
-        if (!stopped) return fail(long(TARGET) ?: 0, "interrupted_$phase")
+        if (!stopped) return fail(long(TARGET) ?: 0, UpdateFailure.Interrupted(phase))
         val idle = store.putAll(mapOf(PHASE to IDLE, CHECKED_SINCE_ATTEMPT to 0L))
         if (idle) logWarning("update: stopped verification resolved, not counted")
         return idle
@@ -191,15 +191,15 @@ class Updater(
                 // Only possible without Device Owner; the app never shows the system prompt.
                 ops.abandonSession(sessionId)
                 filesAfterRecover(unlocked)
-                fail(code, "user_action")
+                fail(code, UpdateFailure.UserAction)
             }
             STATUS_MISSING -> {
                 filesAfterRecover(unlocked)
-                fail(code, "install_status_missing")
+                fail(code, UpdateFailure.Install(null))
             }
             else -> {
                 filesAfterRecover(unlocked)
-                fail(code, "install_status_$status")
+                fail(code, UpdateFailure.Install(status))
             }
         }
     }
@@ -214,7 +214,7 @@ class Updater(
      * check the network holds back is [UpdateOutcome.Kind.BLOCKED] and leaves no trace in the stored state: it was
      * no install try.
      */
-    fun checkNow(meteredAllowed: Boolean = false): UpdateOutcome = runOrError("check") {
+    fun checkNow(meteredAllowed: Boolean = false): UpdateOutcome = runOrError(UpdateFailure.Step.CHECK) {
         cleanPendingFiles()
         settleProbation()
         val cfg = config()
@@ -260,7 +260,7 @@ class Updater(
         expected: Long?,
         control: RunControl,
         meteredAllowed: Boolean,
-    ): UpdateOutcome = runOrError("run") {
+    ): UpdateOutcome = runOrError(UpdateFailure.Step.RUN) {
         val cancelled = control::isCancelled
         // Before the returns below: a candidate left while storage was locked goes also with updates off.
         cleanPendingFiles()
@@ -426,7 +426,7 @@ class Updater(
         val result = try {
             ops.fetch(string(ETAG), meteredAllowed)
         } catch (t: Throwable) {
-            UpdateHttp.ListResult.Failed("io:${t.javaClass.simpleName}")
+            UpdateHttp.ListResult.Failed(RequestFailure.Threw(t))
         }
         val values = mutableMapOf<String, Any>(LAST_CHECK_AT to now)
         val outcome: String
@@ -436,7 +436,7 @@ class Updater(
                     ReleaseJson.parse(result.body)
                 } catch (e: JsonException) {
                     // A list cut short because the network went away (its route stopped) is no failed check.
-                    notAFailure("", control, meteredAllowed)?.let {
+                    notAFailure(null, control, meteredAllowed)?.let {
                         return UpdateOutcome(UpdateOutcome.Kind.BLOCKED, it)
                     }
                     return checkFailed(values, now, level, "parse_error:${e.javaClass.simpleName}")
@@ -459,10 +459,10 @@ class Updater(
                 return UpdateOutcome(UpdateOutcome.Kind.CHECK_FAILED, RATE_LIMITED)
             }
             is UpdateHttp.ListResult.Failed -> {
-                notAFailure(result.reason, control, meteredAllowed)?.let {
+                notAFailure(result.failure, control, meteredAllowed)?.let {
                     return UpdateOutcome(UpdateOutcome.Kind.BLOCKED, it)
                 }
-                return checkFailed(values, now, level, result.reason)
+                return checkFailed(values, now, level, result.failure.id)
             }
         }
         values[LAST_CHECK_RESULT] = outcome
@@ -562,15 +562,15 @@ class Updater(
         if (cancelled()) return blocked(CANCELLED)
         // After the install conditions: this reason then means the run waits only for the network.
         network(meteredAllowed)?.let { return blocked(it) }
-        if (!enter(DOWNLOADING, code)) return UpdateOutcome(UpdateOutcome.Kind.FAILED, "state_not_written")
+        if (!enter(DOWNLOADING, code)) return UpdateOutcome(UpdateOutcome.Kind.FAILED, UpdateFailure.StateNotWritten.id)
         event(EventKind.UPDATE_DOWNLOAD_STARTED, "$code ${release.tag}${if (manual) " manual" else ""}")
         // The small checksum file first: a release whose checksum is gone or broken costs no APK download.
         val published = when (val c = publishedChecksum(release, meteredAllowed)) {
             is Published.Hash -> c.sha256
             is Published.Problem -> {
                 // Given up, or the network lost or metered meanwhile: waits, no failure, no attempt counted.
-                notAFailure(c.fetchReason, control, meteredAllowed)?.let { return stoppedAfterStart(code, it) }
-                return failed(code, c.reason)
+                notAFailure(c.request, control, meteredAllowed)?.let { return stoppedAfterStart(code, it) }
+                return failed(code, c.failure)
             }
             null -> null
         }
@@ -593,10 +593,10 @@ class Updater(
             is UpdateHttp.DownloadResult.Failed -> {
                 if (cancelled()) return stoppedInDownload(code, CANCELLED)
                 // Stopped by the network rule, or broken off because the network changed: waits, no failure.
-                (networkProblem ?: notAFailure(d.reason, control, meteredAllowed))?.let {
+                (networkProblem ?: notAFailure(d.failure, control, meteredAllowed))?.let {
                     return stoppedInDownload(code, it)
                 }
-                return failed(code, "download_${d.reason}")
+                return failed(code, UpdateFailure.Download(d.failure))
             }
             is UpdateHttp.DownloadResult.Ok -> {
                 checksumProblem(release, published, d.sha256)?.let {
@@ -605,10 +605,10 @@ class Updater(
                 }
             }
         }
-        if (!enter(VERIFYING, code)) return failed(code, "state_not_written")
+        if (!enter(VERIFYING, code)) return failed(code, UpdateFailure.StateNotWritten)
         ops.verify(code)?.let {
-            event(EventKind.UPDATE_VERIFY_FAILED, "$code $it")
-            return failed(code, "verify_$it")
+            event(EventKind.UPDATE_VERIFY_FAILED, "$code ${it.id}")
+            return failed(code, UpdateFailure.Verify(it))
         }
         // The conditions again: the download may have taken long (a call may have started meanwhile). The candidate
         // itself now takes space, so the storage rule counts it as present. A run given up meanwhile (job stopped,
@@ -618,7 +618,7 @@ class Updater(
         val session = try {
             ops.prepareSession()
         } catch (t: Throwable) {
-            return failed(code, "session:${t.javaClass.simpleName}")
+            return failed(code, UpdateFailure.Threw(UpdateFailure.Step.SESSION, t))
         }
         // Preparing copies the whole APK (seconds): the run may have been given up, or a condition changed, meanwhile.
         stagedProblem(manual, control)?.let { return notInstalled(session, code, it) }
@@ -634,7 +634,7 @@ class Updater(
         )
         if (!written) {
             ops.abandonSession(session)
-            return failed(code, "state_not_written")
+            return failed(code, UpdateFailure.StateNotWritten)
         }
         // Stored before the commit, which may end this process; a failure to record it never stops the install. Its
         // write may wait (the log's locks, a commit to disk): the conditions are asked once more after it.
@@ -653,7 +653,7 @@ class Updater(
             UpdateOutcome(UpdateOutcome.Kind.COMMITTED, code.toString())
         } catch (t: Throwable) {
             ops.abandonSession(session)
-            failed(code, "commit:${t.javaClass.simpleName}")
+            failed(code, UpdateFailure.Threw(UpdateFailure.Step.COMMIT, t))
         }
     }
 
@@ -691,42 +691,45 @@ class Updater(
     private sealed interface Published {
         data class Hash(val sha256: String) : Published
 
-        /** [fetchReason]: the request's own reason if the request failed, else empty. */
-        data class Problem(val reason: String, val fetchReason: String = "") : Published
+        /** [request]: the request's own failure; null if the request itself worked. */
+        data class Problem(val failure: UpdateFailure, val request: RequestFailure? = null) : Published
     }
 
-    /** The hash of the release's checksum file; null without one. Reasons: `checksum_` plus the fetch reason. */
+    /** The hash of the release's checksum file; null without one. */
     private fun publishedChecksum(release: Release, meteredAllowed: Boolean): Published? {
         val asset = release.checksum ?: return null
         val result = try {
             ops.fetchChecksum(asset, meteredAllowed)
         } catch (t: Throwable) {
-            UpdateHttp.SmallResult.Failed("io:${t.javaClass.simpleName}")
+            UpdateHttp.SmallResult.Failed(RequestFailure.Threw(t))
         }
         return when (result) {
-            is UpdateHttp.SmallResult.Failed -> Published.Problem("checksum_${result.reason}", result.reason)
+            is UpdateHttp.SmallResult.Failed -> Published.Problem(
+                UpdateFailure.Checksum(result.failure),
+                result.failure,
+            )
             is UpdateHttp.SmallResult.Ok ->
                 ReleaseJson.checksumFileHash(result.text)?.let { Published.Hash(it) }
-                    ?: Published.Problem("checksum_unreadable")
+                    ?: Published.Problem(UpdateFailure.ChecksumUnreadable)
         }
     }
 
     /**
-     * Why a request that failed with [reason] is no failure, else null: the run was given up ([CANCELLED]), the
-     * route's rule stopped it ([UpdateHttp.NETWORK_STOPPED]), or the network rule holds the run back now (the
-     * network was lost or became metered meanwhile). An unreadable checksum file (empty [reason]: the request itself
+     * Why a request that failed with [failure] is no failed attempt, else null: the run was given up ([CANCELLED]), the
+     * route's rule stopped it ([RequestFailure.NetworkStopped]), or the network rule holds the run back now (the
+     * network was lost or became metered meanwhile). An unreadable checksum file (null: the request itself
      * worked) stays a failure unless the run was given up or the network rule holds it back now.
      */
-    private fun notAFailure(reason: String, control: RunControl, meteredAllowed: Boolean): String? = when {
+    private fun notAFailure(failure: RequestFailure?, control: RunControl, meteredAllowed: Boolean): String? = when {
         control.isCancelled() -> CANCELLED
-        reason.startsWith(UpdateHttp.NETWORK_STOPPED) -> reason.removePrefix(UpdateHttp.NETWORK_STOPPED)
+        failure is RequestFailure.NetworkStopped -> failure.reason
         else -> network(meteredAllowed)
     }
 
-    /** Null if the download matches every published hash (API digest, checksum file), else the reason id. */
-    private fun checksumProblem(release: Release, published: String?, sha: String): String? {
-        release.apk.sha256?.let { if (it != sha) return "digest_mismatch" }
-        return if (published == null || published == sha) null else "checksum_mismatch"
+    /** Null if the download matches every published hash (API digest, checksum file), else the failure. */
+    private fun checksumProblem(release: Release, published: String?, sha: String): UpdateFailure? {
+        release.apk.sha256?.let { if (it != sha) return UpdateFailure.DigestMismatch }
+        return if (published == null || published == sha) null else UpdateFailure.ChecksumMismatch
     }
 
     /** A started attempt stopped for [reason] before its APK download began: see [stop]. */
@@ -786,11 +789,11 @@ class Updater(
         ),
     )
 
-    private fun failed(code: Long, reason: String): UpdateOutcome {
+    private fun failed(code: Long, failure: UpdateFailure): UpdateOutcome {
         // Files first: on a full disk the candidate's space lets the state below be written.
         cleanFiles()
-        fail(code, reason)
-        return UpdateOutcome(UpdateOutcome.Kind.FAILED, reason)
+        fail(code, failure)
+        return UpdateOutcome(UpdateOutcome.Kind.FAILED, failure.id)
     }
 
     /** Deletes the candidate; if storage is still locked, the next run of an unlocked process does it. */
@@ -809,8 +812,8 @@ class Updater(
 
     /**
      * Records a failed attempt for [code] and goes back to idle. Files are the caller's. Every failure needs a new
-     * check before the next attempt; only one of the candidate itself counts towards giving the version up ([counts]
-     * overrides [countsAsAttempt] where the caller knows better). The event only once the failure is stored: the log
+     * check before the next attempt; only one of the candidate itself counts towards giving the version up
+     * ([UpdateFailure.weight]). The event only once the failure is stored: the log
      * never names an attempt or a give-up that is not there (the phase then stays and the next step resolves it).
      * Limit: a failure that cannot be stored is neither counted nor in an [EventKind.UPDATE_FAILED] event (a refused
      * verification has its cause in its own event before). The phase stays; a later step resets it without an entry
@@ -818,7 +821,8 @@ class Updater(
      * a verification left before the first unlock ([cleanPendingFiles]); an install is resolved by [resolveInstall]
      * (`no_result` only if the version is not installed and its session is gone or timed out). True if stored.
      */
-    private fun fail(code: Long, reason: String, counts: Boolean? = null): Boolean {
+    private fun fail(code: Long, failure: UpdateFailure): Boolean {
+        val reason = failure.id
         val now = wallClock()
         val values = mutableMapOf<String, Any>(
             PHASE to IDLE,
@@ -834,8 +838,8 @@ class Updater(
             0L
         }
         var note = "not_counted"
-        val counted = code > 0 && (counts ?: countsAsAttempt(reason))
-        val generic = code > 0 && !counted && isGenericInstallFailure(reason)
+        val counted = code > 0 && failure.weight == FailureWeight.ATTEMPT
+        val generic = code > 0 && failure.weight == FailureWeight.GENERIC
         if ((counted || generic) && code in givenUp()) {
             // A manual retry of a given-up version ("Update now") failed again: it stays given up, nothing is counted.
             note = "given_up"
@@ -949,7 +953,7 @@ class Updater(
         // Not active any more (failed, or never committed before the process died) or timed out: drop it.
         if (session != null) ops.abandonSession(session)
         filesAfterRecover(unlocked)
-        fail(code, "no_result")
+        fail(code, UpdateFailure.NoResult)
     }
 
     /**
@@ -1042,21 +1046,21 @@ class Updater(
         }
     }
 
-    private inline fun runOrError(what: String, block: () -> UpdateOutcome): UpdateOutcome = try {
+    private inline fun runOrError(step: UpdateFailure.Step, block: () -> UpdateOutcome): UpdateOutcome = try {
         block()
     } catch (t: Throwable) {
-        val reason = "$what:${t.javaClass.simpleName}"
-        recordError(reason)
+        val failure = UpdateFailure.Threw(step, t)
+        recordError(failure.id)
         // A failure inside a download or verification must not leave its phase behind: this process would stay busy.
         try {
             val phase = string(PHASE)
             if (verifyingLeft == null && (phase == DOWNLOADING || phase == VERIFYING)) {
                 cleanFiles()
-                fail(long(TARGET) ?: 0, reason)
+                fail(long(TARGET) ?: 0, failure)
             }
         } catch (ignored: Throwable) {
         }
-        UpdateOutcome(UpdateOutcome.Kind.FAILED, reason)
+        UpdateOutcome(UpdateOutcome.Kind.FAILED, failure.id)
     }
 
     private fun recordError(reason: String) {
@@ -1070,7 +1074,7 @@ class Updater(
     companion object {
         const val MAX_ATTEMPTS = 3L
 
-        /** Generic install failures ([isGenericInstallFailure]) that give a version up. */
+        /** Generic install failures ([FailureWeight.GENERIC]) that give a version up. */
         const val MAX_GENERIC_FAILURES = Config.UPDATE_MAX_GENERIC_INSTALL_FAILURES
 
         /** Read by [UpdateStatusReceiver] when a status broadcast carries no status (no PackageInstaller status). */
@@ -1152,64 +1156,6 @@ class Updater(
         /** Generic install failures per versionCode, in the format and order of [ATTEMPT_COUNTS]. */
         const val GENERIC_FAILURE_COUNTS = "generic_failure_counts"
         const val MAX_TRACKED = 20
-
-        /**
-         * Whether a failure says something about the candidate itself (the same bytes would fail again on a healthy
-         * phone and network): a hash or verification refusal, an interrupted verification (the verifier itself may
-         * kill the process on a hostile APK) and an install status that judges the APK. Network, storage, process
-         * death during the download, cancelled runs and the phone's own errors do not count: they only wait for the
-         * next check. The installer's generic error does not count either; it has its own, higher bound
-         * ([isGenericInstallFailure]).
-         */
-        fun countsAsAttempt(reason: String): Boolean = when {
-            reason == "verify_installed_unreadable" || reason.startsWith("verify_error:") -> false
-            reason.startsWith("verify_") -> true
-            reason == "digest_mismatch" || reason == "checksum_mismatch" || reason == "checksum_unreadable" -> true
-            // The checksum file itself: gone, or larger than any checksum file. Not the network (as below).
-            reason in CANDIDATE_CHECKSUM_FAILURES -> true
-            reason == "interrupted_verifying" -> true
-            // The asset itself: gone (404, 410), or not what the release announces (another length header, more
-            // bytes). Not the network (io:, 5xx, rate limits, refused redirects, a stream that ends early), which
-            // never counts.
-            reason in CANDIDATE_DOWNLOAD_FAILURES -> true
-            reason.startsWith("install_status_") ->
-                reason.removePrefix("install_status_").toIntOrNull() in CANDIDATE_INSTALL_STATUSES
-            else -> false
-        }
-
-        private val CANDIDATE_DOWNLOAD_FAILURES = setOf(
-            "download_http_404",
-            "download_http_410",
-            "download_size",
-            "download_size_mismatch",
-            "download_too_large",
-        )
-
-        private val CANDIDATE_CHECKSUM_FAILURES = setOf(
-            "checksum_http_404",
-            "checksum_http_410",
-            "checksum_too_large",
-        )
-
-        /**
-         * The installer's generic error: STATUS_FAILURE, or a status broadcast without a status. Android reports it for
-         * errors of the phone itself as well as of the APK, so it is not an attempt ([countsAsAttempt]); a version is
-         * given up only after [MAX_GENERIC_FAILURES] of them, so a release that always fails this way is not downloaded
-         * every night forever.
-         */
-        fun isGenericInstallFailure(reason: String): Boolean = reason in GENERIC_INSTALL_FAILURES
-
-        private val GENERIC_INSTALL_FAILURES = setOf(
-            "install_status_${PackageInstaller.STATUS_FAILURE}",
-            "install_status_missing",
-        )
-
-        // Not the generic STATUS_FAILURE: see isGenericInstallFailure.
-        private val CANDIDATE_INSTALL_STATUSES = setOf(
-            PackageInstaller.STATUS_FAILURE_INVALID,
-            PackageInstaller.STATUS_FAILURE_CONFLICT,
-            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
-        )
 
         /** In stored order (oldest first). */
         fun parseCodes(value: String?): List<Long> = value.orEmpty().split(',')

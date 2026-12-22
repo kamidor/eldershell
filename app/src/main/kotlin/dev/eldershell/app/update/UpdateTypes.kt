@@ -10,14 +10,14 @@ interface UpdateOps {
     /**
      * The requests. [meteredAllowed]: the admin allowed this one run over a metered network; without it, while "Only
      * over Wi-Fi" holds, every connection stays on the unmetered network (`net.SystemNetwork.route`), and a request
-     * its rule stops fails with [UpdateHttp.NETWORK_STOPPED] plus the reason.
+     * its rule stops fails with [RequestFailure.NetworkStopped].
      */
     fun fetch(etag: String?, meteredAllowed: Boolean): UpdateHttp.ListResult
     fun download(release: Release, meteredAllowed: Boolean, cancelled: () -> Boolean): UpdateHttp.DownloadResult
     fun fetchChecksum(asset: ReleaseAsset, meteredAllowed: Boolean): UpdateHttp.SmallResult
 
-    /** Null if the downloaded candidate may replace this app, else the reason id. */
-    fun verify(expectedVersionCode: Long): String?
+    /** Null if the downloaded candidate may replace this app, else why not. */
+    fun verify(expectedVersionCode: Long): VerifyFailure?
     fun prepareSession(): Int
     fun commitSession(sessionId: Int)
     fun sessionActive(sessionId: Int): Boolean

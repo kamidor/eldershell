@@ -45,9 +45,9 @@ class UpdaterTest {
 
         /** The checksum file's text; null: fetching it fails with [checksumFailure]. */
         var checksum: String? = null
-        var checksumFailure = "io:SocketTimeoutException"
+        var checksumFailure: RequestFailure = RequestFailure.Threw("SocketTimeoutException")
         var checksumHook: () -> Unit = {}
-        var verifyResult: String? = null
+        var verifyResult: VerifyFailure? = null
         var sessionIsActive = false
         var cancelCheck: (() -> Boolean)? = null
         var commitInstalls = true
@@ -128,7 +128,7 @@ class UpdaterTest {
             viaHttp("checksum")?.let { route -> return route.use { http.fetchSmall(asset.id, route = it) } }
             return checksum?.let { UpdateHttp.SmallResult.Ok(it) } ?: UpdateHttp.SmallResult.Failed(checksumFailure)
         }
-        override fun verify(expectedVersionCode: Long): String? {
+        override fun verify(expectedVersionCode: Long): VerifyFailure? {
             step("verify:$expectedVersionCode")
             return verifyResult
         }
@@ -447,9 +447,6 @@ class UpdaterTest {
     fun theGenericInstallFailureGivesAVersionUpOnlyAfterItsOwnBound() {
         // STATUS_FAILURE (also a status broadcast without a status) is the phone's error as often as the APK's: no
         // attempt, but a version that always fails this way is given up after its own, higher bound.
-        assertTrue(Updater.isGenericInstallFailure("install_status_${PackageInstaller.STATUS_FAILURE}"))
-        assertTrue(Updater.isGenericInstallFailure("install_status_missing"))
-        assertFalse(Updater.isGenericInstallFailure("install_status_${PackageInstaller.STATUS_FAILURE_INVALID}"))
         val max = Updater.MAX_GENERIC_FAILURES
         fun failUntilGivenUp(u: Updater, code: Long) {
             for (failures in 1..max) {
@@ -512,7 +509,7 @@ class UpdaterTest {
     @Test
     fun updateNowRetriesAGivenUpVersion() {
         serve(releaseJson(3))
-        ops.verifyResult = "signer"
+        ops.verifyResult = ApkProblem.SIGNER
         val u = updater()
         repeat(3) {
             assertEquals(Kind.FAILED, u.runScheduled().kind)
@@ -540,7 +537,7 @@ class UpdaterTest {
     @Test
     fun aFaultyVersionIsNeverOfferedForARetry() {
         serve(releaseJson(3))
-        ops.verifyResult = "signer"
+        ops.verifyResult = ApkProblem.SIGNER
         val u = updater()
         repeat(3) {
             u.runScheduled()
@@ -557,7 +554,7 @@ class UpdaterTest {
     @Test
     fun sameVersionNeedsANewCheckAndIsGivenUpAfterThreeFailures() {
         serve(releaseJson(3))
-        ops.verifyResult = "signer"
+        ops.verifyResult = ApkProblem.SIGNER
         val u = updater()
         assertEquals(UpdateOutcome(Kind.FAILED, "verify_signer"), u.runScheduled())
         assertEquals(
@@ -636,7 +633,7 @@ class UpdaterTest {
         }
         // After a failed check the network rule neither shortens nor lengthens its back-off.
         unmetered = true
-        ops.list = UpdateHttp.ListResult.Failed("http_500")
+        ops.list = UpdateHttp.ListResult.Failed(RequestFailure.Http(500))
         updater().runScheduled()
         val failed = bookkeeping()
         unmetered = false
@@ -709,7 +706,7 @@ class UpdaterTest {
             clock.elapsed += Updater.NETWORK_LOOK_MILLIS
             lookedLater = ops.cancelCheck!!()
         }
-        ops.downloaded = UpdateHttp.DownloadResult.Failed("cancelled")
+        ops.downloaded = UpdateHttp.DownloadResult.Failed(RequestFailure.Cancelled)
         assertEquals(waitsForWifi, updater().runScheduled())
         assertEquals(false, lookedEarly)
         assertEquals(true, lookedLater)
@@ -725,7 +722,7 @@ class UpdaterTest {
         advance(UpdateBackoff.CHECK_INTERVAL + UpdateBackoff.JITTER)
         unmetered = true
         ops.onDownload = { unmetered = false }
-        ops.downloaded = UpdateHttp.DownloadResult.Failed("io:SocketException")
+        ops.downloaded = UpdateHttp.DownloadResult.Failed(RequestFailure.Threw("SocketException"))
         assertEquals(waitsForWifi, updater().runScheduled())
         assertNull(stored(Updater.LAST_ERROR))
         // On an unmetered network the same failure is one.
@@ -791,7 +788,7 @@ class UpdaterTest {
         val u = updater()
         val before = bookkeeping()
         // The connection breaks because Wi-Fi went away (mobile data now): no error level, no back-off, no check.
-        ops.list = UpdateHttp.ListResult.Failed("io:SocketException")
+        ops.list = UpdateHttp.ListResult.Failed(RequestFailure.Threw("SocketException"))
         ops.onFetch = { unmetered = false }
         assertEquals(waitsForWifi, u.runScheduled())
         assertEquals(before, bookkeeping())
@@ -805,12 +802,12 @@ class UpdaterTest {
         // The route stopped the request (the network was lost for a moment and is back now): waits as well.
         ops.onFetch = {}
         unmetered = true
-        ops.list = UpdateHttp.ListResult.Failed(UpdateHttp.NETWORK_STOPPED + NetworkUse.NO_NETWORK)
+        ops.list = UpdateHttp.ListResult.Failed(RequestFailure.NetworkStopped(NetworkUse.NO_NETWORK))
         assertEquals(UpdateOutcome(Kind.BLOCKED, NetworkUse.NO_NETWORK), u.runScheduled())
         assertEquals(before, bookkeeping())
         // A job stopped meanwhile (Android: the unmetered network is gone): given up, no failure.
         val control = RunControl()
-        ops.list = UpdateHttp.ListResult.Failed("io:SocketException")
+        ops.list = UpdateHttp.ListResult.Failed(RequestFailure.Threw("SocketException"))
         ops.onFetch = { control.cancel() }
         assertEquals(UpdateOutcome(Kind.BLOCKED, Updater.CANCELLED), u.runScheduled(control))
         assertEquals(before, bookkeeping())
@@ -826,7 +823,7 @@ class UpdaterTest {
         ops.commitInstalls = false
         val u = updater()
         // Answers a lost connection may produce on the way: a broken socket, or the error page of a new network.
-        for (failure in listOf("io:SocketException", "http_404")) {
+        for (failure in listOf(RequestFailure.Threw("SocketException"), RequestFailure.Http(404))) {
             ops.checksum = null
             ops.checksumFailure = failure
             ops.checksumHook = { unmetered = false }
@@ -841,11 +838,11 @@ class UpdaterTest {
         }
         // Stopped by the route; the network is back meanwhile.
         ops.checksumHook = {}
-        ops.checksumFailure = UpdateHttp.NETWORK_STOPPED + NetworkUse.WAITS_FOR_UNMETERED
+        ops.checksumFailure = RequestFailure.NetworkStopped(NetworkUse.WAITS_FOR_UNMETERED)
         assertEquals(waitsForWifi, u.runScheduled())
         assertNull(stored(Updater.ATTEMPT_COUNTS))
         // On a network that is still allowed a missing checksum file is the release's fault.
-        ops.checksumFailure = "http_404"
+        ops.checksumFailure = RequestFailure.Http(404)
         assertEquals(UpdateOutcome(Kind.FAILED, "checksum_http_404"), u.runScheduled())
     }
 
@@ -969,7 +966,7 @@ class UpdaterTest {
     @Test
     fun aDownloadTheRouteStoppedWaits() {
         serve(releaseJson(3))
-        ops.downloaded = UpdateHttp.DownloadResult.Failed(UpdateHttp.NETWORK_STOPPED + NetworkUse.NO_NETWORK)
+        ops.downloaded = UpdateHttp.DownloadResult.Failed(RequestFailure.NetworkStopped(NetworkUse.NO_NETWORK))
         assertEquals(UpdateOutcome(Kind.BLOCKED, NetworkUse.NO_NETWORK), updater().runScheduled())
         assertEquals(Updater.IDLE, stored(Updater.PHASE))
         assertEquals(0L, stored(Updater.CHECKED_SINCE_ATTEMPT))
@@ -998,7 +995,7 @@ class UpdaterTest {
         assertEquals(Kind.COMMITTED, updater().runScheduled().kind)
         store = FakeStore()
         serve(releaseJson(3))
-        ops.downloaded = UpdateHttp.DownloadResult.Failed("http_404")
+        ops.downloaded = UpdateHttp.DownloadResult.Failed(RequestFailure.Http(404))
         assertEquals(UpdateOutcome(Kind.FAILED, "download_http_404"), updater().runScheduled())
     }
 
@@ -1021,7 +1018,7 @@ class UpdaterTest {
 
     @Test
     fun checkFailuresBackOffAndAreLoggedOncePerOutcome() {
-        ops.list = UpdateHttp.ListResult.Failed("http_500")
+        ops.list = UpdateHttp.ListResult.Failed(RequestFailure.Http(500))
         val u = updater()
         assertEquals(UpdateOutcome(Kind.CHECK_FAILED, "http_500"), u.runScheduled())
         assertEquals(t0 + 30 * UpdateBackoff.MINUTE, stored(Updater.NEXT_CHECK_AT))
@@ -1101,7 +1098,7 @@ class UpdaterTest {
 
     @Test
     fun aFailedCheckKeepsItsBackOffAlsoWithoutAServerTime() {
-        ops.list = UpdateHttp.ListResult.Failed("http_500")
+        ops.list = UpdateHttp.ListResult.Failed(RequestFailure.Http(500))
         val u = updater()
         u.runScheduled()
         ops.calls.clear()
@@ -1352,7 +1349,7 @@ class UpdaterTest {
         // Ping-pong: v3 and v4 both fail. Each is given up after its own 3 failures; nothing resets
         // a count or a give-up (another version's failure, an install), so the downloads end.
         serve(releaseJson(3), releaseJson(4))
-        ops.verifyResult = "signer"
+        ops.verifyResult = ApkProblem.SIGNER
         val u = updater()
         repeat(6) {
             assertEquals(Kind.FAILED, u.runScheduled().kind)
@@ -1398,7 +1395,12 @@ class UpdaterTest {
         // A broken network or a full disk never gives a version up: it only waits for the next check.
         serve(releaseJson(3, checksum = true))
         val u = updater()
-        for (transient in listOf("io:SocketException", "http_503", "cancelled", "http_429")) {
+        for (transient in listOf(
+            RequestFailure.Threw("SocketException"),
+            RequestFailure.Http(503),
+            RequestFailure.Cancelled,
+            RequestFailure.Http(429),
+        )) {
             ops.downloaded = UpdateHttp.DownloadResult.Failed(transient)
             assertEquals(Kind.FAILED, u.runScheduled().kind)
             assertEquals(UpdateOutcome(Kind.REFUSED, "needs_check"), u.runScheduled())
@@ -1417,63 +1419,14 @@ class UpdaterTest {
         ops.checksum = "ef".repeat(32)
         assertEquals(UpdateOutcome(Kind.FAILED, "checksum_mismatch"), u.runScheduled())
         assertEquals("3:1", stored(Updater.ATTEMPT_COUNTS))
-        // Which reasons count.
-        for (r in listOf(
-            "verify_signer",
-            "verify_debuggable",
-            "digest_mismatch",
-            "interrupted_verifying",
-            "install_status_4",
-            "install_status_5",
-            "install_status_7",
-            "download_http_404",
-            "download_http_410",
-            "download_size",
-            "download_size_mismatch",
-            "download_too_large",
-            "checksum_http_404",
-            "checksum_http_410",
-            "checksum_too_large",
-        )) {
-            assertTrue(r, Updater.countsAsAttempt(r))
-        }
-        for (r in listOf(
-            "install_status_1",
-            "download_http_500",
-            "download_http_503",
-            "download_http_429",
-            "download_http_403",
-            "download_io:SocketTimeoutException",
-            "download_io:UnknownHostException",
-            "download_refused_redirect",
-            "checksum_io:SocketTimeoutException",
-            "checksum_http_503",
-            "checksum_http_429",
-            "checksum_refused_redirect",
-            "download_truncated",
-            "interrupted_downloading",
-            "no_result",
-            "user_action",
-            "session:IOException",
-            "commit:IOException",
-            "state_not_written",
-            "run:IllegalStateException",
-            "verify_installed_unreadable",
-            "verify_error:IOException",
-            "install_status_2",
-            "install_status_3",
-            "install_status_6",
-            "install_status_8",
-        )) {
-            assertFalse(r, Updater.countsAsAttempt(r))
-        }
     }
 
     @Test
     fun aNewestReleaseWhoseAssetIsGoneIsGivenUpAndTheOlderOneInstalled() {
         // 4's asset answers 404: given up after 3 tries, then the good 3 is installed. A network failure never counts.
         serve(releaseJson(4), releaseJson(3))
-        ops.downloadedFor = { code -> if (code == 4L) UpdateHttp.DownloadResult.Failed("http_404") else null }
+        ops.downloadedFor =
+            { code -> if (code == 4L) UpdateHttp.DownloadResult.Failed(RequestFailure.Http(404)) else null }
         val u = updater()
         repeat(3) {
             assertEquals(UpdateOutcome(Kind.FAILED, "download_http_404"), u.runScheduled())
@@ -1488,7 +1441,7 @@ class UpdaterTest {
         ops.calls.clear()
         ops.installed = 2
         ops.downloadedFor = { code ->
-            if (code == 4L) UpdateHttp.DownloadResult.Failed("io:SocketTimeoutException") else null
+            if (code == 4L) UpdateHttp.DownloadResult.Failed(RequestFailure.Threw("SocketTimeoutException")) else null
         }
         val v = updater()
         repeat(5) {
@@ -1503,7 +1456,7 @@ class UpdaterTest {
     fun aHostileListOfBogusVersionsEndsInBoundedDownloads() {
         // Ten bogus high versions (the list holds ten): each gets 3 downloads, one per check, then none.
         serve(*(100..109).map { releaseJson(it) }.toTypedArray())
-        ops.verifyResult = "signer"
+        ops.verifyResult = ApkProblem.SIGNER
         val u = updater()
         repeat(40) {
             u.runScheduled()
@@ -1564,7 +1517,7 @@ class UpdaterTest {
         // A failed attempt frees the candidate before it writes its state (a full disk).
         store = FakeStore()
         serve(releaseJson(3))
-        ops.verifyResult = "signer"
+        ops.verifyResult = ApkProblem.SIGNER
         updater().runScheduled()
         assertNull(ops.resultAtDelete)
         assertEquals("failed:3:verify_signer", stored(Updater.LAST_RESULT))
@@ -1612,7 +1565,7 @@ class UpdaterTest {
         // The job was stopped, or "Update now" is no longer awaited.
         serve(releaseJson(3))
         var cancel = false
-        ops.downloaded = UpdateHttp.DownloadResult.Failed("cancelled")
+        ops.downloaded = UpdateHttp.DownloadResult.Failed(RequestFailure.Cancelled)
         // Stopped before the run: not even a check.
         assertEquals(UpdateOutcome(Kind.BLOCKED, Updater.CANCELLED), updater().runScheduled(RunControl { true }))
         assertFalse(ops.calls.any { it.startsWith("fetch") })
@@ -1777,7 +1730,8 @@ class UpdaterTest {
     fun anExceptionInAStepEndsTheAttempt() {
         serve(releaseJson(3))
         val throwing = object : UpdateOps by ops {
-            override fun verify(expectedVersionCode: Long): String? = throw IllegalStateException("boom 0151 1234")
+            override fun verify(expectedVersionCode: Long): VerifyFailure? =
+                throw IllegalStateException("boom 0151 1234")
         }
         val u =
             Updater(
@@ -1795,6 +1749,22 @@ class UpdaterTest {
         assertEquals(Updater.IDLE, stored(Updater.PHASE))
         assertEquals("failed:3:run:IllegalStateException", stored(Updater.LAST_RESULT))
         assertTrue(events.none { "boom" in it.second || "0151" in it.second })
+    }
+
+    @Test
+    fun anExceptionInAManualCheckIsRecordedAsOne() {
+        val u = Updater(
+            store,
+            clock,
+            { now },
+            ops,
+            { throw IllegalStateException("no settings") },
+            { _, _, _ -> null },
+            { k, m -> events += k to m },
+        )
+        assertEquals(UpdateOutcome(Kind.FAILED, "check:IllegalStateException"), u.checkNow())
+        assertEquals("check:IllegalStateException", stored(Updater.LAST_ERROR))
+        assertEquals(listOf(EventKind.UPDATE_FAILED to "check:IllegalStateException"), events)
     }
 
     @Test
@@ -1845,7 +1815,8 @@ class UpdaterTest {
         store.values[Updater.GIVEN_UP_VERSIONS] = bogus.joinToString(",")
         store.values[Updater.ATTEMPT_COUNTS] = bogus.joinToString(",") { "$it:1" }
         serve(releaseJson(5), releaseJson(4))
-        ops.downloadedFor = { code -> if (code == 5L) UpdateHttp.DownloadResult.Failed("http_404") else null }
+        ops.downloadedFor =
+            { code -> if (code == 5L) UpdateHttp.DownloadResult.Failed(RequestFailure.Http(404)) else null }
         val u = updater()
         repeat(3) {
             assertEquals(UpdateOutcome(Kind.FAILED, "download_http_404"), u.runScheduled())
@@ -1896,7 +1867,7 @@ class UpdaterTest {
         // accepts v12. v11 must try v12 again, with a fresh list (no ETag of the old judgement).
         serve(releaseJson(12), releaseJson(11))
         ops.installed = 10
-        ops.verifyResult = "repository"
+        ops.verifyResult = ApkProblem.REPOSITORY
         ops.downloadedFor = { null }
         val u = updater()
         repeat(3) {
@@ -1948,7 +1919,7 @@ class UpdaterTest {
         // Version 5's checksum file answers 404. It is fetched before the APK, so no APK is
         // downloaded, the failure counts, v5 is given up after three checks and the good v4 is installed.
         serve(releaseJson(5, checksum = true), releaseJson(4))
-        ops.checksumFailure = "http_404"
+        ops.checksumFailure = RequestFailure.Http(404)
         val u = updater()
         repeat(3) {
             assertEquals(UpdateOutcome(Kind.FAILED, "checksum_http_404"), u.runScheduled())
@@ -1972,11 +1943,11 @@ class UpdaterTest {
         // A stream that ended early does not count; a wrong length header does.
         store = FakeStore()
         ops.checksumHook = {}
-        ops.downloaded = UpdateHttp.DownloadResult.Failed("truncated")
+        ops.downloaded = UpdateHttp.DownloadResult.Failed(RequestFailure.Truncated)
         assertEquals(UpdateOutcome(Kind.FAILED, "download_truncated"), updater().runScheduled())
         assertNull(stored(Updater.ATTEMPT_COUNTS))
         advance(UpdateBackoff.CHECK_INTERVAL + UpdateBackoff.JITTER)
-        ops.downloaded = UpdateHttp.DownloadResult.Failed("size_mismatch")
+        ops.downloaded = UpdateHttp.DownloadResult.Failed(RequestFailure.SizeMismatch)
         assertEquals(UpdateOutcome(Kind.FAILED, "download_size_mismatch"), updater().runScheduled())
         assertEquals("5:1", stored(Updater.ATTEMPT_COUNTS))
     }
@@ -2165,7 +2136,7 @@ class UpdaterTest {
         ops.commitInstalls = false
         val u = updater()
         assertEquals(UpdateOutcome(Kind.WAITING, "available_3"), u.checkNow())
-        ops.downloaded = UpdateHttp.DownloadResult.Failed("io:SocketTimeoutException")
+        ops.downloaded = UpdateHttp.DownloadResult.Failed(RequestFailure.Threw("SocketTimeoutException"))
         assertEquals(Kind.FAILED, u.updateNow(3).kind)
         assertEquals(0L, stored(Updater.CHECKED_SINCE_ATTEMPT))
         ops.downloaded = UpdateHttp.DownloadResult.Ok(sha)
@@ -2187,7 +2158,7 @@ class UpdaterTest {
         val u = updater()
         u.checkNow()
         advance(2 * UpdateBackoff.MINUTE)
-        ops.list = UpdateHttp.ListResult.Failed("http_500")
+        ops.list = UpdateHttp.ListResult.Failed(RequestFailure.Http(500))
         assertEquals(UpdateOutcome(Kind.CHECK_FAILED, "http_500"), u.checkNow())
         advance(2 * UpdateBackoff.MINUTE)
         serve(releaseJson(3), releaseJson(4))
@@ -2324,7 +2295,7 @@ class UpdaterTest {
         fun available(channel: UpdateChannel = UpdateChannel.STABLE) = UpdateView.availability(u.status(), channel)
         assertEquals(Availability.NOT_CHECKED, available())
         assertEquals(Availability.OFF, available(UpdateChannel.OFF))
-        ops.list = UpdateHttp.ListResult.Failed("http_500")
+        ops.list = UpdateHttp.ListResult.Failed(RequestFailure.Http(500))
         u.runScheduled()
         assertEquals(Availability.CHECK_FAILED, available())
         advance(UpdateBackoff.HOUR)

@@ -37,32 +37,32 @@ class ApkVerifierTest {
 
     @Test
     fun otherKeyIsRefused() {
-        assertEquals("signer", verifier.verify(fixture("other_key"), 1_000_000))
+        assertEquals(ApkProblem.SIGNER, verifier.verify(fixture("other_key"), 1_000_000))
     }
 
     @Test
     fun lowerVersionIsRefused() {
-        assertEquals("not_newer", verifier.verify(fixture("lower"), null))
-        assertEquals("version_mismatch", verifier.verify(fixture("lower"), 1_000_000))
+        assertEquals(ApkProblem.NOT_NEWER, verifier.verify(fixture("lower"), null))
+        assertEquals(ApkProblem.VERSION_MISMATCH, verifier.verify(fixture("lower"), 1_000_000))
     }
 
     @Test
     fun otherPackageIsRefused() {
-        assertEquals("package", verifier.verify(fixture("other_package"), 1_000_000))
+        assertEquals(ApkProblem.PACKAGE, verifier.verify(fixture("other_package"), 1_000_000))
     }
 
     @Test
     fun versionMustMatchTheAssetName() {
-        assertEquals("version_mismatch", verifier.verify(fixture("newer"), 999_999))
+        assertEquals(ApkProblem.VERSION_MISMATCH, verifier.verify(fixture("newer"), 999_999))
     }
 
     @Test
     fun unsignedAndGarbageAreRefused() {
         val unsigned = verifier.verify(fixture("unsigned"), 1_000_000)
-        assertTrue(unsigned, unsigned == "unsigned" || unsigned == "unparseable")
+        assertTrue("$unsigned", unsigned == ApkProblem.UNSIGNED || unsigned == ApkProblem.UNPARSEABLE)
         val garbage = File(app.cacheDir, "garbage.apk").apply { writeText("not an apk") }
-        assertEquals("unparseable", verifier.verify(garbage, null))
-        assertEquals("unparseable", verifier.verify(File(app.cacheDir, "missing.apk"), null))
+        assertEquals(ApkProblem.UNPARSEABLE, verifier.verify(garbage, null))
+        assertEquals(ApkProblem.UNPARSEABLE, verifier.verify(File(app.cacheDir, "missing.apk"), null))
     }
 
     @Test
@@ -105,7 +105,7 @@ class ApkVerifierTest {
         assertEquals(installed.signers, rotated.signers)
         assertEquals(2, rotated.history.size)
         assertEquals(installed.signers.toList(), rotated.history.takeLast(1))
-        assertEquals("signer_lineage", verifier.verify(fixture("rotated"), 1_000_000))
+        assertEquals(ApkProblem.SIGNER_LINEAGE, verifier.verify(fixture("rotated"), 1_000_000))
     }
 
     @Test
@@ -114,7 +114,7 @@ class ApkVerifierTest {
         assertTrue(two.multipleSigners)
         assertEquals(2, two.signers.size)
         assertTrue(two.signers.containsAll(verifier.installedFacts()!!.signers))
-        assertEquals("signer", verifier.verify(fixture("two_signers"), 1_000_000))
+        assertEquals(ApkProblem.SIGNER, verifier.verify(fixture("two_signers"), 1_000_000))
     }
 
     @Test

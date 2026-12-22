@@ -457,7 +457,7 @@ class SystemUpdateOps(
         }
         if (result is UpdateHttp.DownloadResult.Ok && !partial.renameTo(candidate)) {
             partial.delete()
-            return UpdateHttp.DownloadResult.Failed("rename")
+            return UpdateHttp.DownloadResult.Failed(RequestFailure.Rename)
         }
         return result
     }
@@ -465,7 +465,8 @@ class SystemUpdateOps(
     override fun fetchChecksum(asset: ReleaseAsset, meteredAllowed: Boolean): UpdateHttp.SmallResult =
         route(meteredAllowed).use { http.fetchSmall(asset.id, route = it) }
 
-    override fun verify(expectedVersionCode: Long): String? = ApkVerifier(app).verify(candidate, expectedVersionCode)
+    override fun verify(expectedVersionCode: Long): VerifyFailure? =
+        ApkVerifier(app).verify(candidate, expectedVersionCode)
 
     override fun prepareSession(): Int = installer.prepare(candidate)
 

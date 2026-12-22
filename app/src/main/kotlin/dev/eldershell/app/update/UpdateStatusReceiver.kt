@@ -13,7 +13,7 @@ import android.util.Log
 class UpdateStatusReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         try {
-            // No status at all is its own reason; it counts like STATUS_FAILURE (Updater.isGenericInstallFailure).
+            // No status at all is its own reason; it counts like STATUS_FAILURE (UpdateFailure.Install).
             val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, Updater.STATUS_MISSING)
             val session = intent.getIntExtra(EXTRA_SESSION, -1)
             Log.i(UPDATE_TAG, "install status session=$session status=$status")

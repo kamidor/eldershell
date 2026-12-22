@@ -19,7 +19,7 @@ class ApkCheckTest {
     private val good = installed.copy(versionCode = 3)
 
     private fun check(candidate: ApkFacts?, inst: ApkFacts = installed, expected: Long? = 3) =
-        ApkCheck.check(candidate, inst, expected)
+        ApkCheck.check(candidate, inst, expected)?.id
 
     @Test
     fun sameKeyNewerVersionPasses() {
@@ -73,9 +73,9 @@ class ApkCheckTest {
         // The manifest is read only after this passed; the flags are the full check's.
         val debug = good.copy(debuggable = true, testOnly = true)
         assertEquals(null, ApkCheck.identityProblem(debug, installed, null))
-        assertEquals("debuggable", ApkCheck.check(debug, installed, null))
-        assertEquals("signer", ApkCheck.identityProblem(debug.copy(signers = setOf("x")), installed, null))
-        assertEquals("unparseable", ApkCheck.identityProblem(null, installed, null))
+        assertEquals(ApkProblem.DEBUGGABLE, ApkCheck.check(debug, installed, null))
+        assertEquals(ApkProblem.SIGNER, ApkCheck.identityProblem(debug.copy(signers = setOf("x")), installed, null))
+        assertEquals(ApkProblem.UNPARSEABLE, ApkCheck.identityProblem(null, installed, null))
     }
 
     @Test

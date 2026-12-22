@@ -27,7 +27,7 @@ enum class Availability {
 /** A refusal or a check held back for "Check now" / "Update now", in words of its own (no technical id). */
 enum class Refusal { NEEDS_CHECK, CHANGED, GIVEN_UP, TOO_SOON, RATE_LIMITED }
 
-/** What a failed attempt's reason id (see [Updater.countsAsAttempt]) was about, for a plain sentence. */
+/** What a failed attempt's stored id (see [UpdateFailure]) was about, for a plain sentence. */
 enum class FailureKind { DOWNLOAD, VERIFY, INSTALL, PHONE }
 
 /** The admin area's reading of [UpdateStatus] and of reason ids. Plain Kotlin. */
