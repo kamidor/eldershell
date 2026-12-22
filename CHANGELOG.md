@@ -2,6 +2,17 @@
 
 Versions are listed newest first. The number in brackets is the version code, which the self-update compares.
 
+## 0.3.0 (8) - 2026-12-22
+
+- ANRs and native crashes of the app are recorded in the event log and reported over Telegram. They do not count
+  for the crash-loop escape.
+- The Telegram alive notice comes daily instead of weekly.
+- A generic installer error no longer marks a version as faulty after three tries; it gives the version up only after
+  five such errors. "Update now" can try a given-up version again.
+- The volume guard is started again when only an update or report job wakes the app.
+- Admin area: a row of jump links under the device status, a short vibration when holding the clock opens it, and
+  consistent German terms.
+
 ## 0.2.5 (7) - 2026-12-21
 
 - The app button on the home page can open another app instead of Signal ("Configuration" > "App on the home page");
