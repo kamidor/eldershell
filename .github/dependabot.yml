@@ -1,0 +1,12 @@
+# Monthly update pull requests for the workflow actions (pinned to commit SHAs) and the Gradle dependencies.
+# Dependencies need an explicit decision (CONTRIBUTING.md): a pull request is a proposal, not a merge.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly

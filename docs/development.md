@@ -33,7 +33,9 @@ nix develop -c ./gradlew ktlintFormat         # fix the Kotlin formatting where 
   `app/build.gradle.kts` (`ReleaseConsistencyTest`): a version raise needs its changelog entry in the same change.
 
 On GitHub the same command runs for every pull request and every push to `main` (`.github/workflows/check.yml`),
-there without Nix: the runner brings Java, the Android SDK and shellcheck.
+there without Nix: the runner brings Java, the Android SDK and shellcheck. The job also validates the Gradle wrapper
+and, when it fails, keeps `app/build/reports` as a download for 14 days. The actions are pinned to commit SHAs;
+Dependabot (`.github/dependabot.yml`) proposes updates for them and for the Gradle dependencies once a month.
 
 A pre-commit hook runs the quick part (ktlint, `bash -n`, shellcheck) on the staged content only and never changes a
 file. Activate it once per clone:
