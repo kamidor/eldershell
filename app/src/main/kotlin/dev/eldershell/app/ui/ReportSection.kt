@@ -416,19 +416,18 @@ private fun CredentialFields(
 }
 
 /**
- * Keeps a credential field's value out of Compose's autofill traffic, as far as this Compose version (ui 1.11.4)
+ * Keeps a credential field's value out of Compose's autofill traffic, as far as this Compose version (ui 1.13.1)
  * allows. Set outside the text field's own semantics, so these win on the field's node (the outer modifier is
  * applied last); the text field's other semantics (its text, the password mark of the token, the text actions)
  * stay as they are.
- * - `contentDataType = None` (the text field sets `Text`): Compose sends no value changes of the field (its raw text)
- *   to the platform autofill manager (`notifyValueChanged` is sent only for `Text`).
+ * - `contentDataType = None` (the text field sets `Text`): Compose sends neither value changes of the field (its raw
+ *   text) nor focus on it to the platform autofill manager.
  * - `isSensitiveData`: the node is marked sensitive in an autofill structure (as the token already is by its password
  *   mark): Android strips its text and value from a fill request to an autofill service (as documented for
  *   `ViewStructure.setDataIsSensitive`). Side effect: its accessibility node and events are given only to services
  *   that are accessibility tools (TalkBack is one).
- * Not covered: Compose still reports focus on the field to the platform autofill manager and still puts the node into
- * an autofill structure Android asks the dialog's view for, with the displayed text as its value (dots for the token,
- * the digits of the chat id); that is left to [ExcludeFromAutofill] (the dialog's views are not important for autofill)
+ * Not covered: Compose still puts the node into an autofill structure Android asks the dialog's view for, with the
+ * displayed text as its value (dots for the token, the digits of the chat id); that is left to [ExcludeFromAutofill] (the dialog's views are not important for autofill)
  * and to Android's stripping of sensitive data, which does not apply to a save request. Nothing here can keep the node
  * out of that structure without dropping the text field's semantics. Not tested with a real autofill service.
  */
@@ -437,7 +436,11 @@ private val CredentialAutofillOff: SemanticsPropertyReceiver.() -> Unit = {
     isSensitiveData = true
 }
 
-/** One field of [TelegramCredentialsDialog] with its "Paste" button; [hidden]: shown as dots (the token). */
+/**
+ * One field of [TelegramCredentialsDialog] with its "Paste" button; [hidden]: shown as dots (the token). Not a
+ * SecureTextField, which replaces the deprecated transformation: the length check and the autofill block rely on this one.
+ */
+@Suppress("DEPRECATION")
 @Composable
 private fun CredentialField(
     value: String,

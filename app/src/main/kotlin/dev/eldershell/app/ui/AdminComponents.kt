@@ -105,7 +105,7 @@ fun StatusRow(headline: String, indicator: Indicator, detail: String?, modifier:
     val label = stringResource(look.label)
     val problem = indicator.isProblem()
     ListItem(
-        headlineContent = { Text(headline) },
+        content = { Text(headline) },
         supportingContent = {
             Text(
                 text = buildAnnotatedString {
@@ -128,7 +128,7 @@ fun StatusRow(headline: String, indicator: Indicator, detail: String?, modifier:
 @Composable
 fun InfoRow(headline: String, value: String, modifier: Modifier = Modifier) {
     ListItem(
-        headlineContent = { Text(headline) },
+        content = { Text(headline) },
         supportingContent = { Text(value) },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
         modifier = modifier,
@@ -146,7 +146,7 @@ fun NavigationRow(
     supporting: String? = null,
 ) {
     ListItem(
-        headlineContent = { Text(headline) },
+        content = { Text(headline) },
         supportingContent = supporting?.let { { Text(it) } },
         leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
@@ -178,7 +178,7 @@ fun SwitchRow(
         modifier
     }
     ListItem(
-        headlineContent = { Text(headline, maxLines = maxHeadlineLines, overflow = TextOverflow.Ellipsis) },
+        content = { Text(headline, maxLines = maxHeadlineLines, overflow = TextOverflow.Ellipsis) },
         supportingContent = supporting?.let { { Text(it, modifier = supportingModifier) } },
         leadingContent = leading,
         trailingContent = {
@@ -202,7 +202,7 @@ fun SwitchRow(
 @Composable
 fun ValueRow(headline: String, value: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     ListItem(
-        headlineContent = { Text(headline) },
+        content = { Text(headline) },
         supportingContent = { Text(value) },
         trailingContent = {
             Icon(Icons.Filled.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,7 +62,7 @@ fun PercentDialog(
                 )
                 // A range without room (a target whose minimum is already 100 %) has nothing to slide.
                 if (highest > lowest) {
-                    Slider(
+                    StepSlider(
                         value = current.toFloat(),
                         onValueChange = { v ->
                             current =
@@ -122,4 +123,18 @@ fun ConfirmChangeDialog(text: String, onConfirm: () -> Unit, onDismiss: () -> Un
         },
         modifier = Modifier.testTag("confirmDialog"),
     )
+}
+
+/** A slider over [valueRange] with [steps] stops in between. Its thumb stands at the stop nearest to [value]. */
+@Composable
+fun StepSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    modifier: Modifier = Modifier,
+) {
+    val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+    state.value = value
+    Slider(state = state, onValueChange = onValueChange, modifier = modifier)
 }

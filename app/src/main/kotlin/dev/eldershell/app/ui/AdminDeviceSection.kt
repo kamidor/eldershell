@@ -161,7 +161,7 @@ internal fun ReleaseSection(busy: Boolean, onRelease: () -> Unit) {
 private fun PolicyGroupRow(active: Int, total: Int, expanded: Boolean, onToggle: () -> Unit) {
     val state = stringResource(if (expanded) R.string.admin_expanded else R.string.admin_collapsed)
     ListItem(
-        headlineContent = { Text(stringResource(R.string.admin_policy_group)) },
+        content = { Text(stringResource(R.string.admin_policy_group)) },
         supportingContent = { Text(stringResource(R.string.admin_policy_group_count, active, total)) },
         leadingContent = {
             Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

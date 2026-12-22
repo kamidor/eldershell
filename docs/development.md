@@ -49,7 +49,7 @@ Outside the Nix shell the hook runs itself inside `nix develop`. `git commit --n
 Instrumented tests (`app/src/androidTest`) run with `./gradlew connectedDebugAndroidTest` against a running
 emulator; set `ANDROID_SERIAL=<serial>` for this.
 
-Key data: minSdk 33 (Android 13), compileSdk and targetSdk 36. Debug builds are `testOnly`; a Device Owner set with
+Key data: minSdk 33 (Android 13), compileSdk 37.1, targetSdk 36. Debug builds are `testOnly`; a Device Owner set with
 them can be removed again via adb. Release builds are not `testOnly`.
 
 ## Setup (provisioning)

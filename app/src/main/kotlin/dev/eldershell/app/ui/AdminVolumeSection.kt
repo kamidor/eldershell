@@ -111,7 +111,7 @@ internal fun VolumeSection(
         )
     }
     ListItem(
-        headlineContent = { Text(stringResource(R.string.admin_guard_restart)) },
+        content = { Text(stringResource(R.string.admin_guard_restart)) },
         leadingContent = {
             Icon(
                 Icons.Filled.Refresh,

@@ -67,7 +67,7 @@ fun EventLogScreen(
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             if (onShare != null) {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.admin_events_share)) },
+                    content = { Text(stringResource(R.string.admin_events_share)) },
                     supportingContent = if (shareFailed) {
                         {
                             Text(
@@ -94,7 +94,7 @@ fun EventLogScreen(
                 HorizontalDivider()
             }
             ListItem(
-                headlineContent = { Text(stringResource(R.string.admin_events_clear)) },
+                content = { Text(stringResource(R.string.admin_events_clear)) },
                 supportingContent = if (clearOutcome != null && clearOutcome != ClearOutcome.CLEARED) {
                     {
                         Text(
@@ -179,7 +179,7 @@ private fun EventRow(event: LoggedEvent, zone: ZoneId, modifier: Modifier) {
         EventRing.formatUptime(event.elapsedMillis),
     )
     ListItem(
-        headlineContent = { Text(stringResource(eventLabel(event.kind, event.message))) },
+        content = { Text(stringResource(eventLabel(event.kind, event.message))) },
         supportingContent = {
             Column {
                 Text(meta)

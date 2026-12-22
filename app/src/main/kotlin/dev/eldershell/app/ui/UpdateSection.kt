@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -470,7 +469,7 @@ fun UpdateWindowDialog(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.testTag("windowStart"),
                 )
-                Slider(
+                StepSlider(
                     value = start.toFloat(),
                     onValueChange = { start = it.toInt().coerceIn(0, 11) },
                     valueRange = 0f..11f,
@@ -482,7 +481,7 @@ fun UpdateWindowDialog(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.testTag("windowEnd"),
                 )
-                Slider(
+                StepSlider(
                     value = end.toFloat(),
                     onValueChange = { end = it.toInt().coerceIn(1, 12) },
                     valueRange = 1f..12f,

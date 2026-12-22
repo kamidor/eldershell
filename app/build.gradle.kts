@@ -122,7 +122,9 @@ val gitCommit: String = providers.of(GitCommitSource::class) { parameters.dir.se
 
 android {
     namespace = "dev.eldershell.app"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     // Pinned to the build-tools version provided by the Nix SDK (read-only).
     buildToolsVersion = "36.0.0"
 
@@ -336,7 +338,8 @@ val updateFixtures = tasks.register<UpdateFixturesTask>("updateFixtures") {
     script.set(rootProject.layout.projectDirectory.file("scripts/make-update-fixtures.sh"))
     val sdk = androidComponents.sdkComponents.sdkDirectory
     buildTools.set(sdk.map { it.dir("build-tools/${android.buildToolsVersion}").asFile.path })
-    androidJar.set(sdk.map { it.file("platforms/android-${android.compileSdk}/android.jar").asFile.path })
+    val platform = "android-${android.compileSdk}.${android.compileSdkMinor}"
+    androidJar.set(sdk.map { it.file("platforms/$platform/android.jar").asFile.path })
     debugKeystore.set(provider { checkNotNull(android.signingConfigs.getByName("debug").storeFile).path })
     // Creates the debug keystore where there is none yet (a fresh machine, the CI runner).
     dependsOn("validateSigningDebug")
