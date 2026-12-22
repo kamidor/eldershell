@@ -4,6 +4,7 @@ import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
@@ -73,9 +74,13 @@ private fun senderOptions(): Bundle? {
     return ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(mode).toBundle()
 }
 
-/** Whether a call is going on ([CallState]); null if it cannot be read (no READ_PHONE_STATE, a failing query). */
+/**
+ * Whether a call is going on ([callStateOf]: the audio mode, then [CallState]); null if it cannot be read (no
+ * AudioManager, no READ_PHONE_STATE, a failing query).
+ */
 private fun callState(context: Context): Boolean? = try {
-    CallState.telecomOrSimInCall(context)
+    val mode = context.getSystemService(AudioManager::class.java)?.mode
+    callStateOf(mode, if (mode == AudioManager.MODE_NORMAL) CallState.telecomOrSimInCall(context) else null)
 } catch (t: Throwable) {
     appsWarning("call state not readable (${t.javaClass.simpleName})")
     null

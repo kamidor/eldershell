@@ -85,13 +85,14 @@ An added app that is no longer installed stays as a greyed-out button.
 The app button on the home page and the buttons on the Apps page open the app at its start screen (Signal: the chat
 list), not at the screen where it was left. During a call, or while the app shows an ongoing call, the app is not started
 afresh but opened as Android opens it by itself (usually as it was left), so a running call screen is not closed; the
-same happens when the phone cannot tell whether a call is going on. The ongoing call of an app is seen through the notification listener (see [Signal](#signal)); without
-notification access only the phone's own call state counts.
+same happens when the phone cannot tell whether a call is going on. A call is seen through the phone's call state and
+its audio, which is in call mode during any call (also an internet call); the ongoing call of an app also through the
+notification listener (see [Signal](#signal)). Without notification access only the phone's call state and audio count.
 
 When the app on the home page's button has unread messages from exactly one conversation (for example one Signal
 chat), the button opens that conversation directly, as a tap on its notification would. With messages from several
 conversations, or none, it opens the start screen as above. Only message notifications count, not ongoing ones
-("Signal is running") or calls. The Apps page always opens the start screen. Without notification access, or if the
+("Signal is running") or calls. The Apps page never opens a conversation. Without notification access, or if the
 conversation cannot be opened, the button opens the start screen.
 
 ## Behind the scenes

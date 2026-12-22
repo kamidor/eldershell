@@ -1,6 +1,7 @@
 package dev.eldershell.app.apps
 
 import android.app.Notification
+import dev.eldershell.app.guard.AudioModes
 import dev.eldershell.app.markers.NotificationFacts
 
 /** How a tap on an app button (the home page's or one on the Apps page) opens the app. */
@@ -17,9 +18,9 @@ sealed interface AppOpen {
 
 /**
  * The rule for a tap on an app button that starts [packageName] (null if not known):
- * - [AppOpen.Resume] while a call may be going on: [inCall] true, or null (unknown, e.g. no READ_PHONE_STATE), or the
- *   app shows an ongoing call notification among [notifications] (all active notifications; null without
- *   notification access). The person gets back to the call.
+ * - [AppOpen.Resume] while a call may be going on: [inCall] ([callStateOf]) true, or null (unknown, e.g. no
+ *   READ_PHONE_STATE), or the app shows an ongoing call notification among [notifications] (all active
+ *   notifications; null without notification access). The person gets back to the call.
  * - [AppOpen.Conversation] for the home page's app button ([homeButton]) when the app's message notifications belong
  *   to exactly one conversation: the newest of them.
  * - [AppOpen.Fresh] otherwise: no, or several conversations, no notification access, or the Apps page.
@@ -40,6 +41,17 @@ fun decideAppOpen(
         }
     }
     return AppOpen.Fresh
+}
+
+/**
+ * Whether a call may be going on, from the audio mode ([mode], `AudioManager.MODE_*`; null if not readable) and
+ * [telecomOrSim] ([dev.eldershell.app.guard.CallState]): any mode but normal is a call (also VoIP that Telecom does
+ * not know), else Telecom and the SIMs decide. Null if the mode is unknown.
+ */
+fun callStateOf(mode: Int?, telecomOrSim: Boolean?): Boolean? = when {
+    mode == null -> null
+    mode != AudioModes.NORMAL -> true
+    else -> telecomOrSim
 }
 
 /** A call notification that stays while the call runs (category call, ongoing or of a foreground service). */

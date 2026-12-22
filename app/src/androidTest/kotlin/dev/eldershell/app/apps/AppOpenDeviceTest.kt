@@ -41,24 +41,46 @@ class AppOpenDeviceTest {
         private var listenerWasAllowed = false
 
         override fun before() {
+            // Without it the call state is unknown and every tap brings the app back as it was left.
+            shell("pm grant ${context.packageName} android.permission.READ_PHONE_STATE")
             shell("pm grant ${Fixture.PACKAGE} android.permission.POST_NOTIFICATIONS")
             listenerWasAllowed = listener in shell("settings get secure enabled_notification_listeners")
             shell("cmd notification allow_listener $listener")
-            val store = DeviceSettingsStore.get(context)
-            before = store.current()
-            assertTrue(store.update("test") { it.copy(homeAppPackage = Fixture.PACKAGE, homeAppName = "Fixture App") })
-            clearFixture()
-            waitUntil("listener connected") { notificationsOrNull() != null }
+            try {
+                val store = DeviceSettingsStore.get(context)
+                before = store.current()
+                assertTrue(
+                    store.update("test") { it.copy(homeAppPackage = Fixture.PACKAGE, homeAppName = "Fixture App") },
+                )
+                // Connected first: before that the fixture's notifications read as none.
+                waitUntil("listener connected") { notificationsOrNull() != null }
+                clearFixture()
+            } catch (t: Throwable) {
+                // JUnit skips after() when before() fails.
+                restore()
+                throw t
+            }
         }
 
         override fun after() {
-            clearFixture()
-            before?.let { old ->
-                DeviceSettingsStore.get(context).update("test") {
-                    it.copy(homeAppPackage = old.homeAppPackage, homeAppName = old.homeAppName)
-                }
+            try {
+                clearFixture()
+            } finally {
+                restore()
             }
-            if (!listenerWasAllowed) shell("cmd notification disallow_listener $listener")
+        }
+
+        /** The chosen app and the notification access as they were; each step also if the one before fails. */
+        private fun restore() {
+            try {
+                before?.let { old ->
+                    DeviceSettingsStore.get(context).update("test") {
+                        it.copy(homeAppPackage = old.homeAppPackage, homeAppName = old.homeAppName)
+                    }
+                }
+            } finally {
+                if (!listenerWasAllowed) shell("cmd notification disallow_listener $listener")
+            }
         }
     }
 
@@ -94,6 +116,12 @@ class AppOpenDeviceTest {
 
     private fun clearFixture() {
         fixture(Fixture.ACTION_CLEAR)
+        // Clears the fixture's task, also screens left from a fixture process that is gone, which ACTION_CLEAR misses.
+        context.startActivity(
+            Intent().setClassName(Fixture.PACKAGE, Fixture.Start::class.java.name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra(Fixture.EXTRA_FINISH, true),
+        )
         waitUntil("fixture cleared") { notifications().isEmpty() && fixtureStack().isEmpty() }
     }
 

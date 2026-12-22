@@ -75,6 +75,13 @@ object Config {
     const val SIGNAL_PACKAGE = "org.thoughtcrime.securesms"
 
     /**
+     * After the home page's app button opened a conversation through its notification: if the home screen is still in
+     * front this long after the tap, the opening was dropped (some ROMs block it without an error) and the app starts
+     * as from the Apps page.
+     */
+    const val CONVERSATION_OPEN_FALLBACK_MILLIS = 750L
+
+    /**
      * Apps besides this one that cannot be uninstalled, force-stopped or have their data cleared, with the default
      * home app. On a phone with another home app that app takes Signal's place (`DeviceSettings.uninstallBlocked`).
      */

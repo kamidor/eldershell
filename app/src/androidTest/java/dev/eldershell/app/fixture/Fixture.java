@@ -27,6 +27,9 @@ public final class Fixture {
     /** Removes every notification and finishes every screen of the fixture. */
     public static final String ACTION_CLEAR = "dev.eldershell.app.fixture.CLEAR";
 
+    /** For Start: started with FLAG_ACTIVITY_CLEAR_TASK, it clears the fixture's task, also screens of a dead process. */
+    public static final String EXTRA_FINISH = "finish";
+
     private static final String CHANNEL = "fixture";
     private static final List<Activity> LIVE = new ArrayList<>();
 
@@ -51,8 +54,13 @@ public final class Fixture {
         }
     }
 
-    /** The launcher entry: the app's start screen. */
+    /** The launcher entry: the app's start screen. With the extra "finish" it removes its task at once. */
     public static final class Start extends Screen {
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+            super.onCreate(savedInstanceState);
+            if (getIntent().getBooleanExtra(EXTRA_FINISH, false)) finishAndRemoveTask();
+        }
     }
 
     /** A screen further in, left open before ElderShell is used again. */

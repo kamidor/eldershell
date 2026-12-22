@@ -62,6 +62,7 @@ import dev.eldershell.app.ui.SettingsTransferController
 import dev.eldershell.app.ui.SettingsTransferState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -84,6 +85,9 @@ class HomeActivity : ComponentActivity() {
 
     // The running lookup of the app buttons; a newer one cancels it, so an older result never wins.
     private var appButtonsJob: Job? = null
+
+    /** The check after a conversation was opened from the app button ([launchApp]); cancelled when the screen leaves. */
+    private var conversationFallback: Job? = null
 
     private var callLogKey by mutableIntStateOf(0)
     private val callLog by lazy { SystemCallLogSource(this) }
@@ -461,6 +465,7 @@ class HomeActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        conversationFallback?.cancel()
         ReturnHomeSignals.homeResumed = false
         super.onPause()
     }
@@ -520,11 +525,27 @@ class HomeActivity : ComponentActivity() {
         reloadKey++
     }
 
-    /** A tap on an app button ([homeButton]: the home page's), opened as [openApp] decides. */
+    /**
+     * A tap on an app button ([homeButton]: the home page's), opened as [openApp] decides. A conversation opened through
+     * its notification that does not take the home screen out of front within
+     * [Config.CONVERSATION_OPEN_FALLBACK_MILLIS] was dropped: then the app opens as from the Apps page.
+     */
     private fun launchApp(intent: Intent, homeButton: Boolean) {
+        conversationFallback?.cancel()
         ReturnHomeSignals.ownAction()
         try {
-            openApp(this, intent, homeButton)?.let(::startActivity)
+            val start = openApp(this, intent, homeButton)
+            if (start != null) {
+                startActivity(start)
+            } else {
+                conversationFallback = lifecycleScope.launch {
+                    delay(Config.CONVERSATION_OPEN_FALLBACK_MILLIS)
+                    if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        Log.w("ElderShell", "conversation not opened: starting ${intentTarget(intent)}")
+                        launchApp(intent, homeButton = false)
+                    }
+                }
+            }
         } catch (e: ActivityNotFoundException) {
             refresh()
         } catch (e: Exception) {
