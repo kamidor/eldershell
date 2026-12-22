@@ -444,6 +444,72 @@ class UpdaterTest {
     }
 
     @Test
+    fun theGenericInstallFailureNeverGivesAVersionUp() {
+        // STATUS_FAILURE (also a status broadcast without a status) is the phone's error as often as the APK's.
+        serve(releaseJson(3))
+        ops.commitInstalls = false
+        val u = updater()
+        repeat(4) {
+            assertEquals(Kind.COMMITTED, u.runScheduled().kind)
+            u.onInstallStatus(77, PackageInstaller.STATUS_FAILURE, unlocked = true)
+            assertEquals("failed:3:install_status_${PackageInstaller.STATUS_FAILURE}", stored(Updater.LAST_RESULT))
+            assertTrue(events.last().second.endsWith("not_counted"))
+            advance(UpdateBackoff.CHECK_INTERVAL + UpdateBackoff.JITTER)
+        }
+        assertNull(stored(Updater.ATTEMPT_COUNTS))
+        assertEquals(emptyList<Long>(), u.status().givenUp)
+        // A status that judges the APK still counts.
+        assertEquals(Kind.COMMITTED, u.runScheduled().kind)
+        u.onInstallStatus(77, PackageInstaller.STATUS_FAILURE_INVALID, unlocked = true)
+        assertTrue(events.last().second.endsWith("attempt=1/3"))
+    }
+
+    @Test
+    fun updateNowRetriesAGivenUpVersion() {
+        serve(releaseJson(3))
+        ops.verifyResult = "signer"
+        val u = updater()
+        repeat(3) {
+            assertEquals(Kind.FAILED, u.runScheduled().kind)
+            advance(UpdateBackoff.CHECK_INTERVAL + UpdateBackoff.JITTER)
+        }
+        assertEquals(listOf(3L), u.status().givenUp)
+        assertNull(u.status().install)
+        assertEquals(3, u.status().retry?.versionCode)
+        // The scheduled run never tries it again.
+        ops.calls.clear()
+        assertEquals(Kind.NOTHING, u.runScheduled().kind)
+        assertFalse(ops.calls.any { it.startsWith("download") })
+        // A manual retry that fails again for the same reason: still given up, nothing counted.
+        assertEquals(UpdateOutcome(Kind.FAILED, "verify_signer"), u.updateNow(3))
+        assertTrue(events.last().second.endsWith("verify_signer given_up"))
+        assertEquals(listOf(3L), u.status().givenUp)
+        assertNull(Updater.parseCounts(stored(Updater.ATTEMPT_COUNTS) as String?)[3L])
+        // Once the cause is gone, "Update now" installs it.
+        advance(Updater.MANUAL_CHECK_MAX_AGE_MILLIS + UpdateBackoff.MINUTE)
+        ops.verifyResult = null
+        ops.commitInstalls = false
+        assertEquals(UpdateOutcome(Kind.COMMITTED, "3"), u.updateNow(3))
+    }
+
+    @Test
+    fun aFaultyVersionIsNeverOfferedForARetry() {
+        serve(releaseJson(3))
+        ops.verifyResult = "signer"
+        val u = updater()
+        repeat(3) {
+            u.runScheduled()
+            advance(UpdateBackoff.CHECK_INTERVAL + UpdateBackoff.JITTER)
+        }
+        assertEquals(3, u.status().retry?.versionCode)
+        store.values[Updater.BAD] = "3"
+        assertNull(updater().status().retry)
+        ops.calls.clear()
+        assertEquals(Kind.NOTHING, updater().updateNow(3).kind)
+        assertFalse(ops.calls.any { it.startsWith("download") })
+    }
+
+    @Test
     fun sameVersionNeedsANewCheckAndIsGivenUpAfterThreeFailures() {
         serve(releaseJson(3))
         ops.verifyResult = "signer"
@@ -1311,7 +1377,6 @@ class UpdaterTest {
             "verify_debuggable",
             "digest_mismatch",
             "interrupted_verifying",
-            "install_status_1",
             "install_status_4",
             "install_status_5",
             "install_status_7",
@@ -1327,6 +1392,7 @@ class UpdaterTest {
             assertTrue(r, Updater.countsAsAttempt(r))
         }
         for (r in listOf(
+            "install_status_1",
             "download_http_500",
             "download_http_503",
             "download_http_429",
@@ -1616,11 +1682,16 @@ class UpdaterTest {
         // A bad version is not, also when it is higher (the phone went back to 2).
         ops.installed = 2
         assertEquals(Kind.NOTHING, manual(3, releaseJson(3)).kind)
-        // A given-up higher version is not either.
+        // A given-up higher version is not tried by the scheduled run either ("Update now" may retry it, see
+        // updateNowRetriesAGivenUpVersion).
         ops.installed = 3
         store.values[Updater.STATE_IDENTITY] = "3@"
         store.values[Updater.GIVEN_UP_VERSIONS] = "4"
-        assertEquals(Kind.NOTHING, manual(4, releaseJson(4)).kind)
+        serve(releaseJson(4))
+        advance(UpdateBackoff.CHECK_INTERVAL + UpdateBackoff.JITTER)
+        val fetches = ops.calls.count { it.startsWith("fetch") }
+        assertEquals(Kind.NOTHING, updater().runScheduled().kind)
+        assertEquals(fetches + 1, ops.calls.count { it.startsWith("fetch") })
         assertFalse(ops.calls.any { it.startsWith("download") })
         // The repaired version 5 is installed with "Update now" and is on probation afterwards.
         ops.commitInstalls = false

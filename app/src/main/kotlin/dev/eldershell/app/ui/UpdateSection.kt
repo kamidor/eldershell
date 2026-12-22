@@ -157,6 +157,8 @@ fun UpdateSection(
         modifier = Modifier.testTag("update:lastCheck"),
     )
     val available = status.install
+    // "Update now" may also try a given-up version again, while nothing else is to install.
+    val target = available ?: status.retry
     val waiting = status.waiting
     InfoRow(
         stringResource(R.string.admin_update_available),
@@ -246,9 +248,10 @@ fun UpdateSection(
     NavigationRow(
         headline = stringResource(R.string.admin_update_now),
         icon = Icons.Filled.Build,
-        enabled = enabled && owner && available != null && channel != UpdateChannel.OFF,
-        onClick = { available?.let(onUpdateNow) },
+        enabled = enabled && owner && target != null && channel != UpdateChannel.OFF,
+        onClick = { target?.let(onUpdateNow) },
         supporting = available?.let { stringResource(R.string.admin_update_now_hint, it.tag) }
+            ?: status.retry?.let { stringResource(R.string.admin_update_now_retry_hint, it.tag) }
             ?: stringResource(R.string.admin_update_now_none),
         modifier = Modifier.testTag("update:now"),
     )

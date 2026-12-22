@@ -98,6 +98,8 @@ data class UpdateStatus(
     val releasesKnown: Boolean,
     /** This app is Device Owner: without it nothing is checked, downloaded or installed. Null: the check failed. */
     val deviceOwner: Boolean?,
+    /** A given-up version "Update now" may try again by hand, while nothing else is to install ([install] null). */
+    val retry: Release? = null,
 ) {
     /** The installed version itself is marked faulty: a deviation until a newer version replaces it. */
     val installedFaulty: Boolean get() = installed in badVersions
@@ -388,7 +390,10 @@ class Updater(
             }
         }
         val selection = select(cfg)
-        val release = selection.install ?: return@runOrError selectionOutcome(cfg)
+        // "Update now" may also try a version given up automatically, when nothing else is to install (never a faulty
+        // one); see [retryCandidate].
+        val release = selection.install ?: (if (manual) retryCandidate(cfg) else null)
+            ?: return@runOrError selectionOutcome(cfg)
         if (expected != null && release.versionCode.toLong() != expected) {
             return@runOrError UpdateOutcome(UpdateOutcome.Kind.REFUSED, "changed")
         }
@@ -597,14 +602,23 @@ class Updater(
         return serverTime()?.boot == boot
     }
 
-    private fun select(cfg: UpdateConfig): ReleaseSelection.Result = ReleaseSelection.select(
-        releases = ReleaseListCodec.decode(string(RELEASES)),
-        channel = cfg.channel,
-        installedCode = ops.installedVersionCode(),
-        excluded = (badVersions() + givenUp()).map { it.toInt() }.toSet(),
-        delayDays = cfg.delayDays,
-        trustedNow = TrustedTime.now(wallClock(), serverTime(), clock.elapsedRealtime(), clock.bootCount()),
-    )
+    /** [withGivenUp]: given-up versions may be selected too (faulty ones never). */
+    private fun select(cfg: UpdateConfig, withGivenUp: Boolean = false): ReleaseSelection.Result =
+        ReleaseSelection.select(
+            releases = ReleaseListCodec.decode(string(RELEASES)),
+            channel = cfg.channel,
+            installedCode = ops.installedVersionCode(),
+            excluded = (badVersions() + if (withGivenUp) emptyList() else givenUp()).map { it.toInt() }.toSet(),
+            delayDays = cfg.delayDays,
+            trustedNow = TrustedTime.now(wallClock(), serverTime(), clock.elapsedRealtime(), clock.bootCount()),
+        )
+
+    /**
+     * The given-up version "Update now" may try again by hand while nothing else is to install: the one the selection
+     * would take if no version were given up (never a faulty one, and only one the channel and waiting time allow).
+     */
+    private fun retryCandidate(cfg: UpdateConfig): Release? =
+        select(cfg, withGivenUp = true).install?.takeIf { it.versionCode.toLong() in givenUp() }
 
     private fun selectionOutcome(cfg: UpdateConfig): UpdateOutcome {
         val s = select(cfg)
@@ -623,7 +637,8 @@ class Updater(
     ): UpdateOutcome {
         val cancelled = control::isCancelled
         val code = release.versionCode.toLong()
-        if (code in givenUp()) return UpdateOutcome(UpdateOutcome.Kind.REFUSED, "given_up")
+        // Only "Update now" retries a given-up version (the admin chose it); the scheduled run never.
+        if (!manual && code in givenUp()) return UpdateOutcome(UpdateOutcome.Kind.REFUSED, "given_up")
         // The back-off after any failure: a new successful check first.
         if (long(CHECKED_SINCE_ATTEMPT) == 0L) return UpdateOutcome(UpdateOutcome.Kind.REFUSED, "needs_check")
         if (!manual &&
@@ -908,7 +923,10 @@ class Updater(
             0L
         }
         var note = "not_counted"
-        if (code > 0 && (counts ?: countsAsAttempt(reason))) {
+        if (code > 0 && (counts ?: countsAsAttempt(reason)) && code in givenUp()) {
+            // A manual retry of a given-up version ("Update now") failed again: it stays given up, nothing is counted.
+            note = "given_up"
+        } else if (code > 0 && (counts ?: countsAsAttempt(reason))) {
             // Kept in the order of their last failure: at the cap the one that failed longest ago goes.
             val counts = LinkedHashMap(attemptCounts().filterKeys { it > installed })
             val attempts = (counts.remove(code) ?: 0) + 1
@@ -1056,6 +1074,11 @@ class Updater(
             lastBlocked = string(LAST_BLOCKED)?.takeIf { it.isNotEmpty() && it != NOT_DEVICE_OWNER },
             badVersions = badVersions(),
             givenUp = givenUp().filter { it > installed }.sorted(),
+            retry = try {
+                if (selection.install == null) retryCandidate(cfg) else null
+            } catch (t: Throwable) {
+                null
+            },
             probationCode = probationCode,
             probationUntil = long(PROBATION_UNTIL)?.takeIf { probationCode != null },
             installed = installed,
@@ -1191,8 +1214,8 @@ class Updater(
          * Whether a failure says something about the candidate itself (the same bytes would fail again on a healthy
          * phone and network): a hash or verification refusal, an interrupted verification (the verifier itself may
          * kill the process on a hostile APK) and an install status that judges the APK. Network, storage, process
-         * death during the download, cancelled runs and the phone's own errors do not count: they only wait for the
-         * next check.
+         * death during the download, cancelled runs and the phone's own errors (also the installer's generic
+         * STATUS_FAILURE) do not count: they only wait for the next check.
          */
         fun countsAsAttempt(reason: String): Boolean = when {
             reason == "verify_installed_unreadable" || reason.startsWith("verify_error:") -> false
@@ -1224,8 +1247,9 @@ class Updater(
             "checksum_too_large",
         )
 
+        // Not the generic STATUS_FAILURE (also what a missing status is read as, see UpdateStatusReceiver): Android
+        // uses it for errors of the phone itself as well, which must not give up a good version.
         private val CANDIDATE_INSTALL_STATUSES = setOf(
-            PackageInstaller.STATUS_FAILURE,
             PackageInstaller.STATUS_FAILURE_INVALID,
             PackageInstaller.STATUS_FAILURE_CONFLICT,
             PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,

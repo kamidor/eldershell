@@ -500,6 +500,7 @@
     <string name="admin_update_now">Update now</string>
     <string name="admin_update_now_none">No newer version to install</string>
     <string name="admin_update_now_hint">Installs %1$s now, also by day</string>
+    <string name="admin_update_now_retry_hint">Tries %1$s once more now, although it was given up</string>
     <string name="admin_update_now_title">Install the update now?</string>
     <string name="admin_update_now_text">Version %1$s (%2$d) is installed now. The home screen closes and starts again by itself after a few seconds; do not use the phone meanwhile. During a call nothing is installed.</string>
     <string name="admin_update_now_confirm">Install</string>

@@ -442,6 +442,7 @@
     <string name="admin_update_now">Jetzt aktualisieren</string>
     <string name="admin_update_now_none">Keine neuere Version zum Installieren</string>
     <string name="admin_update_now_hint">Installiert %1$s jetzt, auch tagsüber</string>
+    <string name="admin_update_now_retry_hint">Versucht %1$s jetzt noch einmal, obwohl die Version aufgegeben wurde</string>
     <string name="admin_update_now_title">Update jetzt installieren?</string>
     <string name="admin_update_now_text">Version %1$s (%2$d) wird jetzt installiert. Der Startbildschirm schließt sich und startet nach einigen Sekunden von selbst wieder; das Telefon in der Zeit nicht benutzen. Während eines Anrufs wird nichts installiert.</string>
     <string name="admin_update_now_confirm">Installieren</string>

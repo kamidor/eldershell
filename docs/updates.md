@@ -66,8 +66,10 @@ The steps are in the event log, and the admin area's Updates section shows the i
 last check, the next planned installation, and the last result and error in words.
 
 - **Giving a version up.** A version whose download, verification or installation fails 3 times for reasons of its
-  own is not tried again; failures such as no network or server errors do not count. A lower version is still tried,
-  so an unreachable newest release does not block an older good one.
+  own is not tried again automatically; failures such as no network, server errors or the installer's generic error
+  (which Android also reports for problems of the phone itself) do not count. A lower version is still tried, so an
+  unreachable newest release does not block an older good one. While nothing else is to install, "Update now" offers
+  the given-up version for one more try by hand; a faulty version (see "Trial") is never offered.
 - **Trial.** For 48 hours after an update the new version is on trial. If it crashes 3 times or triggers the
   crash-loop escape in that time, it is marked faulty and never installed again. A phone clock that is wrong at the
   install or after a restart can stretch or end the trial early.
