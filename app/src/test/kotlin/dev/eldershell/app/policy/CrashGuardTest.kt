@@ -1,5 +1,6 @@
 package dev.eldershell.app.policy
 
+import dev.eldershell.app.awaitUntil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -349,7 +350,7 @@ class CrashGuardTest {
         assertTrue(c.process().isEscapeDue())
     }
 
-    @Test
+    @Test(timeout = 30_000)
     fun secondCrashingThreadWaitsForTheEscapeBeforeChaining() {
         val c = twoCrashesBefore()
         val events = java.util.Collections.synchronizedList(mutableListOf<String>())
@@ -371,7 +372,8 @@ class CrashGuardTest {
         a.start()
         assertTrue(escapeStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
         b.start()
-        Thread.sleep(300)
+        // B is parked in its wait for the escape (not finished, not chained).
+        awaitUntil(message = "B waiting for the escape") { b.state == Thread.State.TIMED_WAITING }
         // B crashed while A is escaping: it must not chain (kill the process) yet.
         assertEquals(emptyList<String>(), events.toList())
         releaseEscape.countDown()
@@ -381,7 +383,7 @@ class CrashGuardTest {
         assertEquals(setOf("escaped", "chain:A", "chain:B"), events.toSet())
     }
 
-    @Test
+    @Test(timeout = 30_000)
     fun secondThreadChainsAfterTheWaitEvenIfTheEscapeHangs() {
         val c = twoCrashesBefore()
         val chained = java.util.Collections.synchronizedList(mutableListOf<String>())

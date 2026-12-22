@@ -1,6 +1,7 @@
 package dev.eldershell.app.diag
 
 import dev.eldershell.app.Config
+import dev.eldershell.app.awaitUntil
 import dev.eldershell.app.policy.FakeClock
 import dev.eldershell.app.policy.FakeStore
 import dev.eldershell.app.policy.KeyValueStore
@@ -685,7 +686,7 @@ class EventLogTest {
                     crashMillis = (System.nanoTime() - started) / 1_000_000
                 }.apply { start() }
                 // Until the crash is in memory; its write then waits for this one.
-                while (l.events()!!.none { it.kind == EventKind.CRASH }) Thread.sleep(5)
+                awaitUntil(message = "the crash in the event log") { l.events()!!.any { it.kind == EventKind.CRASH } }
             }
         }
         assertEquals(3L, l.clear())

@@ -85,7 +85,10 @@ class ChangePinFlowTest {
         assertEquals(PinChecker.ChangeResult.Changed, checker.change("2580", "2580"))
         val stored = store.values[StoredPinCredentials.KEY] as String
         assertNotNull(PinHash.decode(stored))
-        assertEquals(false, stored.contains("2580"))
+        // The format's fixed head names the PBKDF2 hash; the PIN is not the stored text. (Not "contains": the random
+        // hex of salt and hash holds any four digits now and then.)
+        assertEquals(true, stored.startsWith("pbkdf2-sha256:"))
+        assertEquals(false, stored == "2580")
         assertEquals(PinChecker.Result.Correct, checker.check("2580"))
         assertEquals(PinChecker.Result.Correct, checker.check("4711"))
     }

@@ -1,5 +1,6 @@
 package dev.eldershell.app.work
 
+import dev.eldershell.app.awaitUntil
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,7 +63,7 @@ class SerialWorkTest {
             try {
                 work.runNow(BOUND, "busy") { control ->
                     inBlock.countDown()
-                    while (!control.isCancelled()) Thread.sleep(5)
+                    awaitUntil(BOUND, "the run's control cancelled") { control.isCancelled() }
                     sawCancel.countDown()
                     "stopped"
                 }
@@ -82,7 +83,7 @@ class SerialWorkTest {
         val cancelled = AtomicBoolean(false)
         try {
             work.runNow(100, "busy") { control ->
-                while (!control.isCancelled()) Thread.sleep(5)
+                awaitUntil(BOUND, "the timed-out run's control cancelled") { control.isCancelled() }
                 cancelled.set(true)
                 "late"
             }

@@ -9,7 +9,9 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -19,6 +21,8 @@ import java.util.concurrent.TimeUnit
  * The "main thread" is the runBlocking loop; the IO work runs on a separate thread, held at a latch per document (two threads, so a held one does not block the next).
  */
 class SettingsTransferControllerTest {
+    @get:Rule val timeout: Timeout = Timeout.seconds(60)
+
     private val ioThread = Executors.newFixedThreadPool(2)
     private val io = ioThread.asCoroutineDispatcher()
     private val runs = java.util.Collections.synchronizedList(mutableListOf<String>())
